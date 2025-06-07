@@ -19,18 +19,38 @@ const SliderNumberInput: React.FC<Props> = ({
   numberInputClassName = '',
   className = ''
 }) => {
+  const [localValue, setLocalValue] = React.useState<string>(value.toString());
+
+  React.useEffect(() => {
+    setLocalValue(value.toString());
+  }, [value]);
+
   const progress = ((value - min) / (max - min)) * 100;
   const sliderStyle = {
     background: `linear-gradient(to right, #7c3aed 0%, #7c3aed ${progress}%, #4c1d95 ${progress}%, #4c1d95 100%)`
   } as React.CSSProperties;
 
   const handleRangeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(Number(e.target.value));
+    const num = Number(e.target.value);
+    onChange(num);
+    setLocalValue(e.target.value);
   };
 
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value === '' ? 0 : Number(e.target.value);
-    onChange(val);
+    const val = e.target.value;
+    setLocalValue(val);
+    if (val === '') return;
+    const num = Number(val);
+    if (!Number.isNaN(num)) {
+      onChange(num);
+    }
+  };
+
+  const handleNumberBlur = () => {
+    if (localValue === '') {
+      setLocalValue('0');
+      onChange(0);
+    }
   };
 
   return (
@@ -50,8 +70,9 @@ const SliderNumberInput: React.FC<Props> = ({
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={localValue}
         onChange={handleNumberChange}
+        onBlur={handleNumberBlur}
         className={`w-20 ${numberInputClassName}`}
       />
     </div>
