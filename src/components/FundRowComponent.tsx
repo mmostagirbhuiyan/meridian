@@ -43,7 +43,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
             <TrendingUp className="w-4 h-4 text-indigo-400" />
             Ticker Symbol
             <HelpPopover
-              explanation="Lookup the ETF's average annual return over the last 10 years and autofill below."
+              explanation="Lookup the ETF's average annual return over the last 30 years or since inception whichever is earlier and autofill below."
               presets={[]}
               onSelect={() => {}}
             />
