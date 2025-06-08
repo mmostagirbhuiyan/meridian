@@ -125,6 +125,9 @@ const MonteCarloDashboard: React.FC<Props> = ({ open, onClose, data, initialInve
             <X className="w-5 h-5" />
           </button>
         </div>
+        <p className="text-sm text-slate-300">
+          A More Realistic Projection - Instead of one guess, we simulated 1,000+ potential market scenarios to show a likely range of outcomes for your plan.
+        </p>
         <div className="grid sm:grid-cols-3 gap-4">
           <MetricCard
             icon={TrendingDown}
