@@ -56,6 +56,7 @@ describe('aggregatePlanResults', () => {
     expect(aggregate.results[0].netEquity).toBeCloseTo(150);
     expect(aggregate.results[1].netEquity).toBeCloseTo(320);
     expect(aggregate.summary.netEquity).toBeCloseTo(320);
+    expect(aggregate.summary.initialInvestment).toBe(0);
   });
 
   it('includes Monte Carlo range when data available', () => {
@@ -71,5 +72,6 @@ describe('aggregatePlanResults', () => {
     const aggregate = aggregatePlanResults([{ plan, result: res }]);
     expect(aggregate.summary.rangeLow).not.toBeUndefined();
     expect(aggregate.summary.rangeHigh).not.toBeUndefined();
+    expect(aggregate.summary.initialInvestment).toBe(form.initialBalance);
   });
 });

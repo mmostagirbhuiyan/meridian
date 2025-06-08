@@ -9,9 +9,12 @@ interface Props {
 
 const formatCurrency = (val: number) => `$${Math.round(val).toLocaleString()}`;
 
-const PrintReport = React.forwardRef<HTMLDivElement, Props>(({ results, tableData }, ref) => {
+const PrintReport = React.forwardRef<HTMLDivElement, Props>(
+  ({ results, tableData }, ref) => {
   const chartLabels = results.portfolioMetrics?.equityGrowth.labels || [];
   const chartValues = results.portfolioMetrics?.equityGrowth.values || [];
+
+  const initialInvestment = results.initialInvestment ?? 0;
 
   const metrics = [
     { label: 'Ending Balance', value: formatCurrency(results.portfolioValue) },
@@ -22,7 +25,7 @@ const PrintReport = React.forwardRef<HTMLDivElement, Props>(({ results, tableDat
   ];
 
   const rows = tableData.map((row, idx) => {
-    const start = idx === 0 ? results.portfolioValue - chartValues[0] || 0 : tableData[idx - 1].netEquity;
+    const start = idx === 0 ? initialInvestment : tableData[idx - 1].netEquity;
     const contrib = row.annualCashFlow;
     const interest = row.netEquity - start - contrib;
     return {
