@@ -16,6 +16,7 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
     contributionAmount: 1000,
     contributionFrequency: 'annual',
     annualReturnRate: 7,
+    fundTicker: 'custom',
     taxRate: 15,
     years: 30,
     stopContributions: false,
@@ -29,7 +30,7 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
     setFormData(prev => ({
       ...prev,
       [field]:
-        field === 'contributionFrequency' || field === 'riskProfile'
+        field === 'contributionFrequency' || field === 'riskProfile' || field === 'fundTicker'
           ? value
           : field === 'stopContributions'
           ? value
@@ -105,7 +106,12 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
         <div className="md:col-span-2">
           <FundRowComponent
             showAnnualFee={false}
-            onChange={({ expectedReturn }) => handleChange('annualReturnRate', expectedReturn)}
+            ticker={formData.fundTicker}
+            expectedReturn={formData.annualReturnRate}
+            onChange={({ ticker, expectedReturn }) => {
+              handleChange('annualReturnRate', expectedReturn);
+              handleChange('fundTicker', ticker);
+            }}
           />
         </div>
         <div>
