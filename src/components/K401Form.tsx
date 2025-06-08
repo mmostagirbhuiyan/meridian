@@ -12,7 +12,7 @@ export interface K401FormProps {
 
 const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
   const defaultData = {
-    initialBalance: 1000,
+    initialBalance: 10000,
     annualSalary: 60000,
     employeeContributionPct: 6,
     employerMatchPct: 50,
@@ -22,7 +22,7 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
     taxRate: 20,
     years: 30,
     riskProfile: 'medium',
-    target: ''
+    target: 1000000
   };
   const [formData, setFormData] = useSessionStorage('k401FormData', { ...defaultData, ...initialData });
 
