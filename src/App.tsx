@@ -422,7 +422,7 @@ function App() {
       import('html2canvas'),
       import('jspdf')
     ]);
-    const canvas = await html2canvas(reportRef.current, { scale: 2 });
+    const canvas = await html2canvas(reportRef.current, { scale: 2 } as any);
     const imgData = canvas.toDataURL('image/jpeg', 0.95);
     const pdf = new jsPDF('p', 'pt', 'a4', true);
     const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -454,7 +454,7 @@ function App() {
       import('html2canvas'),
       import('jspdf')
     ]);
-    const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 });
+    const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 } as any);
     const imgData = canvas.toDataURL('image/jpeg', 0.95);
     const pdf = new jsPDF('p', 'pt', 'a4', true);
     const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -1250,7 +1250,7 @@ function App() {
       )}
       {showComparePrompt && lastSavedPlan && (
         <Toast
-          message={`This new scenario looks different from your saved \"${lastSavedPlan.name}\".`}
+          message={`This new scenario looks different from your saved "${lastSavedPlan.name}".`}
           actions={[
             { label: 'Compare Side-by-Side', onClick: () => {
                 const current: Plan = { name: 'Current Scenario', calculatorType, formData: lastCalculatedData };
