@@ -93,6 +93,7 @@ function App() {
   const [showPlans, setShowPlans] = useState(false);
   const [comparePlans, setComparePlans] = useState<PlanResult[] | null>(null);
   const [aggregateResult, setAggregateResult] = useState<{ summary: any; results: any[] } | null>(null);
+  const [aggregatedPlans, setAggregatedPlans] = useState<Plan[] | null>(null);
   const comparisonRef = useRef<HTMLDivElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const reportRef = useRef<HTMLDivElement | null>(null);
@@ -520,6 +521,7 @@ function App() {
         { plan: b, result: resB }
       ]);
       setAggregateResult(null);
+      setAggregatedPlans(null);
     });
   };
 
@@ -535,13 +537,17 @@ function App() {
       const planResults = plans.map((p, idx) => ({ plan: p, result: resArr[idx] }));
       const aggregated = aggregatePlanResults(planResults);
       setAggregateResult(aggregated);
+      setAggregatedPlans(plans);
       setComparePlans(null);
     });
   };
 
   React.useEffect(() => {
-    const { calculatorType: calc, formData } = parseQuery();
-    if (calc) {
+    const { calculatorType: calc, formData, aggregatePlans } = parseQuery();
+    if (calc === 'aggregate' && aggregatePlans && aggregatePlans.length) {
+      setAggregatedPlans(aggregatePlans);
+      aggregatePlansResults(aggregatePlans);
+    } else if (calc) {
       setCalculatorType(calc as any);
       if (calc === 'reit') {
         const data = { ...reitFormData, ...formData };
@@ -1134,11 +1140,25 @@ function App() {
               Download Plan
             </button>
             <button
-              onClick={() => setAggregateResult(null)}
+              onClick={() => {
+                if (aggregatedPlans) {
+                  const link = buildAggregateShareLink(aggregatedPlans);
+                  navigator.clipboard.writeText(link);
+                  setShareCopied(true);
+                  setTimeout(() => setShareCopied(false), 2000);
+                }
+              }}
+              className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full shadow"
+            >
+              Share Combined
+            </button>
+            <button
+              onClick={() => { setAggregateResult(null); setAggregatedPlans(null); }}
               className="bg-gradient-to-r from-red-500 to-pink-600 text-white px-4 py-2 rounded-full shadow"
             >
               Close
             </button>
+            {shareCopied && <span className="text-sm text-green-400">Link copied!</span>}
           </div>
         </div>
       )}
