@@ -98,6 +98,8 @@ function App() {
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const reportRef = useRef<HTMLDivElement | null>(null);
   const [showReport, setShowReport] = useState(false);
+  const aggregateReportRef = useRef<HTMLDivElement | null>(null);
+  const [showAggregateReport, setShowAggregateReport] = useState(false);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
   const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
@@ -411,10 +413,50 @@ function App() {
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'pt', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pdfWidth;
+    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+
+    while (heightLeft > 0) {
+      position -= pageHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
     pdf.save('Financial_Report.pdf');
     setShowReport(false);
+  };
+
+  const handleDownloadAggregatePDF = async () => {
+    if (!aggregateResult) return;
+    setShowAggregateReport(true);
+    await new Promise(res => setTimeout(res, 500));
+    if (!aggregateReportRef.current) return;
+    const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 });
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'pt', 'a4');
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pdfWidth;
+    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+    let heightLeft = imgHeight;
+    let position = 0;
+
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+    while (heightLeft > 0) {
+      position -= pageHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+    pdf.save('Combined_Report.pdf');
+    setShowAggregateReport(false);
   };
 
   const savePlanWithName = (name: string) => {
@@ -1071,7 +1113,13 @@ function App() {
           <h3 className="text-xl font-semibold mb-4 text-white">Combined Plans</h3>
           <SummaryCards results={aggregateResult.summary} calculatorType="brokerage" />
           <AggregateSummary results={aggregateResult.results} />
-          <div className="mt-4">
+          <div className="mt-4 flex gap-2">
+            <button
+              onClick={handleDownloadAggregatePDF}
+              className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full shadow"
+            >
+              Download Plan
+            </button>
             <button
               onClick={() => setAggregateResult(null)}
               className="bg-gradient-to-r from-red-500 to-pink-600 text-white px-4 py-2 rounded-full shadow"
@@ -1116,6 +1164,26 @@ function App() {
           aria-hidden="true"
         >
           <PrintReport ref={reportRef} results={results} tableData={results.detailedAnalysis} />
+        </div>
+      )}
+      {showAggregateReport && aggregateResult && (
+        <div
+          style={{ position: 'absolute', left: '-10000px', top: 0 }}
+          aria-hidden="true"
+        >
+          <PrintReport
+            ref={aggregateReportRef}
+            results={{
+              ...aggregateResult.summary,
+              portfolioMetrics: {
+                equityGrowth: {
+                  labels: aggregateResult.results.map(r => `Year ${r.year}`),
+                  values: aggregateResult.results.map(r => r.netEquity)
+                }
+              }
+            }}
+            tableData={aggregateResult.results}
+          />
         </div>
       )}
       {showSaveNudge && !showComparePrompt && !showMonteCarloNudge && (
