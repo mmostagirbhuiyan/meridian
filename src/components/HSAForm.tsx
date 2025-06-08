@@ -15,6 +15,7 @@ const HSAForm: React.FC<HSAFormProps> = ({ onSubmit, initialData }) => {
     annualContribution: 3600,
     annualMedicalExpenses: 0,
     annualGrowthRate: 7,
+    fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
     target: ''
@@ -24,7 +25,12 @@ const HSAForm: React.FC<HSAFormProps> = ({ onSubmit, initialData }) => {
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({
       ...prev,
-      [field]: field === 'riskProfile' ? value : value === '' ? '' : Number(value)
+      [field]:
+        field === 'riskProfile' || field === 'fundTicker'
+          ? value
+          : value === ''
+          ? ''
+          : Number(value)
     }));
   };
 
@@ -95,7 +101,12 @@ const HSAForm: React.FC<HSAFormProps> = ({ onSubmit, initialData }) => {
         <div className="md:col-span-2">
           <FundRowComponent
             showAnnualFee={false}
-            onChange={({ expectedReturn }) => handleChange('annualGrowthRate', expectedReturn)}
+            ticker={formData.fundTicker}
+            expectedReturn={formData.annualGrowthRate}
+            onChange={({ ticker, expectedReturn }) => {
+              handleChange('annualGrowthRate', expectedReturn);
+              handleChange('fundTicker', ticker);
+            }}
           />
         </div>
         <div>
