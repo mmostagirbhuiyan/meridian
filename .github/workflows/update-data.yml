@@ -20,12 +20,15 @@ jobs:
           node-version: '20'
 
       - name: Install Dependencies
-        run: npm install yahoo-finance2
+        run: npm ci
 
       - name: Generate new ETF data file
         run: node ./scripts/update-etfs.js
         env:
           TICKERS: "VOO,QQQ,VTI,SPY,BND"
+
+      - name: Verify new ETF data
+        run: node -e "import('./src/data/etfLibrary.js').then(m => { if (!Object.keys(m.etfLibrary || {}).length) { throw new Error('ETF library is empty'); } })"
 
       - name: Commit and push if changed
         uses: stefanzweifel/git-auto-commit-action@v5
