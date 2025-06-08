@@ -1,0 +1,30 @@
+name: Update ETF Library Data
+
+on:
+  schedule:
+    - cron: '0 8 1 * *'
+  workflow_dispatch:
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install yahoo-finance2
+
+      - name: Generate new ETF data file
+        run: node ./scripts/update-etfs.js
+
+      - name: Commit and push if changed
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'Automated: Update ETF library data'
+          file_pattern: 'src/data/etfLibrary.js'
