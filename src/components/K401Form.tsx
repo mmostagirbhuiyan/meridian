@@ -2,6 +2,7 @@ import React from 'react';
 import { DollarSign, Percent, Calendar } from 'lucide-react';
 import HelpPopover from './HelpPopover';
 import SliderNumberInput from './SliderNumberInput';
+import FundRowComponent from './FundRowComponent';
 
 export interface K401FormProps {
   onSubmit: (formData: any) => void;
@@ -122,25 +123,10 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
             min="0"
           />
         </div>
-        <div>
-          <label className={labelClasses}>
-            <div className="flex items-center gap-2">
-              <Percent className="w-4 h-4 text-teal-400" />
-              Annual Return Rate
-              <HelpPopover
-                explanation="The average annual return you expect from this fund. Historically, the S&P 500 has averaged around 10%."
-                presets={[5,7,10]}
-                onSelect={val => handleChange('annualReturnRate', val)}
-              />
-            </div>
-          </label>
-          <input
-            type="number"
-            value={formData.annualReturnRate}
-            onChange={e => handleChange('annualReturnRate', e.target.value)}
-            className={inputClasses}
-            step="0.1"
-            min="0"
+        <div className="md:col-span-2">
+          <FundRowComponent
+            showAnnualFee={false}
+            onChange={({ expectedReturn }) => handleChange('annualReturnRate', expectedReturn)}
           />
         </div>
         <div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { DollarSign, Percent, Calendar, Stethoscope } from 'lucide-react';
 import HelpPopover from './HelpPopover';
+import FundRowComponent from './FundRowComponent';
 
 export interface HSAFormProps {
   onSubmit: (formData: any) => void;
@@ -84,25 +85,10 @@ const HSAForm: React.FC<HSAFormProps> = ({ onSubmit, initialData }) => {
             min="0"
           />
         </div>
-        <div>
-          <label className={labelClasses}>
-            <div className="flex items-center gap-2">
-              <Percent className="w-4 h-4 text-blue-400" />
-              Annual Growth Rate
-              <HelpPopover
-                explanation="The average annual return you expect from this fund. Historically, the S&P 500 has averaged around 10%."
-                presets={[5,7,10]}
-                onSelect={val => handleChange('annualGrowthRate', val)}
-              />
-            </div>
-          </label>
-          <input
-            type="number"
-            value={formData.annualGrowthRate}
-            onChange={e => handleChange('annualGrowthRate', e.target.value)}
-            className={inputClasses}
-            step="0.1"
-            min="0"
+        <div className="md:col-span-2">
+          <FundRowComponent
+            showAnnualFee={false}
+            onChange={({ expectedReturn }) => handleChange('annualGrowthRate', expectedReturn)}
           />
         </div>
         <div>
