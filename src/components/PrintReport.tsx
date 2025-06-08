@@ -23,6 +23,12 @@ const PrintReport = React.forwardRef<HTMLDivElement, Props>(
     { label: 'Annualized Return', value: `${results.annualizedReturn.toFixed(1)}%` },
     { label: 'Equity Multiple', value: results.equityMultiple ? results.equityMultiple.toFixed(2) + 'x' : 'N/A' },
   ];
+  if (results.goalProbability !== undefined) {
+    metrics.push({
+      label: 'Goal Probability',
+      value: `${results.goalProbability.toFixed(1)}%`,
+    });
+  }
 
   const rows = tableData.map((row, idx) => {
     const start = idx === 0 ? initialInvestment : tableData[idx - 1].netEquity;
