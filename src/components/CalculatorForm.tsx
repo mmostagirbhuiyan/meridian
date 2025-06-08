@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Building2, Calculator, TrendingUp, DollarSign, Percent, Home, Shield, Briefcase, AlertCircle } from 'lucide-react';
 import useSessionStorage from '../utils/useSessionStorage';
 
@@ -28,6 +28,12 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
     years: 30,
   };
   const [formData, setFormData] = useSessionStorage('reitFormData', { ...defaultData, ...initialData });
+
+  useEffect(() => {
+    if (initialData) {
+      setFormData({ ...defaultData, ...initialData });
+    }
+  }, [initialData]);
 
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({
