@@ -16,15 +16,19 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
     annualReturnRate: initialData?.annualReturnRate ?? 7,
     taxRate: initialData?.taxRate ?? 15,
     years: initialData?.years ?? 30,
+    stopContributions: initialData?.stopContributions ?? false,
+    stopContributionsYear: initialData?.stopContributionsYear ?? (initialData?.years ?? 30),
     riskProfile: initialData?.riskProfile ?? 'medium',
     target: initialData?.target ?? ''
   });
 
-  const handleChange = (field: string, value: string | number) => {
+  const handleChange = (field: string, value: string | number | boolean) => {
     setFormData(prev => ({
       ...prev,
       [field]:
         field === 'contributionFrequency' || field === 'riskProfile'
+          ? value
+          : field === 'stopContributions'
           ? value
           : value === ''
           ? ''
@@ -34,7 +38,11 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
+    const data = { ...formData };
+    if (!formData.stopContributions) {
+      delete (data as any).stopContributionsYear;
+    }
+    onSubmit(data);
   };
 
   const inputClasses = "w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all";
@@ -138,6 +146,28 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
             step="1"
             min="1"
           />
+        </div>
+        <div>
+          <label className={labelClasses}>Stop Contributions?</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={formData.stopContributions}
+              onChange={e => handleChange('stopContributions', e.target.checked)}
+              className="appearance-none w-5 h-5 border border-slate-600 rounded-sm bg-slate-800 cursor-pointer checked:bg-gradient-to-br checked:from-blue-500 checked:to-purple-600 checked:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            />
+            {formData.stopContributions && (
+              <input
+                type="number"
+                value={formData.stopContributionsYear}
+                onChange={e => handleChange('stopContributionsYear', e.target.value)}
+                className={inputClasses + ' w-24'}
+                step="1"
+                min="1"
+                max={formData.years}
+              />
+            )}
+          </div>
         </div>
         <div>
           <label className={labelClasses}>
