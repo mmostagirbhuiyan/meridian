@@ -12,7 +12,7 @@ export interface BrokerageFormProps {
 
 const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) => {
   const defaultData = {
-    initialBalance: 1000,
+    initialBalance: 10000,
     contributionAmount: 1000,
     contributionFrequency: 'annual',
     annualReturnRate: 7,
@@ -22,7 +22,7 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
     stopContributions: false,
     stopContributionsYear: 30,
     riskProfile: 'medium',
-    target: ''
+    target: 1000000
   };
   const [formData, setFormData] = useSessionStorage('brokerageFormData', { ...defaultData, ...initialData });
 

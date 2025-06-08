@@ -54,15 +54,16 @@ function App() {
     years: 30,
   });
   const [rothFormData, setRothFormData] = useState<any>({
-    initialBalance: 1000,
+    initialBalance: 10000,
     annualContribution: 6500,
     annualGrowthRate: 7,
     fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
+    target: 1000000,
   });
   const [k401FormData, setK401FormData] = useState<any>({
-    initialBalance: 1000,
+    initialBalance: 10000,
     annualSalary: 60000,
     employeeContributionPct: 6,
     employerMatchPct: 50,
@@ -72,9 +73,10 @@ function App() {
     taxRate: 20,
     years: 30,
     riskProfile: 'medium',
+    target: 1000000,
   });
   const [brokerageFormData, setBrokerageFormData] = useState<any>({
-    initialBalance: 1000,
+    initialBalance: 10000,
     contributionAmount: 1000,
     contributionFrequency: 'annual',
     annualReturnRate: 7,
@@ -82,15 +84,17 @@ function App() {
     taxRate: 15,
     years: 30,
     riskProfile: 'medium',
+    target: 1000000,
   });
   const [hsaFormData, setHsaFormData] = useState<any>({
-    initialBalance: 1000,
+    initialBalance: 10000,
     annualContribution: 3600,
     annualMedicalExpenses: 0,
     annualGrowthRate: 7,
     fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
+    target: 1000000,
   });
 
   const [savedPlans, setSavedPlans] = useState<Plan[]>([]);

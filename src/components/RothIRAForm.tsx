@@ -11,13 +11,13 @@ export interface RothIRAFormProps {
 
 const RothIRAForm: React.FC<RothIRAFormProps> = ({ onSubmit, initialData }) => {
   const defaultData = {
-    initialBalance: 1000,
+    initialBalance: 10000,
     annualContribution: 6500,
     annualGrowthRate: 7,
     fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
-    target: ''
+    target: 1000000
   };
   const [formData, setFormData] = useSessionStorage('rothFormData', { ...defaultData, ...initialData });
 

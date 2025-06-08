@@ -11,14 +11,14 @@ export interface HSAFormProps {
 
 const HSAForm: React.FC<HSAFormProps> = ({ onSubmit, initialData }) => {
   const defaultData = {
-    initialBalance: 1000,
+    initialBalance: 10000,
     annualContribution: 3600,
     annualMedicalExpenses: 0,
     annualGrowthRate: 7,
     fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
-    target: ''
+    target: 1000000
   };
   const [formData, setFormData] = useSessionStorage('hsaFormData', { ...defaultData, ...initialData });
 
