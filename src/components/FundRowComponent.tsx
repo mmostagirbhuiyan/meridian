@@ -1,17 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { etfLibrary } from '../data/etfLibrary';
 import HelpPopover from './HelpPopover';
 import { TrendingUp, Percent } from 'lucide-react';
 
 interface FundRowProps {
-  onChange: (data: { expectedReturn: number; annualFee: number }) => void;
+  onChange: (data: { ticker: string; expectedReturn: number; annualFee: number }) => void;
   showAnnualFee?: boolean;
+  ticker?: string;
+  expectedReturn?: number;
+  annualFee?: number;
 }
 
-const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = true }) => {
-  const [ticker, setTicker] = useState('custom');
-  const [expectedReturn, setExpectedReturn] = useState<number | ''>('');
-  const [annualFee, setAnnualFee] = useState<number | ''>('');
+const FundRowComponent: React.FC<FundRowProps> = ({
+  onChange,
+  showAnnualFee = true,
+  ticker: initialTicker = 'custom',
+  expectedReturn: initialExpectedReturn = '',
+  annualFee: initialAnnualFee = ''
+}) => {
+  const [ticker, setTicker] = useState(initialTicker);
+  const [expectedReturn, setExpectedReturn] = useState<number | ''>(initialExpectedReturn as any);
+  const [annualFee, setAnnualFee] = useState<number | ''>(initialAnnualFee as any);
+
+  useEffect(() => {
+    setTicker(initialTicker);
+  }, [initialTicker]);
+
+  useEffect(() => {
+    setExpectedReturn(initialExpectedReturn as any);
+  }, [initialExpectedReturn]);
+
+  useEffect(() => {
+    setAnnualFee(initialAnnualFee as any);
+  }, [initialAnnualFee]);
 
   const handleTickerLookup = (symbol: string) => {
     const t = symbol.toUpperCase().trim();
@@ -19,20 +40,20 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
       const fundData = etfLibrary[t];
       setExpectedReturn(fundData.avgReturn);
       setAnnualFee(fundData.expenseRatio);
-      onChange({ expectedReturn: fundData.avgReturn, annualFee: fundData.expenseRatio });
+      onChange({ ticker: t, expectedReturn: fundData.avgReturn, annualFee: fundData.expenseRatio });
     }
   };
 
   const handleExpectedReturnChange = (value: string) => {
     const num = value === '' ? '' : Number(value);
     setExpectedReturn(num as any);
-    onChange({ expectedReturn: num as number, annualFee: annualFee as number });
+    onChange({ ticker, expectedReturn: num as number, annualFee: annualFee as number });
   };
 
   const handleAnnualFeeChange = (value: string) => {
     const num = value === '' ? '' : Number(value);
     setAnnualFee(num as any);
-    onChange({ expectedReturn: expectedReturn as number, annualFee: num as number });
+    onChange({ ticker, expectedReturn: expectedReturn as number, annualFee: num as number });
   };
 
   return (
@@ -59,6 +80,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
             } else {
               setExpectedReturn('' as any);
               setAnnualFee('' as any);
+              onChange({ ticker: val, expectedReturn: 0 as any, annualFee: 0 as any });
             }
           }}
           className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"

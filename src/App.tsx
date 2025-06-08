@@ -57,6 +57,7 @@ function App() {
     initialBalance: 1000,
     annualContribution: 6500,
     annualGrowthRate: 7,
+    fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
   });
@@ -67,6 +68,7 @@ function App() {
     employerMatchPct: 50,
     annualSalaryGrowthRate: 3,
     annualReturnRate: 7,
+    fundTicker: 'custom',
     taxRate: 20,
     years: 30,
     riskProfile: 'medium',
@@ -76,6 +78,7 @@ function App() {
     contributionAmount: 1000,
     contributionFrequency: 'annual',
     annualReturnRate: 7,
+    fundTicker: 'custom',
     taxRate: 15,
     years: 30,
     riskProfile: 'medium',
@@ -85,6 +88,7 @@ function App() {
     annualContribution: 3600,
     annualMedicalExpenses: 0,
     annualGrowthRate: 7,
+    fundTicker: 'custom',
     years: 30,
     riskProfile: 'medium',
   });

@@ -18,6 +18,7 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
     employerMatchPct: 50,
     annualSalaryGrowthRate: 3,
     annualReturnRate: 7,
+    fundTicker: 'custom',
     taxRate: 20,
     years: 30,
     riskProfile: 'medium',
@@ -28,7 +29,12 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({
       ...prev,
-      [field]: field === 'riskProfile' ? value : value === '' ? '' : Number(value)
+      [field]:
+        field === 'riskProfile' || field === 'fundTicker'
+          ? value
+          : value === ''
+          ? ''
+          : Number(value)
     }));
   };
 
@@ -133,7 +139,12 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
         <div className="md:col-span-2">
           <FundRowComponent
             showAnnualFee={false}
-            onChange={({ expectedReturn }) => handleChange('annualReturnRate', expectedReturn)}
+            ticker={formData.fundTicker}
+            expectedReturn={formData.annualReturnRate}
+            onChange={({ ticker, expectedReturn }) => {
+              handleChange('annualReturnRate', expectedReturn);
+              handleChange('fundTicker', ticker);
+            }}
           />
         </div>
         <div>
