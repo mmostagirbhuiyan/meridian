@@ -3,6 +3,7 @@ import { DollarSign, Percent, Calendar } from 'lucide-react';
 import HelpPopover from './HelpPopover';
 import SliderNumberInput from './SliderNumberInput';
 import FundRowComponent from './FundRowComponent';
+import useSessionStorage from '../utils/useSessionStorage';
 
 export interface BrokerageFormProps {
   onSubmit: (formData: any) => void;
@@ -10,18 +11,19 @@ export interface BrokerageFormProps {
 }
 
 const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) => {
-  const [formData, setFormData] = React.useState({
-    initialBalance: initialData?.initialBalance ?? 1000,
-    contributionAmount: initialData?.contributionAmount ?? 1000,
-    contributionFrequency: initialData?.contributionFrequency ?? 'annual',
-    annualReturnRate: initialData?.annualReturnRate ?? 7,
-    taxRate: initialData?.taxRate ?? 15,
-    years: initialData?.years ?? 30,
-    stopContributions: initialData?.stopContributions ?? false,
-    stopContributionsYear: initialData?.stopContributionsYear ?? (initialData?.years ?? 30),
-    riskProfile: initialData?.riskProfile ?? 'medium',
-    target: initialData?.target ?? ''
-  });
+  const defaultData = {
+    initialBalance: 1000,
+    contributionAmount: 1000,
+    contributionFrequency: 'annual',
+    annualReturnRate: 7,
+    taxRate: 15,
+    years: 30,
+    stopContributions: false,
+    stopContributionsYear: 30,
+    riskProfile: 'medium',
+    target: ''
+  };
+  const [formData, setFormData] = useSessionStorage('brokerageFormData', { ...defaultData, ...initialData });
 
   const handleChange = (field: string, value: string | number | boolean) => {
     setFormData(prev => ({
@@ -44,6 +46,11 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
       delete (data as any).stopContributionsYear;
     }
     onSubmit(data);
+  };
+
+  const handleReset = () => {
+    setFormData(defaultData);
+    sessionStorage.removeItem('brokerageFormData');
   };
 
   const inputClasses = "w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all";
@@ -189,12 +196,21 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
           />
         </div>
       </div>
-      <button
-        type="submit"
-        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-      >
-        Calculate Growth
-      </button>
+      <div className="flex gap-4">
+        <button
+          type="submit"
+          className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        >
+          Calculate Growth
+        </button>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="flex-1 bg-slate-700/40 hover:bg-slate-700/60 text-white font-semibold py-4 px-6 rounded-xl shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        >
+          Reset
+        </button>
+      </div>
     </form>
   );
 };
