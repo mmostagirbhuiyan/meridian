@@ -15,6 +15,7 @@ import HSAForm from './components/HSAForm';
 import PortfolioChart from './components/PortfolioChart';
 import SummaryCards from './components/SummaryCards';
 import ResultsTable from './components/ResultsTable';
+import AggregateSummary from './components/AggregateSummary';
 import { calculateREIT } from './logic/reitCalculator';
 import { calculateRothIRA } from './logic/rothCalculator';
 import { calculate401k } from './logic/k401Calculator';
@@ -23,6 +24,7 @@ import { calculateHSA } from './logic/hsaCalculator';
 import { buildShareLink, parseQuery } from './utils/shareLink';
 import { runMonteCarlo } from './utils/monteCarlo';
 import { riskVolatility, RiskLevel } from './utils/riskProfiles';
+import { aggregatePlanResults } from './utils/aggregatePlans';
 
 function App() {
   const [results, setResults] = useState<any>(null);
@@ -88,6 +90,7 @@ function App() {
   const [savedPlans, setSavedPlans] = useState<Plan[]>([]);
   const [showPlans, setShowPlans] = useState(false);
   const [comparePlans, setComparePlans] = useState<PlanResult[] | null>(null);
+  const [aggregateResult, setAggregateResult] = useState<{ summary: any; results: any[] } | null>(null);
   const comparisonRef = useRef<HTMLDivElement | null>(null);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
@@ -124,6 +127,12 @@ function App() {
       comparisonRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [comparePlans]);
+
+  useEffect(() => {
+    if (aggregateResult && comparisonRef.current) {
+      comparisonRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [aggregateResult]);
 
   const currentYears =
     calculatorType === 'reit'
@@ -434,6 +443,23 @@ function App() {
         { plan: a, result: resA },
         { plan: b, result: resB }
       ]);
+      setAggregateResult(null);
+    });
+  };
+
+  const aggregatePlansResults = (plans: Plan[]) => {
+    const calcFor = async (plan: Plan) => {
+      if (plan.calculatorType === 'reit') return calculateREIT(plan.formData);
+      if (plan.calculatorType === 'roth') return calculateRothIRA(plan.formData);
+      if (plan.calculatorType === 'k401') return calculate401k(plan.formData);
+      if (plan.calculatorType === 'brokerage') return calculateBrokerage(plan.formData);
+      return calculateHSA(plan.formData);
+    };
+    Promise.all(plans.map(p => calcFor(p))).then(resArr => {
+      const planResults = plans.map((p, idx) => ({ plan: p, result: resArr[idx] }));
+      const aggregated = aggregatePlanResults(planResults);
+      setAggregateResult(aggregated);
+      setComparePlans(null);
     });
   };
 
@@ -521,6 +547,7 @@ function App() {
           onLoad={loadPlan}
           onDelete={deletePlan}
           onCompare={comparePlanResults}
+          onAggregate={aggregatePlansResults}
         />
       )}
       {/* Animated Background Elements */}
@@ -1008,6 +1035,22 @@ function App() {
               <div className="text-slate-400 text-xs">Total Interest</div>
               <div className="font-semibold text-white">${Math.round(comparePlans[1].result.summary.netEquity - comparePlans[1].result.summary.cashExtracted).toLocaleString()}</div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {aggregateResult && (
+        <div ref={comparisonRef} className="container mx-auto px-6 mb-12">
+          <h3 className="text-xl font-semibold mb-4 text-white">Combined Plans</h3>
+          <SummaryCards results={aggregateResult.summary} calculatorType="brokerage" />
+          <AggregateSummary results={aggregateResult.results} />
+          <div className="mt-4">
+            <button
+              onClick={() => setAggregateResult(null)}
+              className="bg-gradient-to-r from-red-500 to-pink-600 text-white px-4 py-2 rounded-full shadow"
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
