@@ -1111,7 +1111,10 @@ function App() {
         </div>
       </footer>
       {showReport && (
-        <div className="hidden">
+        <div
+          style={{ position: 'absolute', left: '-10000px', top: 0 }}
+          aria-hidden="true"
+        >
           <PrintReport ref={reportRef} results={results} tableData={results.detailedAnalysis} />
         </div>
       )}
