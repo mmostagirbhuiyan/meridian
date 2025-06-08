@@ -16,7 +16,7 @@ import BrokerageForm from './components/BrokerageForm';
 import HSAForm from './components/HSAForm';
 import PortfolioChart from './components/PortfolioChart';
 import SummaryCards from './components/SummaryCards';
-import MonteCarloDashboard from './components/MonteCarloDashboard';
+import MonteCarloCard from './components/MonteCarloCard';
 import ResultsTable from './components/ResultsTable';
 import AggregateSummary from './components/AggregateSummary';
 import { calculateREIT } from './logic/reitCalculator';
@@ -111,7 +111,6 @@ function App() {
   const [showAggregateReport, setShowAggregateReport] = useState(false);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
-  const [showRiskDashboard, setShowRiskDashboard] = useState(false);
   const [showNameModal, setShowNameModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [lastSavedPlan, setLastSavedPlan] = useState<Plan | null>(null);
@@ -407,9 +406,6 @@ function App() {
         JSON.stringify(newFormData) !== JSON.stringify(lastSavedPlan.formData)
       ) {
         setShowComparePrompt(true);
-      }
-      if (calculatorType !== 'reit') {
-        setShowRiskDashboard(true);
       }
     }
   };
@@ -876,7 +872,6 @@ function App() {
               <SummaryCards
                 results={results}
                 calculatorType={calculatorType}
-                onAnalyzeMonteCarlo={() => setShowRiskDashboard(true)}
               />
               <div className="mt-4 flex justify-end space-x-3">
                 <button
@@ -919,6 +914,21 @@ function App() {
               </div>
             </div>
 
+            {results.portfolioMetrics.monteCarlo && (
+              <div className="mb-12">
+                <MonteCarloCard
+                  data={results.portfolioMetrics.monteCarlo}
+                  initialInvestment={results.initialInvestment}
+                  target={(() => {
+                    if (calculatorType === 'reit') return reitFormData.target;
+                    if (calculatorType === 'roth') return rothFormData.target;
+                    if (calculatorType === 'k401') return k401FormData.target;
+                    if (calculatorType === 'brokerage') return brokerageFormData.target;
+                    return hsaFormData.target;
+                  })()}
+                />
+              </div>
+            )}
 
           {/* Expandable Sections */}
           <div className="space-y-6">
@@ -1271,19 +1281,6 @@ function App() {
         onClose={() => setShowComparePrompt(false)}
       />
       )}
-      <MonteCarloDashboard
-        open={showRiskDashboard}
-        onClose={() => setShowRiskDashboard(false)}
-        data={results?.portfolioMetrics.monteCarlo}
-        initialInvestment={results?.initialInvestment || 0}
-        target={(() => {
-          if (calculatorType === 'reit') return reitFormData.target;
-          if (calculatorType === 'roth') return rothFormData.target;
-          if (calculatorType === 'k401') return k401FormData.target;
-          if (calculatorType === 'brokerage') return brokerageFormData.target;
-          return hsaFormData.target;
-        })()}
-      />
       <PlanNameModal
         open={showNameModal}
         onSave={savePlanWithName}
