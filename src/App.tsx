@@ -111,7 +111,6 @@ function App() {
   const [showAggregateReport, setShowAggregateReport] = useState(false);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
-  const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
   const [showRiskDashboard, setShowRiskDashboard] = useState(false);
   const [showNameModal, setShowNameModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -409,12 +408,8 @@ function App() {
       ) {
         setShowComparePrompt(true);
       }
-      if (
-        calculatorType !== 'reit' &&
-        !sessionStorage.getItem('mcExplainerShown')
-      ) {
-        setShowMonteCarloNudge(true);
-        sessionStorage.setItem('mcExplainerShown', 'true');
+      if (calculatorType !== 'reit') {
+        setShowRiskDashboard(true);
       }
     }
   };
@@ -1255,14 +1250,14 @@ function App() {
           />
         </div>
       )}
-      {showSaveNudge && !showComparePrompt && !showMonteCarloNudge && (
+      {showSaveNudge && !showComparePrompt && (
         <Toast
           message="Happy with this projection? Save it to compare against other ideas."
           actions={[{ label: 'Save Plan', onClick: handleSavePlan, primary: true }]}
           onClose={() => setShowSaveNudge(false)}
         />
       )}
-      {showComparePrompt && lastSavedPlan && !showMonteCarloNudge && (
+      {showComparePrompt && lastSavedPlan && (
         <Toast
           message={`This new scenario looks different from your saved \"${lastSavedPlan.name}\".`}
           actions={[
@@ -1276,37 +1271,4 @@ function App() {
         onClose={() => setShowComparePrompt(false)}
       />
       )}
-      {showMonteCarloNudge && (
-        <Toast
-          message="A More Realistic Projection - Instead of one guess, we simulated 1,000+ potential market scenarios to show a likely range of outcomes for your plan."
-          actions={[{ label: 'Got it', onClick: () => setShowMonteCarloNudge(false), primary: true }]}
-          onClose={() => setShowMonteCarloNudge(false)}
-        />
-      )}
-      <MonteCarloDashboard
-        open={showRiskDashboard}
-        onClose={() => setShowRiskDashboard(false)}
-        data={results?.portfolioMetrics.monteCarlo}
-        initialInvestment={results?.initialInvestment || 0}
-        target={(() => {
-          if (calculatorType === 'reit') return reitFormData.target;
-          if (calculatorType === 'roth') return rothFormData.target;
-          if (calculatorType === 'k401') return k401FormData.target;
-          if (calculatorType === 'brokerage') return brokerageFormData.target;
-          return hsaFormData.target;
-        })()}
-      />
-      <PlanNameModal
-        open={showNameModal}
-        onSave={savePlanWithName}
-        onClose={() => setShowNameModal(false)}
-      />
-      <PrivacyModal
-        open={showPrivacyModal}
-        onClose={() => setShowPrivacyModal(false)}
-      />
-    </div>
-  );
-}
-
 export default App;
