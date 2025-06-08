@@ -162,6 +162,9 @@ function App() {
     setIsLoading(true);
     setShowComparePrompt(false);
     setShowSaveNudge(false);
+    setComparePlans(null);
+    setAggregateResult(null);
+    setAggregatedPlans(null);
     try {
       if (calcType === 'reit') {
         setReitFormData(newFormData);
