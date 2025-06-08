@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PrintReport from './components/PrintReport';
-import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2 } from 'lucide-react';
+import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2, ArrowUpRight } from 'lucide-react';
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
@@ -33,6 +33,7 @@ function App() {
   const [results, setResults] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const [showMonteCarlo, setShowMonteCarlo] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
   const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>('reit');
   const [reitFormData, setReitFormData] = useState<any>({
@@ -150,6 +151,12 @@ function App() {
       comparisonRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [aggregateResult]);
+
+  useEffect(() => {
+    if (results) {
+      setShowMonteCarlo(true);
+    }
+  }, [results]);
 
   const currentYears =
     calculatorType === 'reit'
@@ -915,18 +922,41 @@ function App() {
             </div>
 
             {results.portfolioMetrics.monteCarlo && (
-              <div className="mb-12">
-                <MonteCarloCard
-                  data={results.portfolioMetrics.monteCarlo}
-                  initialInvestment={results.initialInvestment}
-                  target={(() => {
-                    if (calculatorType === 'reit') return reitFormData.target;
-                    if (calculatorType === 'roth') return rothFormData.target;
-                    if (calculatorType === 'k401') return k401FormData.target;
-                    if (calculatorType === 'brokerage') return brokerageFormData.target;
-                    return hsaFormData.target;
-                  })()}
-                />
+              <div className="mb-12 bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-3xl shadow-2xl overflow-hidden hover:border-pink-500/30 transition-all duration-300">
+                <button
+                  onClick={() => setShowMonteCarlo(!showMonteCarlo)}
+                  className="w-full flex items-center justify-between p-8 text-left hover:bg-slate-700/20 transition-colors duration-200"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl flex items-center justify-center">
+                      <ArrowUpRight className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-semibold text-white">Monte Carlo Risk Analysis</h2>
+                      <p className="text-slate-400">Simulated scenarios for a realistic range of outcomes</p>
+                    </div>
+                  </div>
+                  <div className={`transition-transform duration-300 ${showMonteCarlo ? 'rotate-180' : ''}`}>
+                    <ChevronDown className="w-6 h-6 text-slate-400" />
+                  </div>
+                </button>
+                {showMonteCarlo && (
+                  <div className="border-t border-slate-700/50 bg-slate-900/20">
+                    <div className="p-8 animate-in slide-in-from-top duration-500">
+                      <MonteCarloCard
+                        data={results.portfolioMetrics.monteCarlo}
+                        initialInvestment={results.initialInvestment}
+                        target={(() => {
+                          if (calculatorType === 'reit') return reitFormData.target;
+                          if (calculatorType === 'roth') return rothFormData.target;
+                          if (calculatorType === 'k401') return k401FormData.target;
+                          if (calculatorType === 'brokerage') return brokerageFormData.target;
+                          return hsaFormData.target;
+                        })()}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
