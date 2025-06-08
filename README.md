@@ -14,6 +14,7 @@ A professional, interactive platform for modeling a variety of long-term investm
 - Modern and responsive user interface built with React and Tailwind CSS.
 - Installable Progressive Web App (PWA) for offline use.
 - Tax-free Roth IRA growth projections with simplified inputs.
+- Share combined plan summaries through a single link.
 
 ## Technology Stack
 - **Frontend:** React, TypeScript, Material-UI (MUI)
