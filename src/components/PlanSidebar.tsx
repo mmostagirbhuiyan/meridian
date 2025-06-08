@@ -51,8 +51,8 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
         className={`fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-50' : 'opacity-0 pointer-events-none'}`}
       />
       <div
-        className={`fixed top-0 right-0 w-80 bg-slate-900/95 z-40 shadow-xl transform transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`}
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)', bottom: 'env(safe-area-inset-bottom)' }}
+        className={`fixed top-0 right-0 w-80 bg-slate-900/95 z-40 shadow-xl transform transition-transform duration-300 flex flex-col ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        style={{ bottom: 'env(safe-area-inset-bottom)' }}
       >
       <div className="p-4 flex justify-between items-center border-b border-slate-700">
         <h3 className="text-lg font-semibold text-white">My Plans</h3>
@@ -60,7 +60,7 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
           <X className="w-5 h-5" />
         </button>
       </div>
-      <div className="p-4 space-y-4 overflow-y-auto h-[calc(100%-120px)]">
+      <div className="flex-1 p-4 space-y-4 overflow-y-auto">
         {plans.length === 0 && (
           <div className="text-slate-400 text-sm space-y-1 p-2">
             <div className="font-medium text-slate-300">Your Plans Will Appear Here</div>
