@@ -9,9 +9,10 @@ interface Props {
   onLoad: (plan: Plan) => void;
   onDelete: (name: string) => void;
   onCompare: (a: Plan, b: Plan) => void;
+  onAggregate: (plans: Plan[]) => void;
 }
 
-const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, onCompare }) => {
+const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, onCompare, onAggregate }) => {
   const [selected, setSelected] = useState<string[]>([]);
 
   const toggle = (name: string) => {
@@ -31,6 +32,16 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
         onCompare(a, b);
         onClose();
       }
+    }
+  };
+
+  const handleAggregate = () => {
+    const selectedPlans = selected
+      .map(name => plans.find(p => p.name === name))
+      .filter((p): p is Plan => !!p);
+    if (selectedPlans.length > 0) {
+      onAggregate(selectedPlans);
+      onClose();
     }
   };
 
@@ -88,13 +99,20 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
           </div>
         ))}
       </div>
-      <div className="p-4 border-t border-slate-700 pb-6">
+      <div className="p-4 border-t border-slate-700 pb-6 space-y-3">
         <button
           disabled={selected.length !== 2}
           onClick={handleCompare}
           className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-50 text-white font-semibold py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
         >
           Compare
+        </button>
+        <button
+          disabled={selected.length === 0}
+          onClick={handleAggregate}
+          className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:opacity-50 text-white font-semibold py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+        >
+          Sum Plans
         </button>
       </div>
       </div>
