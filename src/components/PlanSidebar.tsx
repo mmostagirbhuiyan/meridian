@@ -99,7 +99,10 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
           </div>
         ))}
       </div>
-      <div className="p-4 border-t border-slate-700 pb-6 space-y-3">
+      <div
+        className="p-4 border-t border-slate-700 space-y-3"
+        style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+      >
         <button
           disabled={selected.length !== 2}
           onClick={handleCompare}
