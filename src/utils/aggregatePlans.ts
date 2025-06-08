@@ -7,6 +7,7 @@ import { riskVolatility, RiskLevel } from './riskProfiles';
 export interface AggregateSummary extends REITCalculatorSummary {
   rangeLow?: number;
   rangeHigh?: number;
+  initialInvestment: number;
 }
 
 export interface AggregateResult {
@@ -116,6 +117,7 @@ export function aggregatePlanResults(planResults: PlanResult[]): AggregateResult
     years,
     rangeLow: totalLow,
     rangeHigh: totalHigh,
+    initialInvestment: totalInitial,
   };
 
   return { results, summary };

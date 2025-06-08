@@ -163,6 +163,7 @@ function App() {
         const calculatedResults = await calculateREIT(newFormData);
         setResults({
           ...calculatedResults.summary,
+          initialInvestment: newFormData.initialCash,
           portfolioMetrics: {
             portfolioComposition: {
               labels: ['Equity', 'Debt'],
@@ -208,6 +209,7 @@ function App() {
             : undefined;
         setResults({
           ...summary,
+          initialInvestment: newFormData.initialBalance,
           rangeLow: mc.p10[mc.p10.length - 1],
           rangeHigh: mc.p90[mc.p90.length - 1],
           goalProbability: probability,
@@ -257,6 +259,7 @@ function App() {
             : undefined;
         setResults({
           ...summary,
+          initialInvestment: newFormData.initialBalance,
           rangeLow: mc.p10[mc.p10.length - 1],
           rangeHigh: mc.p90[mc.p90.length - 1],
           goalProbability: probability,
@@ -306,6 +309,7 @@ function App() {
             : undefined;
         setResults({
           ...summary,
+          initialInvestment: newFormData.initialBalance,
           rangeLow: mc.p10[mc.p10.length - 1],
           rangeHigh: mc.p90[mc.p90.length - 1],
           goalProbability: probability,
@@ -355,6 +359,7 @@ function App() {
             : undefined;
         setResults({
           ...summary,
+          initialInvestment: newFormData.initialBalance,
           rangeLow: mc.p10[mc.p10.length - 1],
           rangeHigh: mc.p90[mc.p90.length - 1],
           goalProbability: probability,
