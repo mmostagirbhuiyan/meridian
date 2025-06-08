@@ -1,6 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 import PrintReport from './components/PrintReport';
 import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2 } from 'lucide-react';
 import PlanSidebar from './components/PlanSidebar';
@@ -414,6 +412,10 @@ function App() {
     setShowReport(true);
     await new Promise(res => setTimeout(res, 500));
     if (!reportRef.current) return;
+    const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf')
+    ]);
     const canvas = await html2canvas(reportRef.current, { scale: 2 });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'pt', 'a4');
@@ -442,6 +444,10 @@ function App() {
     setShowAggregateReport(true);
     await new Promise(res => setTimeout(res, 500));
     if (!aggregateReportRef.current) return;
+    const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf')
+    ]);
     const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'pt', 'a4');

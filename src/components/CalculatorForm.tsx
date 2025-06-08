@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2, Calculator, TrendingUp, DollarSign, Percent, Home, Shield, Briefcase, AlertCircle } from 'lucide-react';
+import useSessionStorage from '../utils/useSessionStorage';
 
 export interface CalculatorFormProps {
   onSubmit: (formData: any) => void;
@@ -7,25 +8,26 @@ export interface CalculatorFormProps {
 }
 
 const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }) => {
-  const [formData, setFormData] = React.useState({
-    downPayment: initialData?.downPayment ?? 20,
-    mortgageRate: initialData?.mortgageRate ?? 5.5,
-    appreciationRate: initialData?.appreciationRate ?? 3,
-    initialCash: initialData?.initialCash ?? 100000,
-    refiLTV: initialData?.refiLTV ?? 75,
-    closingCosts: initialData?.closingCosts ?? 4,
-    refiCosts: initialData?.refiCosts ?? 2,
-    incomeTaxRate: initialData?.incomeTaxRate ?? 24,
-    yieldMode: initialData?.yieldMode ?? 'itemized' as 'itemized' | 'net',
-    grossRentalYield: initialData?.grossRentalYield ?? 6,
-    propertyTaxRate: initialData?.propertyTaxRate ?? 1.2,
-    maintenanceRate: initialData?.maintenanceRate ?? 1,
-    insuranceRate: initialData?.insuranceRate ?? 0.5,
-    managementFeeRate: initialData?.managementFeeRate ?? 8,
-    vacancyRate: initialData?.vacancyRate ?? 5,
-    netRentalYield: initialData?.netRentalYield ?? 4,
-    years: initialData?.years ?? 30,
-  });
+  const defaultData = {
+    downPayment: 20,
+    mortgageRate: 5.5,
+    appreciationRate: 3,
+    initialCash: 100000,
+    refiLTV: 75,
+    closingCosts: 4,
+    refiCosts: 2,
+    incomeTaxRate: 24,
+    yieldMode: 'itemized' as 'itemized' | 'net',
+    grossRentalYield: 6,
+    propertyTaxRate: 1.2,
+    maintenanceRate: 1,
+    insuranceRate: 0.5,
+    managementFeeRate: 8,
+    vacancyRate: 5,
+    netRentalYield: 4,
+    years: 30,
+  };
+  const [formData, setFormData] = useSessionStorage('reitFormData', { ...defaultData, ...initialData });
 
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({
@@ -37,6 +39,11 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit(formData);
+  };
+
+  const handleReset = () => {
+    setFormData(defaultData);
+    sessionStorage.removeItem('reitFormData');
   };
 
   const inputClasses = "w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all";
@@ -397,12 +404,21 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
       </div>
 
       {/* Submit Button */}
-      <button
-        type="submit"
-        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-      >
-        Calculate Portfolio Performance
-      </button>
+      <div className="flex gap-4">
+        <button
+          type="submit"
+          className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        >
+          Calculate Portfolio Performance
+        </button>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="flex-1 bg-slate-700/40 hover:bg-slate-700/60 text-white font-semibold py-4 px-6 rounded-xl shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        >
+          Reset
+        </button>
+      </div>
     </form>
   );
 };

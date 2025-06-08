@@ -2,6 +2,7 @@ import React from 'react';
 import { DollarSign, Percent, Calendar } from 'lucide-react';
 import HelpPopover from './HelpPopover';
 import FundRowComponent from './FundRowComponent';
+import useSessionStorage from '../utils/useSessionStorage';
 
 export interface RothIRAFormProps {
   onSubmit: (formData: any) => void;
@@ -9,14 +10,15 @@ export interface RothIRAFormProps {
 }
 
 const RothIRAForm: React.FC<RothIRAFormProps> = ({ onSubmit, initialData }) => {
-  const [formData, setFormData] = React.useState({
-    initialBalance: initialData?.initialBalance ?? 1000,
-    annualContribution: initialData?.annualContribution ?? 6500,
-    annualGrowthRate: initialData?.annualGrowthRate ?? 7,
-    years: initialData?.years ?? 30,
-    riskProfile: initialData?.riskProfile ?? 'medium',
-    target: initialData?.target ?? ''
-  });
+  const defaultData = {
+    initialBalance: 1000,
+    annualContribution: 6500,
+    annualGrowthRate: 7,
+    years: 30,
+    riskProfile: 'medium',
+    target: ''
+  };
+  const [formData, setFormData] = useSessionStorage('rothFormData', { ...defaultData, ...initialData });
 
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({
@@ -28,6 +30,11 @@ const RothIRAForm: React.FC<RothIRAFormProps> = ({ onSubmit, initialData }) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit(formData);
+  };
+
+  const handleReset = () => {
+    setFormData(defaultData);
+    sessionStorage.removeItem('rothFormData');
   };
 
   const inputClasses = "w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all";
@@ -124,12 +131,21 @@ const RothIRAForm: React.FC<RothIRAFormProps> = ({ onSubmit, initialData }) => {
           />
         </div>
       </div>
-      <button
-        type="submit"
-        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-      >
-        Calculate Growth
-      </button>
+      <div className="flex gap-4">
+        <button
+          type="submit"
+          className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        >
+          Calculate Growth
+        </button>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="flex-1 bg-slate-700/40 hover:bg-slate-700/60 text-white font-semibold py-4 px-6 rounded-xl shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        >
+          Reset
+        </button>
+      </div>
     </form>
   );
 };
