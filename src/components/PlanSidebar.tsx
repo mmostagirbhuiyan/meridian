@@ -61,7 +61,7 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
           <X className="w-5 h-5" />
         </button>
       </div>
-      <div className="p-4 space-y-4 overflow-y-auto h-[calc(100%-120px)]">
+      <div className="p-4 space-y-4 overflow-y-auto h-[calc(100%-120px-env(safe-area-inset-bottom))]">
         {plans.length === 0 && (
           <div className="text-slate-400 text-sm space-y-1 p-2">
             <div className="font-medium text-slate-300">Your Plans Will Appear Here</div>
@@ -99,7 +99,10 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
           </div>
         ))}
       </div>
-      <div className="p-4 border-t border-slate-700 pb-6 space-y-3">
+      <div
+        className="p-4 border-t border-slate-700 space-y-3"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.5rem)' }}
+      >
         <button
           disabled={selected.length !== 2}
           onClick={handleCompare}
