@@ -16,6 +16,7 @@ import BrokerageForm from './components/BrokerageForm';
 import HSAForm from './components/HSAForm';
 import PortfolioChart from './components/PortfolioChart';
 import SummaryCards from './components/SummaryCards';
+import MonteCarloDashboard from './components/MonteCarloDashboard';
 import ResultsTable from './components/ResultsTable';
 import AggregateSummary from './components/AggregateSummary';
 import { calculateREIT } from './logic/reitCalculator';
@@ -111,6 +112,7 @@ function App() {
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
   const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
+  const [showRiskDashboard, setShowRiskDashboard] = useState(false);
   const [showNameModal, setShowNameModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [lastSavedPlan, setLastSavedPlan] = useState<Plan | null>(null);
@@ -876,7 +878,11 @@ function App() {
         <div ref={resultsRef} className="relative container mx-auto px-6 pb-20">
             {/* Summary Cards */}
             <div className="mb-12">
-              <SummaryCards results={results} calculatorType={calculatorType} />
+              <SummaryCards
+                results={results}
+                calculatorType={calculatorType}
+                onAnalyzeMonteCarlo={() => setShowRiskDashboard(true)}
+              />
               <div className="mt-4 flex justify-end space-x-3">
                 <button
                   onClick={() => {
@@ -1277,6 +1283,19 @@ function App() {
           onClose={() => setShowMonteCarloNudge(false)}
         />
       )}
+      <MonteCarloDashboard
+        open={showRiskDashboard}
+        onClose={() => setShowRiskDashboard(false)}
+        data={results?.portfolioMetrics.monteCarlo}
+        initialInvestment={results?.initialInvestment || 0}
+        target={(() => {
+          if (calculatorType === 'reit') return reitFormData.target;
+          if (calculatorType === 'roth') return rothFormData.target;
+          if (calculatorType === 'k401') return k401FormData.target;
+          if (calculatorType === 'brokerage') return brokerageFormData.target;
+          return hsaFormData.target;
+        })()}
+      />
       <PlanNameModal
         open={showNameModal}
         onSave={savePlanWithName}

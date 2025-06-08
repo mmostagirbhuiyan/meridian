@@ -19,6 +19,7 @@ export interface SummaryCardsProps {
     goalProbability?: number;
   };
   calculatorType: 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa';
+  onAnalyzeMonteCarlo?: () => void;
 }
 
 const formatCurrency = (val: number) => {
@@ -27,7 +28,7 @@ const formatCurrency = (val: number) => {
   return `$${Math.round(val)}`;
 };
 
-const SummaryCards: React.FC<SummaryCardsProps> = ({ results, calculatorType }) => {
+const SummaryCards: React.FC<SummaryCardsProps> = ({ results, calculatorType, onAnalyzeMonteCarlo }) => {
   const isREIT = calculatorType === 'reit';
   const showMonteCarloRange = !isREIT && results.rangeLow !== undefined;
 
@@ -136,7 +137,12 @@ const SummaryCards: React.FC<SummaryCardsProps> = ({ results, calculatorType }) 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {showMonteCarloRange && (
-        <RangeSummary pessimistic={results.rangeLow!} likely={results.portfolioValue} optimistic={results.rangeHigh!} />
+        <RangeSummary
+          pessimistic={results.rangeLow!}
+          likely={results.portfolioValue}
+          optimistic={results.rangeHigh!}
+          onAnalyze={onAnalyzeMonteCarlo}
+        />
       )}
       {cardData
         .filter((_, idx) => !(showMonteCarloRange && idx === 0))
