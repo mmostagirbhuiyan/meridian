@@ -95,6 +95,7 @@ function App() {
   const [showNameModal, setShowNameModal] = useState(false);
   const [lastSavedPlan, setLastSavedPlan] = useState<Plan | null>(null);
   const [lastCalculatedData, setLastCalculatedData] = useState<any>(null);
+  const initialLoad = useRef(true);
 
   React.useEffect(() => {
     const stored = localStorage.getItem('savedPlans');
@@ -111,6 +112,10 @@ function App() {
   }, [savedPlans]);
 
   React.useEffect(() => {
+    if (initialLoad.current) {
+      initialLoad.current = false;
+      return;
+    }
     setResults(null);
   }, [calculatorType]);
 
@@ -131,12 +136,12 @@ function App() {
       ? brokerageFormData.years
       : hsaFormData.years;
 
-  const handleCalculate = async (newFormData: any) => {
+  const handleCalculate = async (newFormData: any, calcType: 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa' = calculatorType) => {
     setIsLoading(true);
     setShowComparePrompt(false);
     setShowSaveNudge(false);
     try {
-      if (calculatorType === 'reit') {
+      if (calcType === 'reit') {
         setReitFormData(newFormData);
         const calculatedResults = await calculateREIT(newFormData);
         setResults({
@@ -157,7 +162,7 @@ function App() {
           },
           detailedAnalysis: calculatedResults.results,
         });
-      } else if (calculatorType === 'roth') {
+      } else if (calcType === 'roth') {
         setRothFormData(newFormData);
         const calculatedResults = calculateRothIRA(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
@@ -206,7 +211,7 @@ function App() {
           },
           detailedAnalysis: calculatedResults.results,
         });
-      } else if (calculatorType === 'brokerage') {
+      } else if (calcType === 'brokerage') {
         setBrokerageFormData(newFormData);
         const calculatedResults = calculateBrokerage(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
@@ -255,8 +260,8 @@ function App() {
           },
           detailedAnalysis: calculatedResults.results,
         });
-      } else if (calculatorType === 'hsa') {
-        setHsaFormData(newFormData);
+      } else if (calcType === 'hsa') {
+      setHsaFormData(newFormData);
         const calculatedResults = calculateHSA(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
@@ -439,23 +444,23 @@ function App() {
       if (calc === 'reit') {
         const data = { ...reitFormData, ...formData };
         setReitFormData(data);
-        handleCalculate(data);
+        handleCalculate(data, 'reit');
       } else if (calc === 'roth') {
         const data = { ...rothFormData, ...formData };
         setRothFormData(data);
-        handleCalculate(data);
+        handleCalculate(data, 'roth');
       } else if (calc === 'k401') {
         const data = { ...k401FormData, ...formData };
         setK401FormData(data);
-        handleCalculate(data);
+        handleCalculate(data, 'k401');
       } else if (calc === 'brokerage') {
         const data = { ...brokerageFormData, ...formData };
         setBrokerageFormData(data);
-        handleCalculate(data);
+        handleCalculate(data, 'brokerage');
       } else if (calc === 'hsa') {
         const data = { ...hsaFormData, ...formData };
         setHsaFormData(data);
-        handleCalculate(data);
+        handleCalculate(data, 'hsa');
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -784,77 +789,6 @@ function App() {
               </div>
             </div>
 
-          {comparePlans && (
-            <div ref={comparisonRef} className="mb-12">
-              <h3 className="text-xl font-semibold mb-4 text-white">Comparison</h3>
-              {(() => {
-                const labels = comparePlans[0].result.results.map((r: any) => `Year ${r.year}`);
-                const interestA = comparePlans[0].result.results.map((r: any, idx: number, arr: any[]) =>
-                  idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
-                );
-                const interestB = comparePlans[1].result.results.map((r: any, idx: number, arr: any[]) =>
-                  idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
-                );
-                return (
-                  <>
-                    <div className="grid md:grid-cols-2 gap-8">
-                      <ComparisonChart
-                        labels={labels}
-                        datasets={[
-                          {
-                            label: comparePlans[0].plan.name,
-                            data: comparePlans[0].result.results.map((r: any) => r.netEquity),
-                            borderColor: 'rgba(99,102,241,1)'
-                          },
-                          {
-                            label: comparePlans[1].plan.name,
-                            data: comparePlans[1].result.results.map((r: any) => r.netEquity),
-                            borderColor: 'rgba(236,72,153,1)'
-                          }
-                        ]}
-                      />
-                      <AnnualGrowthChart
-                        labels={labels}
-                        datasets={[
-                          {
-                            label: comparePlans[0].plan.name,
-                            data: interestA,
-                            backgroundColor: 'rgba(99,102,241,0.6)'
-                          },
-                          {
-                            label: comparePlans[1].plan.name,
-                            data: interestB,
-                            backgroundColor: 'rgba(236,72,153,0.6)'
-                          }
-                        ]}
-                      />
-                    </div>
-                    <KeyInsights plans={comparePlans} />
-                  </>
-                );
-              })()}
-              <div className="mt-4 grid grid-cols-2 gap-4 text-sm text-slate-200">
-                <div className="bg-slate-800/40 p-4 rounded-xl space-y-1">
-                  <div className="font-semibold mb-2">{comparePlans[0].plan.name}</div>
-                  <div className="text-slate-400 text-xs">Final Value</div>
-                  <div className="text-2xl font-bold text-white">${Math.round(comparePlans[0].result.summary.netEquity).toLocaleString()}</div>
-                  <div className="text-slate-400 text-xs">Total Contributions</div>
-                  <div className="font-semibold text-white">${Math.round(comparePlans[0].result.summary.cashExtracted).toLocaleString()}</div>
-                  <div className="text-slate-400 text-xs">Total Interest</div>
-                  <div className="font-semibold text-white">${Math.round(comparePlans[0].result.summary.netEquity - comparePlans[0].result.summary.cashExtracted).toLocaleString()}</div>
-                </div>
-                <div className="bg-slate-800/40 p-4 rounded-xl space-y-1">
-                  <div className="font-semibold mb-2">{comparePlans[1].plan.name}</div>
-                  <div className="text-slate-400 text-xs">Final Value</div>
-                  <div className="text-2xl font-bold text-white">${Math.round(comparePlans[1].result.summary.netEquity).toLocaleString()}</div>
-                  <div className="text-slate-400 text-xs">Total Contributions</div>
-                  <div className="font-semibold text-white">${Math.round(comparePlans[1].result.summary.cashExtracted).toLocaleString()}</div>
-                  <div className="text-slate-400 text-xs">Total Interest</div>
-                  <div className="font-semibold text-white">${Math.round(comparePlans[1].result.summary.netEquity - comparePlans[1].result.summary.cashExtracted).toLocaleString()}</div>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Expandable Sections */}
           <div className="space-y-6">
@@ -1001,6 +935,78 @@ function App() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {comparePlans && (
+        <div ref={comparisonRef} className="container mx-auto px-6 mb-12">
+          <h3 className="text-xl font-semibold mb-4 text-white">Comparison</h3>
+          {(() => {
+            const labels = comparePlans[0].result.results.map((r: any) => `Year ${r.year}`);
+            const interestA = comparePlans[0].result.results.map((r: any, idx: number, arr: any[]) =>
+              idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
+            );
+            const interestB = comparePlans[1].result.results.map((r: any, idx: number, arr: any[]) =>
+              idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
+            );
+            return (
+              <>
+                <div className="grid md:grid-cols-2 gap-8">
+                  <ComparisonChart
+                    labels={labels}
+                    datasets={[
+                      {
+                        label: comparePlans[0].plan.name,
+                        data: comparePlans[0].result.results.map((r: any) => r.netEquity),
+                        borderColor: 'rgba(99,102,241,1)'
+                      },
+                      {
+                        label: comparePlans[1].plan.name,
+                        data: comparePlans[1].result.results.map((r: any) => r.netEquity),
+                        borderColor: 'rgba(236,72,153,1)'
+                      }
+                    ]}
+                  />
+                  <AnnualGrowthChart
+                    labels={labels}
+                    datasets={[
+                      {
+                        label: comparePlans[0].plan.name,
+                        data: interestA,
+                        backgroundColor: 'rgba(99,102,241,0.6)'
+                      },
+                      {
+                        label: comparePlans[1].plan.name,
+                        data: interestB,
+                        backgroundColor: 'rgba(236,72,153,0.6)'
+                      }
+                    ]}
+                  />
+                </div>
+                <KeyInsights plans={comparePlans} />
+              </>
+            );
+          })()}
+          <div className="mt-4 grid grid-cols-2 gap-4 text-sm text-slate-200">
+            <div className="bg-slate-800/40 p-4 rounded-xl space-y-1">
+              <div className="font-semibold mb-2">{comparePlans[0].plan.name}</div>
+              <div className="text-slate-400 text-xs">Final Value</div>
+              <div className="text-2xl font-bold text-white">${Math.round(comparePlans[0].result.summary.netEquity).toLocaleString()}</div>
+              <div className="text-slate-400 text-xs">Total Contributions</div>
+              <div className="font-semibold text-white">${Math.round(comparePlans[0].result.summary.cashExtracted).toLocaleString()}</div>
+              <div className="text-slate-400 text-xs">Total Interest</div>
+              <div className="font-semibold text-white">${Math.round(comparePlans[0].result.summary.netEquity - comparePlans[0].result.summary.cashExtracted).toLocaleString()}</div>
+            </div>
+            <div className="bg-slate-800/40 p-4 rounded-xl space-y-1">
+              <div className="font-semibold mb-2">{comparePlans[1].plan.name}</div>
+              <div className="text-slate-400 text-xs">Final Value</div>
+              <div className="text-2xl font-bold text-white">${Math.round(comparePlans[1].result.summary.netEquity).toLocaleString()}</div>
+              <div className="text-slate-400 text-xs">Total Contributions</div>
+              <div className="font-semibold text-white">${Math.round(comparePlans[1].result.summary.cashExtracted).toLocaleString()}</div>
+              <div className="text-slate-400 text-xs">Total Interest</div>
+              <div className="font-semibold text-white">${Math.round(comparePlans[1].result.summary.netEquity - comparePlans[1].result.summary.cashExtracted).toLocaleString()}</div>
             </div>
           </div>
         </div>
