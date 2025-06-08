@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2 } from 'lucide-react';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
@@ -92,6 +94,7 @@ function App() {
   const [comparePlans, setComparePlans] = useState<PlanResult[] | null>(null);
   const [aggregateResult, setAggregateResult] = useState<{ summary: any; results: any[] } | null>(null);
   const comparisonRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
   const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
@@ -394,6 +397,26 @@ function App() {
 
   const handleSavePlan = () => {
     setShowNameModal(true);
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!resultsRef.current) return;
+    const canvas = await html2canvas(resultsRef.current, { scale: 2 });
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'pt', 'a4');
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    let position = 0;
+    let heightLeft = pdfHeight;
+    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+    heightLeft -= pdf.internal.pageSize.getHeight();
+    while (heightLeft > 0) {
+      position = heightLeft - pdfHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+      heightLeft -= pdf.internal.pageSize.getHeight();
+    }
+    pdf.save('My_Financial_Plan.pdf');
   };
 
   const savePlanWithName = (name: string) => {
@@ -777,7 +800,7 @@ function App() {
 
       {/* Results Section */}
       {results && (
-        <div className="relative container mx-auto px-6 pb-20">
+        <div ref={resultsRef} className="relative container mx-auto px-6 pb-20">
             {/* Summary Cards */}
             <div className="mb-12">
               <SummaryCards results={results} calculatorType={calculatorType} />
@@ -809,6 +832,12 @@ function App() {
                   className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white text-sm font-medium px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                 >
                   Save Plan
+                </button>
+                <button
+                  onClick={handleDownloadPDF}
+                  className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white text-sm font-medium px-4 py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                >
+                  Download Plan
                 </button>
                 {shareCopied && (
                   <span className="text-sm text-green-400">Link copied!</span>
