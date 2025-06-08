@@ -8,19 +8,24 @@ export interface BrokerageInputs {
   annualReturnRate: number; // percent
   taxRate: number; // percent
   years: number;
+  stopContributionsYear?: number;
 }
 
 export function calculateBrokerage(inputs: BrokerageInputs): { results: YearlyResult[]; summary: REITCalculatorSummary } {
-  const { initialBalance, contributionAmount, contributionFrequency, annualReturnRate, taxRate, years } = inputs;
+  const { initialBalance, contributionAmount, contributionFrequency, annualReturnRate, taxRate, years, stopContributionsYear } = inputs;
   let balance = initialBalance;
   let totalContributions = 0;
   const results: YearlyResult[] = [];
 
   if (contributionFrequency === 'monthly') {
     const monthlyReturn = Math.pow(1 + annualReturnRate / 100, 1 / 12) - 1;
+    let yearlyContribution = 0;
     for (let month = 1; month <= years * 12; month++) {
-      balance = (balance + contributionAmount) * (1 + monthlyReturn);
-      totalContributions += contributionAmount;
+      const currentYear = Math.ceil(month / 12);
+      const contribution = !stopContributionsYear || currentYear <= stopContributionsYear ? contributionAmount : 0;
+      balance = (balance + contribution) * (1 + monthlyReturn);
+      totalContributions += contribution;
+      yearlyContribution += contribution;
       if (month % 12 === 0) {
         const year = month / 12;
         const invested = initialBalance + totalContributions;
@@ -32,17 +37,19 @@ export function calculateBrokerage(inputs: BrokerageInputs): { results: YearlyRe
           totalValue: balance,
           totalDebt: 0,
           netEquity: balance,
-          annualCashFlow: contributionAmount * 12,
+          annualCashFlow: yearlyContribution,
           cashBalance: initialBalance + totalContributions,
           totalDebtService: 0,
           roi,
         });
+        yearlyContribution = 0;
       }
     }
   } else {
     for (let year = 1; year <= years; year++) {
-      balance = (balance + contributionAmount) * (1 + annualReturnRate / 100);
-      totalContributions += contributionAmount;
+      const contribution = !stopContributionsYear || year <= stopContributionsYear ? contributionAmount : 0;
+      balance = (balance + contribution) * (1 + annualReturnRate / 100);
+      totalContributions += contribution;
       const invested = initialBalance + totalContributions;
       const roi = invested > 0 ? ((balance - invested) / invested) * 100 : 0;
       results.push({
@@ -52,7 +59,7 @@ export function calculateBrokerage(inputs: BrokerageInputs): { results: YearlyRe
         totalValue: balance,
         totalDebt: 0,
         netEquity: balance,
-        annualCashFlow: contributionAmount,
+        annualCashFlow: contribution,
         cashBalance: initialBalance + totalContributions,
         totalDebtService: 0,
         roi,

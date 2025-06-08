@@ -59,6 +59,23 @@ describe('calculateBrokerage', () => {
     expect(summary.netEquity).toBeCloseTo(1317.75);
     expect(summary.roi).toBeCloseTo(9.8125);
   });
+
+  it('stops contributions after specified year', () => {
+    const { summary, results } = calculateBrokerage({
+      initialBalance: 1000,
+      contributionAmount: 100,
+      contributionFrequency: 'annual',
+      annualReturnRate: 5,
+      taxRate: 0,
+      years: 3,
+      stopContributionsYear: 1,
+    });
+    expect(results.length).toBe(3);
+    expect(results[0].annualCashFlow).toBe(100);
+    expect(results[1].annualCashFlow).toBe(0);
+    expect(results[2].annualCashFlow).toBe(0);
+    expect(summary.cashExtracted).toBeCloseTo(100);
+  });
 });
 
 describe('calculateHSA', () => {
