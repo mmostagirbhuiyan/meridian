@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import PrintReport from './components/PrintReport';
 import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2 } from 'lucide-react';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
@@ -95,6 +96,8 @@ function App() {
   const [aggregateResult, setAggregateResult] = useState<{ summary: any; results: any[] } | null>(null);
   const comparisonRef = useRef<HTMLDivElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
+  const reportRef = useRef<HTMLDivElement | null>(null);
+  const [showReport, setShowReport] = useState(false);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
   const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
@@ -400,23 +403,18 @@ function App() {
   };
 
   const handleDownloadPDF = async () => {
-    if (!resultsRef.current) return;
-    const canvas = await html2canvas(resultsRef.current, { scale: 2 });
+    if (!results) return;
+    setShowReport(true);
+    await new Promise(res => setTimeout(res, 500));
+    if (!reportRef.current) return;
+    const canvas = await html2canvas(reportRef.current, { scale: 2 });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'pt', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-    let position = 0;
-    let heightLeft = pdfHeight;
-    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
-    heightLeft -= pdf.internal.pageSize.getHeight();
-    while (heightLeft > 0) {
-      position = heightLeft - pdfHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
-      heightLeft -= pdf.internal.pageSize.getHeight();
-    }
-    pdf.save('My_Financial_Plan.pdf');
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save('Financial_Report.pdf');
+    setShowReport(false);
   };
 
   const savePlanWithName = (name: string) => {
@@ -1112,6 +1110,11 @@ function App() {
           </div>
         </div>
       </footer>
+      {showReport && (
+        <div className="hidden">
+          <PrintReport ref={reportRef} results={results} tableData={results.detailedAnalysis} />
+        </div>
+      )}
       {showSaveNudge && !showComparePrompt && !showMonteCarloNudge && (
         <Toast
           message="Happy with this projection? Save it to compare against other ideas."
