@@ -1271,4 +1271,7 @@ function App() {
         onClose={() => setShowComparePrompt(false)}
       />
       )}
+    </div>
+  );
+}
 export default App;
