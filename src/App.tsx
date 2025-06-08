@@ -504,7 +504,7 @@ function App() {
     else if (plan.calculatorType === 'k401') setK401FormData(data);
     else if (plan.calculatorType === 'brokerage') setBrokerageFormData(data);
     else setHsaFormData(data);
-    handleCalculate(data);
+    handleCalculate(data, plan.calculatorType);
   };
 
   const deletePlan = (name: string) => {
