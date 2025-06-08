@@ -497,6 +497,9 @@ function App() {
   };
 
   const loadPlan = (plan: Plan) => {
+    setComparePlans(null);
+    setAggregateResult(null);
+    setAggregatedPlans(null);
     setCalculatorType(plan.calculatorType);
     const data = plan.formData;
     if (plan.calculatorType === 'reit') setReitFormData(data);

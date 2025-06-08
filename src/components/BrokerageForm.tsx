@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { DollarSign, Percent, Calendar } from 'lucide-react';
 import HelpPopover from './HelpPopover';
 import SliderNumberInput from './SliderNumberInput';
@@ -25,6 +25,12 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
     target: ''
   };
   const [formData, setFormData] = useSessionStorage('brokerageFormData', { ...defaultData, ...initialData });
+
+  useEffect(() => {
+    if (initialData) {
+      setFormData({ ...defaultData, ...initialData });
+    }
+  }, [initialData]);
 
   const handleChange = (field: string, value: string | number | boolean) => {
     setFormData(prev => ({

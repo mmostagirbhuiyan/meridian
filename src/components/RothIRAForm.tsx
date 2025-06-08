@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { DollarSign, Percent, Calendar } from 'lucide-react';
 import HelpPopover from './HelpPopover';
 import FundRowComponent from './FundRowComponent';
@@ -20,6 +20,12 @@ const RothIRAForm: React.FC<RothIRAFormProps> = ({ onSubmit, initialData }) => {
     target: ''
   };
   const [formData, setFormData] = useSessionStorage('rothFormData', { ...defaultData, ...initialData });
+
+  useEffect(() => {
+    if (initialData) {
+      setFormData({ ...defaultData, ...initialData });
+    }
+  }, [initialData]);
 
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({

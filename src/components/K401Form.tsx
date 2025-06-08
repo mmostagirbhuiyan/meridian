@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { DollarSign, Percent, Calendar } from 'lucide-react';
 import HelpPopover from './HelpPopover';
 import SliderNumberInput from './SliderNumberInput';
@@ -25,6 +25,12 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
     target: ''
   };
   const [formData, setFormData] = useSessionStorage('k401FormData', { ...defaultData, ...initialData });
+
+  useEffect(() => {
+    if (initialData) {
+      setFormData({ ...defaultData, ...initialData });
+    }
+  }, [initialData]);
 
   const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({
