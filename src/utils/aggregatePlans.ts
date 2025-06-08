@@ -53,9 +53,9 @@ export function aggregatePlanResults(planResults: PlanResult[]): AggregateResult
 
   const contributions: number[] = Array.from({ length: years }, () => 0);
   let totalInitial = 0;
-  let totalReturn = 0;
-  let totalVol = 0;
-  let count = 0;
+  let totalMedian = 0;
+  let totalLow = 0;
+  let totalHigh = 0;
 
   for (const { plan, result } of planResults) {
     const fd: any = plan.formData;
@@ -64,61 +64,58 @@ export function aggregatePlanResults(planResults: PlanResult[]): AggregateResult
         ? fd.initialCash ?? 0
         : fd.initialBalance ?? 0;
     totalInitial += initial;
-    result.results.forEach((r, idx) => {
-      if (idx < years) contributions[idx] += r.annualCashFlow;
+
+    const planContribs: number[] = Array.from({ length: years }, (_, idx) => {
+      const c = idx < result.results.length ? result.results[idx].annualCashFlow : 0;
+      contributions[idx] += c;
+      return c;
     });
-    let er =
+
+    const er =
       fd.annualReturnRate ??
       fd.annualGrowthRate ??
       fd.appreciationRate ??
       result.summary.annualizedReturn ??
       0;
-    totalReturn += er;
-    if (fd.riskProfile) {
-      totalVol += riskVolatility[fd.riskProfile as RiskLevel];
-      count++;
+    const vol = fd.riskProfile ? riskVolatility[fd.riskProfile as RiskLevel] : 12;
+
+    if ((initial > 0 || planContribs.some(c => c !== 0)) && er > 0) {
+      const mc = runMonteCarlo({
+        initialBalance: initial,
+        contributions: planContribs,
+        expectedReturn: er,
+        volatility: vol,
+      });
+      totalMedian += mc.p50[mc.p50.length - 1];
+      totalLow += mc.p10[mc.p10.length - 1];
+      totalHigh += mc.p90[mc.p90.length - 1];
+    } else {
+      const val = result.results[Math.min(years, result.results.length) - 1].netEquity;
+      totalMedian += val;
+      totalLow += val;
+      totalHigh += val;
     }
   }
 
-  const expectedReturn = totalReturn / planResults.length;
-  const volatility = count > 0 ? totalVol / count : 12;
-  let mc: ReturnType<typeof runMonteCarlo> | null = null;
-  if (
-    (totalInitial > 0 || contributions.some(c => c !== 0)) &&
-    expectedReturn > 0
-  ) {
-    mc = runMonteCarlo({
-      initialBalance: totalInitial,
-      contributions,
-      expectedReturn,
-      volatility,
-    });
-  }
-
-  const finalMedian = mc ? mc.p50[mc.p50.length - 1] : final.netEquity;
   const totalContributions = contributions.reduce((a, b) => a + b, 0);
   const totalInvested = totalInitial + totalContributions;
 
   const summary: AggregateSummary = {
     propertyCount: final.propertyCount,
-    portfolioValue: finalMedian,
-    netEquity: finalMedian,
+    portfolioValue: totalMedian,
+    netEquity: totalMedian,
     totalDebt: final.totalDebt,
     roi:
-      totalInvested > 0 ? ((finalMedian - totalInvested) / totalInvested) * 100 : 0,
+      totalInvested > 0 ? ((totalMedian - totalInvested) / totalInvested) * 100 : 0,
     cashExtracted,
     annualizedReturn:
       totalInitial > 0
-        ? (Math.pow(finalMedian / totalInitial, 1 / years) - 1) * 100
+        ? (Math.pow(totalMedian / totalInitial, 1 / years) - 1) * 100
         : 0,
-    equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
+    equityMultiple: totalInvested > 0 ? totalMedian / totalInvested : 0,
     years,
-    ...(mc
-      ? {
-          rangeLow: mc.p10[mc.p10.length - 1],
-          rangeHigh: mc.p90[mc.p90.length - 1],
-        }
-      : {}),
+    rangeLow: totalLow,
+    rangeHigh: totalHigh,
   };
 
   return { results, summary };
