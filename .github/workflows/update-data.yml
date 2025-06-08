@@ -22,6 +22,8 @@ jobs:
 
       - name: Generate new ETF data file
         run: node ./scripts/update-etfs.js
+        env:
+          TICKERS: "VOO,QQQ,VTI,SPY,BND"
 
       - name: Commit and push if changed
         uses: stefanzweifel/git-auto-commit-action@v5

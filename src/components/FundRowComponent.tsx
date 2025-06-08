@@ -9,7 +9,6 @@ interface FundRowProps {
 
 const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = true }) => {
   const [ticker, setTicker] = useState('custom');
-  const [customTicker, setCustomTicker] = useState('');
   const [expectedReturn, setExpectedReturn] = useState<number | ''>('');
   const [annualFee, setAnnualFee] = useState<number | ''>('');
 
@@ -36,7 +35,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
   };
 
   return (
-    <div className="grid grid-cols-3 gap-4">
+    <div className="grid grid-cols-4 gap-4">
       <div>
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
@@ -67,17 +66,8 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
             <option key={symbol} value={symbol}>{symbol} - {data.name}</option>
           ))}
         </select>
-        {ticker === 'custom' && (
-          <input
-            type="text"
-            value={customTicker}
-            onChange={e => setCustomTicker(e.target.value)}
-            className="w-full mt-2 bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"
-            placeholder="Enter symbol"
-          />
-        )}
       </div>
-      <div>
+      <div className="col-span-2">
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
             Expected Return %
@@ -94,7 +84,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
           type="number"
           value={expectedReturn}
           onChange={e => handleExpectedReturnChange(e.target.value)}
-          className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"/>
+          className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"/>
       </div>
       {showAnnualFee && (
         <div>
@@ -103,7 +93,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
             type="number"
             value={annualFee}
             onChange={e => handleAnnualFeeChange(e.target.value)}
-            className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"/>
+            className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"/>
         </div>
       )}
     </div>

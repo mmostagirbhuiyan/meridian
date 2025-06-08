@@ -17,5 +17,15 @@ export const etfLibrary = {
     name: 'Vanguard Total Stock Market ETF',
     avgReturn: 12.1,
     expenseRatio: 0.03
+  },
+  'SPY': {
+    name: 'SPDR S&P 500 ETF Trust',
+    avgReturn: 12.4,
+    expenseRatio: 0.09
+  },
+  'BND': {
+    name: 'Vanguard Total Bond Market ETF',
+    avgReturn: 4.5,
+    expenseRatio: 0.03
   }
 };

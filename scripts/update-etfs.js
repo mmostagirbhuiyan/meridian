@@ -1,7 +1,12 @@
 import fs from 'fs';
 import yahooFinance from 'yahoo-finance2';
 
-const tickers = ['VOO', 'QQQ', 'VTI', 'SPY', 'BND'];
+// Allow overriding the ticker list via the TICKERS environment variable so the
+// workflow can specify which ETFs to update without modifying this script.
+// Fallback to our default top five ETFs.
+const tickers = process.env.TICKERS
+  ? process.env.TICKERS.split(',')
+  : ['VOO', 'QQQ', 'VTI', 'SPY', 'BND'];
 const yearsToAnalyze = 30;
 
 const calculateCAGR = (startDate, startPrice, endDate, endPrice) => {
