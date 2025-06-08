@@ -1271,6 +1271,28 @@ function App() {
         onClose={() => setShowComparePrompt(false)}
       />
       )}
+      <MonteCarloDashboard
+        open={showRiskDashboard}
+        onClose={() => setShowRiskDashboard(false)}
+        data={results?.portfolioMetrics.monteCarlo}
+        initialInvestment={results?.initialInvestment || 0}
+        target={(() => {
+          if (calculatorType === 'reit') return reitFormData.target;
+          if (calculatorType === 'roth') return rothFormData.target;
+          if (calculatorType === 'k401') return k401FormData.target;
+          if (calculatorType === 'brokerage') return brokerageFormData.target;
+          return hsaFormData.target;
+        })()}
+      />
+      <PlanNameModal
+        open={showNameModal}
+        onSave={savePlanWithName}
+        onClose={() => setShowNameModal(false)}
+      />
+      <PrivacyModal
+        open={showPrivacyModal}
+        onClose={() => setShowPrivacyModal(false)}
+      />
     </div>
   );
 }
