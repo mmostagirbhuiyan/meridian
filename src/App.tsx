@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PrintReport from './components/PrintReport';
 import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2 } from 'lucide-react';
+import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
 import ComparisonChart from './components/ComparisonChart';
@@ -102,6 +103,7 @@ function App() {
   const [showComparePrompt, setShowComparePrompt] = useState(false);
   const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
   const [showNameModal, setShowNameModal] = useState(false);
+  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [lastSavedPlan, setLastSavedPlan] = useState<Plan | null>(null);
   const [lastCalculatedData, setLastCalculatedData] = useState<any>(null);
   const initialLoad = useRef(true);
@@ -1166,6 +1168,21 @@ function App() {
               <span>•</span>
               <span>Enterprise Grade Analytics</span>
             </div>
+            <div className="mt-4 flex justify-center space-x-6 text-sm text-slate-400">
+              <button
+                onClick={() => setShowPrivacyModal(true)}
+                className="hover:underline"
+              >
+                Privacy Policy
+              </button>
+              <span>•</span>
+              <a
+                className="hover:underline"
+                href="mailto:multi-fund-model@mmostagirbhuiyan.com"
+              >
+                Contact Us
+              </a>
+            </div>
           </div>
         </div>
       </footer>
@@ -1229,6 +1246,10 @@ function App() {
         open={showNameModal}
         onSave={savePlanWithName}
         onClose={() => setShowNameModal(false)}
+      />
+      <PrivacyModal
+        open={showPrivacyModal}
+        onClose={() => setShowPrivacyModal(false)}
       />
     </div>
   );
