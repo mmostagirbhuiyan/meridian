@@ -57,7 +57,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({
   };
 
   return (
-    <div className={`grid ${showAnnualFee ? 'grid-cols-4' : 'grid-cols-3'} gap-4`}>
+    <div className={`grid ${showAnnualFee ? 'grid-cols-4' : 'grid-cols-2'} gap-4`}>
       <div>
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({
           ))}
         </select>
       </div>
-      <div className="col-span-2">
+      <div>
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
             <Percent className="w-4 h-4 text-purple-400" />
