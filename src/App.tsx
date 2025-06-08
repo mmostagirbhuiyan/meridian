@@ -110,7 +110,6 @@ function App() {
   const [showAggregateReport, setShowAggregateReport] = useState(false);
   const [showSaveNudge, setShowSaveNudge] = useState(false);
   const [showComparePrompt, setShowComparePrompt] = useState(false);
-  const [showMonteCarloNudge, setShowMonteCarloNudge] = useState(false);
   const [showNameModal, setShowNameModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [lastSavedPlan, setLastSavedPlan] = useState<Plan | null>(null);
@@ -406,13 +405,6 @@ function App() {
         JSON.stringify(newFormData) !== JSON.stringify(lastSavedPlan.formData)
       ) {
         setShowComparePrompt(true);
-      }
-      if (
-        calculatorType !== 'reit' &&
-        !sessionStorage.getItem('mcExplainerShown')
-      ) {
-        setShowMonteCarloNudge(true);
-        sessionStorage.setItem('mcExplainerShown', 'true');
       }
     }
   };
@@ -1249,14 +1241,14 @@ function App() {
           />
         </div>
       )}
-      {showSaveNudge && !showComparePrompt && !showMonteCarloNudge && (
+      {showSaveNudge && !showComparePrompt && (
         <Toast
           message="Happy with this projection? Save it to compare against other ideas."
           actions={[{ label: 'Save Plan', onClick: handleSavePlan, primary: true }]}
           onClose={() => setShowSaveNudge(false)}
         />
       )}
-      {showComparePrompt && lastSavedPlan && !showMonteCarloNudge && (
+      {showComparePrompt && lastSavedPlan && (
         <Toast
           message={`This new scenario looks different from your saved \"${lastSavedPlan.name}\".`}
           actions={[
@@ -1267,14 +1259,7 @@ function App() {
               }, primary: true },
             { label: 'Save as New Plan', onClick: () => { handleSavePlan(); setShowComparePrompt(false); } }
           ]}
-        onClose={() => setShowComparePrompt(false)}
-      />
-      )}
-      {showMonteCarloNudge && (
-        <Toast
-          message="A More Realistic Projection - Instead of one guess, we simulated 1,000+ potential market scenarios to show a likely range of outcomes for your plan."
-          actions={[{ label: 'Got it', onClick: () => setShowMonteCarloNudge(false), primary: true }]}
-          onClose={() => setShowMonteCarloNudge(false)}
+          onClose={() => setShowComparePrompt(false)}
         />
       )}
       <PlanNameModal
