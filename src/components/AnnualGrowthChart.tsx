@@ -21,9 +21,12 @@ interface Dataset {
 interface Props {
   labels: string[];
   datasets: Dataset[];
+  theme?: 'light' | 'dark';
 }
 
-const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets }) => {
+const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets, theme = 'dark' }) => {
+  const textColor = theme === 'light' ? '#1f2937' : '#94a3b8';
+  const gridColor = theme === 'light' ? 'rgba(71,85,105,0.2)' : 'rgba(148,163,184,0.1)';
   return (
     <div className="h-[300px]">
       <Bar
@@ -33,7 +36,7 @@ const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets }) => {
           plugins: {
             legend: {
               labels: {
-                color: '#94a3b8',
+                color: textColor,
                 font: { family: "'Inter', sans-serif", size: 12 }
               }
             },
@@ -49,15 +52,15 @@ const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets }) => {
           scales: {
             x: {
               stacked: false,
-              ticks: { color: '#94a3b8' },
-              grid: { color: 'rgba(148,163,184,0.1)' }
+              ticks: { color: textColor },
+              grid: { color: gridColor }
             },
             y: {
               ticks: {
-                color: '#94a3b8',
+                color: textColor,
                 callback: (v: any) => '$' + v.toLocaleString()
               },
-              grid: { color: 'rgba(148,163,184,0.1)' }
+              grid: { color: gridColor }
             }
           }
         }}
