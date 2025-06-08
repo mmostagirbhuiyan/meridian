@@ -1,88 +1,87 @@
-# Investment Analyzer: Multi-Calculator Toolkit (React + TypeScript)
+# Investment Analyzer
 
-A professional, interactive platform for modeling a variety of long-term investment strategies. It includes calculators for REIT portfolios, Roth IRA accounts, and detailed 401k growth projections, all wrapped in a clean and modern interface.
+A professional, web-based toolkit for modeling long-term investment strategies. The application supports multiple calculators including real estate investment trusts (REITs), Roth IRA, 401k, health savings accounts (HSAs) and standard brokerage portfolios. Plans can be combined for a holistic view of projected growth.
 
 [![Build and Deploy](https://github.com/mmostagirbhuiyan/multi-fund-model/actions/workflows/deploy.yml/badge.svg)](https://github.com/mmostagirbhuiyan/multi-fund-model/actions/workflows/deploy.yml)
 [![Tests](https://github.com/mmostagirbhuiyan/multi-fund-model/actions/workflows/test.yml/badge.svg)](https://github.com/mmostagirbhuiyan/multi-fund-model/actions/workflows/test.yml)
 
-## Features
-- Adjustable multi-year projections with monthly granularity.
-- Real estate modeling with cash-out refinancing and 1031 exchanges.
-- Roth IRA, 401k, HSA, and brokerage account growth calculators with employer matching options.
-- Year-by-year breakdown of portfolio performance and cash flows.
-- Interactive charts for asset allocation, contributions, and equity growth.
-- Modern and responsive user interface built with React and Tailwind CSS.
-- Installable Progressive Web App (PWA) for offline use.
-- Tax-free Roth IRA growth projections with simplified inputs.
-- Share combined plan summaries through a single link.
+## Key Features
+
+- **Multiple Calculators** – REIT cash flow analysis, Roth IRA and 401k growth projections, HSA tracking and brokerage account modeling.
+- **Aggregate Portfolio View** – Model several plans together and analyze combined performance, including Monte Carlo ranges.
+- **Interactive Visuals** – Dynamic charts for contributions, portfolio value and asset allocation with configurable time horizons.
+- **Real Estate Tools** – Support for cash-out refinancing, 1031 exchanges and property tracking.
+- **Shareable Reports** – Generate printable PDF reports and share plan summaries via a single link.
+- **Offline-Ready** – Installable PWA with responsive UI built on React and Tailwind CSS.
+- **Automatic ETF Data** – GitHub Actions update historical ETF returns used for portfolio assumptions.
 
 ## Technology Stack
-- **Frontend:** React, TypeScript, Material-UI (MUI)
-- **Charting:** Chart.js, react-chartjs-2
+
+- **Frontend:** React + TypeScript
+- **UI Components:** Material‑UI (MUI)
+- **Charts:** Chart.js via react-chartjs-2
 - **Build Tool:** Vite
+- **Testing:** Vitest
 
 ## Getting Started
 
-1. **Clone the repository:**
+1. **Clone the repository**
    ```bash
    git clone <repository_url>
-   cd reit-fund-model
+   cd multi-fund-model
    ```
-2. **Install dependencies:**
+2. **Install dependencies**
    ```bash
    npm install
    ```
-3. **Run the app locally in development mode:**
+3. **Run in development mode**
    ```bash
    npm run dev
    ```
-4. Open your browser and navigate to [http://localhost:5173](http://localhost:5173).
+   Open <http://localhost:5173> in your browser.
 
 ## Running Tests
 
-Vitest is used for unit testing. Run all tests locally with:
+Execute the full test suite with:
 ```bash
 npm test
 ```
-Tests also run automatically for each pull request via GitHub Actions.
+Tests run automatically on every pull request via GitHub Actions.
 
-## Deployment to GitHub Pages
+## Building for Production
 
-This application can be easily deployed to GitHub Pages as a static site.
+Create an optimized build in the `dist` directory:
+```bash
+npm run build
+```
+The output can be deployed to any static hosting provider.
 
-1. **Install `gh-pages`:**
-   ```bash
-   npm install --save-dev gh-pages
-   ```
-2. **Configure Vite base path:**
-   Update `vite.config.ts` with your repository name:
-   ```typescript
-   import { defineConfig } from 'vite';
-   import react from '@vitejs/plugin-react';
-    
-   export default defineConfig({
-     plugins: [react()],
-     base: '/YOUR_REPOSITORY_NAME/', // Replace with your actual GitHub repository name
-   });
-   ```
-3. **Add deploy scripts to `package.json`:**
-   Ensure your `package.json` includes these scripts:
+### Deployment to GitHub Pages
+
+1. Ensure the `gh-pages` package is installed as a dev dependency.
+2. Set the `base` path in `vite.config.ts` to your repository name.
+3. Add the following scripts to `package.json` if not present:
    ```json
-   "scripts": {
-     "dev": "vite",
-     "build": "vite build",
-     "preview": "vite preview",
-     "predeploy": "npm run build",
-     "deploy": "gh-pages -d dist"
-   },
+   "predeploy": "npm run build",
+   "deploy": "gh-pages -d dist"
    ```
-4. **Run the deploy command:**
-   ```bash
-   npm run deploy
-   ```
-5. **Configure GitHub Pages:**
-   Go to your GitHub repository settings -> Pages and set the source to the `gh-pages` branch.
+4. Run `npm run deploy` and enable GitHub Pages for the `gh-pages` branch.
+
+## Directory Structure
+
+```
+src/
+  components/     React components and forms
+  logic/          Financial calculation engines
+  utils/          Shared utilities including Monte Carlo simulation
+  data/           Auto-generated ETF library
+public/           PWA manifest and static assets
+```
+
+## Automated Data Updates
+
+A scheduled GitHub Action retrieves historical ETF data monthly and updates `src/data/etfLibrary.js`.
 
 ---
 
-MIT License 
+MIT License
