@@ -23,7 +23,7 @@ import { calculateRothIRA } from './logic/rothCalculator';
 import { calculate401k } from './logic/k401Calculator';
 import { calculateBrokerage } from './logic/brokerageCalculator';
 import { calculateHSA } from './logic/hsaCalculator';
-import { buildShareLink, parseQuery } from './utils/shareLink';
+import { buildShareLink, buildAggregateShareLink, parseQuery } from './utils/shareLink';
 import { runMonteCarlo } from './utils/monteCarlo';
 import { riskVolatility, RiskLevel } from './utils/riskProfiles';
 import { aggregatePlanResults } from './utils/aggregatePlans';
@@ -1134,12 +1134,6 @@ function App() {
           <AggregateSummary results={aggregateResult.results} />
           <div className="mt-4 flex gap-2">
             <button
-              onClick={handleDownloadAggregatePDF}
-              className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full shadow"
-            >
-              Download Plan
-            </button>
-            <button
               onClick={() => {
                 if (aggregatedPlans) {
                   const link = buildAggregateShareLink(aggregatedPlans);
@@ -1148,9 +1142,16 @@ function App() {
                   setTimeout(() => setShareCopied(false), 2000);
                 }
               }}
+              className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full shadow"
+            >
+              <Share2 className="w-4 h-4" />
+              <span>Share Plan</span>
+            </button>
+            <button
+              onClick={handleDownloadAggregatePDF}
               className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-full shadow"
             >
-              Share Combined
+              Download Plan
             </button>
             <button
               onClick={() => { setAggregateResult(null); setAggregatedPlans(null); }}
