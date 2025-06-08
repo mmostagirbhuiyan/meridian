@@ -8,7 +8,8 @@ interface FundRowProps {
 }
 
 const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = true }) => {
-  const [ticker, setTicker] = useState('');
+  const [ticker, setTicker] = useState('custom');
+  const [customTicker, setCustomTicker] = useState('');
   const [expectedReturn, setExpectedReturn] = useState<number | ''>('');
   const [annualFee, setAnnualFee] = useState<number | ''>('');
 
@@ -47,12 +48,34 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
             />
           </div>
         </label>
-        <input
-          type="text"
+        <select
           value={ticker}
-          onChange={e => setTicker(e.target.value)}
-          onBlur={() => handleTickerLookup(ticker)}
-          className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"/>
+          onChange={e => {
+            const val = e.target.value;
+            setTicker(val);
+            if (val !== 'custom') {
+              handleTickerLookup(val);
+            } else {
+              setExpectedReturn('' as any);
+              setAnnualFee('' as any);
+            }
+          }}
+          className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"
+        >
+          <option value="custom">Custom</option>
+          {Object.entries(etfLibrary).map(([symbol, data]) => (
+            <option key={symbol} value={symbol}>{symbol} - {data.name}</option>
+          ))}
+        </select>
+        {ticker === 'custom' && (
+          <input
+            type="text"
+            value={customTicker}
+            onChange={e => setCustomTicker(e.target.value)}
+            className="w-full mt-2 bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"
+            placeholder="Enter symbol"
+          />
+        )}
       </div>
       <div>
         <label className="block text-sm font-medium text-slate-300 mb-1">
