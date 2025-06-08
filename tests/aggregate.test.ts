@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { aggregatePlanResults } from '../src/utils/aggregatePlans';
 import { Plan, PlanResult } from '../src/types';
 import { YearlyResult } from '../src/components/ResultsTable';
+import { calculateRothIRA } from '../src/logic/rothCalculator';
 
 const baseYear = (year: number, value: number): YearlyResult => ({
   year,
@@ -55,5 +56,20 @@ describe('aggregatePlanResults', () => {
     expect(aggregate.results[0].netEquity).toBeCloseTo(150);
     expect(aggregate.results[1].netEquity).toBeCloseTo(320);
     expect(aggregate.summary.netEquity).toBeCloseTo(320);
+  });
+
+  it('includes Monte Carlo range when data available', () => {
+    const form = {
+      initialBalance: 1000,
+      annualContribution: 100,
+      annualGrowthRate: 5,
+      years: 2,
+      riskProfile: 'medium',
+    };
+    const plan: Plan = { name: 'C', calculatorType: 'roth', formData: form };
+    const res = calculateRothIRA(form);
+    const aggregate = aggregatePlanResults([{ plan, result: res }]);
+    expect(aggregate.summary.rangeLow).not.toBeUndefined();
+    expect(aggregate.summary.rangeHigh).not.toBeUndefined();
   });
 });
