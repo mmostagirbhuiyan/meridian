@@ -5,9 +5,11 @@ interface Props {
   explanation: string;
   presets: number[];
   onSelect: (val: number) => void;
+  includeCustom?: boolean;
+  onCustom?: () => void;
 }
 
-const HelpPopover: React.FC<Props> = ({ explanation, presets, onSelect }) => {
+const HelpPopover: React.FC<Props> = ({ explanation, presets, onSelect, includeCustom = false, onCustom }) => {
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -18,7 +20,7 @@ const HelpPopover: React.FC<Props> = ({ explanation, presets, onSelect }) => {
       {open && (
         <div className="absolute z-10 mt-2 w-64 bg-slate-800 text-slate-200 text-sm p-4 rounded-xl border border-slate-700">
           <p className="mb-2">{explanation}</p>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             {presets.map(p => (
               <button
                 key={p}
@@ -28,6 +30,17 @@ const HelpPopover: React.FC<Props> = ({ explanation, presets, onSelect }) => {
                 {p}%
               </button>
             ))}
+            {includeCustom && (
+              <button
+                onClick={() => {
+                  onCustom && onCustom();
+                  setOpen(false);
+                }}
+                className="px-2 py-1 bg-slate-700 rounded hover:bg-slate-600"
+              >
+                Custom
+              </button>
+            )}
           </div>
         </div>
       )}
