@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { etfLibrary } from '../data/etfLibrary';
 import HelpPopover from './HelpPopover';
 import { TrendingUp, Percent } from 'lucide-react';
