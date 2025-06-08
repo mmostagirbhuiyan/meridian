@@ -18,7 +18,7 @@ const HelpPopover: React.FC<Props> = ({ explanation, presets, onSelect, includeC
         <HelpCircle className="w-4 h-4" />
       </button>
       {open && (
-        <div className="absolute z-10 mt-2 w-64 bg-slate-800 text-slate-200 text-sm p-4 rounded-xl border border-slate-700">
+        <div className="absolute z-10 mt-2 w-72 bg-slate-800 text-slate-200 text-sm p-4 rounded-xl border border-slate-700">
           <p className="mb-2">{explanation}</p>
           <div className="flex gap-2 flex-wrap">
             {presets.map(p => (

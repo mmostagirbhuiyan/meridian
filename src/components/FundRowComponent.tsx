@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { etfLibrary } from '../data/etfLibrary';
 import HelpPopover from './HelpPopover';
+import { TrendingUp, Percent } from 'lucide-react';
 
 interface FundRowProps {
   onChange: (data: { expectedReturn: number; annualFee: number }) => void;
@@ -35,10 +36,11 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
   };
 
   return (
-    <div className="grid grid-cols-4 gap-4">
+    <div className={`grid ${showAnnualFee ? 'grid-cols-4' : 'grid-cols-3'} gap-4`}>
       <div>
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-indigo-400" />
             Ticker Symbol
             <HelpPopover
               explanation="Lookup the ETF's average annual return over the last 10 years and autofill below."
@@ -70,6 +72,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({ onChange, showAnnualFee = tr
       <div className="col-span-2">
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
+            <Percent className="w-4 h-4 text-purple-400" />
             Expected Return %
             <HelpPopover
               explanation="Based on the ETF's average annual return over the past 10 years. You can also type your own return percentage."
