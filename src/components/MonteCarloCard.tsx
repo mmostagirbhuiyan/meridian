@@ -116,14 +116,20 @@ const MonteCarloCard: React.FC<Props> = ({ data, initialInvestment, target }) =>
   } as const;
 
   return (
-    <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6 space-y-6">
+    <div
+      className="backdrop-blur-md border border-white/20 rounded-2xl p-6 space-y-6 shadow-sm"
+      style={{
+        background:
+          'linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(148,163,184,0.15) 40%, rgba(51,65,85,0.1) 70%, rgba(30,41,59,0.3) 100%)',
+      }}
+    >
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 bg-gradient-to-br from-pink-500 to-rose-600 rounded-xl flex items-center justify-center">
           <ArrowUpRight className="w-5 h-5 text-white" />
         </div>
         <h3 className="text-lg font-semibold text-white">Monte Carlo Risk Analysis</h3>
       </div>
-      <p className="text-sm text-slate-300">
+      <p className="text-sm text-slate-200">
         A More Realistic Projection - Instead of one guess, we simulated 1,000+ potential market scenarios to show a likely range of outcomes for your plan.
       </p>
       <div className="grid sm:grid-cols-3 gap-4">
