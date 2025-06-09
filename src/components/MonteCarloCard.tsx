@@ -116,7 +116,7 @@ const MonteCarloCard: React.FC<Props> = ({ data, initialInvestment, target }) =>
   } as const;
 
   return (
-    <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6 space-y-6">
+    <div className="bg-gradient-to-br from-slate-700/60 via-slate-800/70 to-slate-900/70 backdrop-blur-sm border border-slate-600/50 rounded-2xl p-6 space-y-6 shadow-sm">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 bg-gradient-to-br from-pink-500 to-rose-600 rounded-xl flex items-center justify-center">
           <ArrowUpRight className="w-5 h-5 text-white" />
