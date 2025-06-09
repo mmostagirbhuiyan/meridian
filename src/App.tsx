@@ -66,7 +66,7 @@ const methodology = {
       'Taxed final balance at withdrawal',
     ],
     advanced: [
-      'Pre- and post-tax ROI assessment',
+      'Pre and post tax ROI assessment',
       'Effect of employer match on compounding',
       'Goal tracking toward retirement target',
       'Annualized return from after-tax value',
