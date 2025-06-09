@@ -35,9 +35,10 @@ export interface PortfolioChartProps {
     equityGrowth: { labels: string[]; values: number[] };
     monteCarlo?: { labels: string[]; p10: number[]; p50: number[]; p90: number[] };
   };
+  calculatorType: 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa';
 }
 
-const PortfolioChart: React.FC<PortfolioChartProps> = ({ data }) => {
+const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType }) => {
   // Common chart options
   const commonOptions = {
     responsive: true,
@@ -120,11 +121,14 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data }) => {
     }
   };
 
+  const isREIT = calculatorType === 'reit';
+  const cashFlowLabel = isREIT ? 'Annual Cash Flow' : 'Annual Contributions';
+
   // Annual Cash Flow Chart
   const barChartData = {
     labels: data.annualCashFlow.labels,
     datasets: [{
-      label: 'Annual Cash Flow',
+      label: cashFlowLabel,
       data: data.annualCashFlow.values,
       backgroundColor: 'rgba(99, 102, 241, 0.6)',
       borderColor: 'rgba(99, 102, 241, 1)',
@@ -162,7 +166,7 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data }) => {
       ...commonOptions.plugins,
       title: {
         display: true,
-        text: 'Annual Cash Flow',
+        text: cashFlowLabel,
         color: '#e2e8f0',
         font: {
           family: "'Inter', sans-serif",
@@ -293,7 +297,7 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data }) => {
             <BarChart2 className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Annual Cash Flow</h3>
+            <h3 className="text-lg font-semibold text-white">{cashFlowLabel}</h3>
             <p className="text-sm text-slate-400">Yearly income distribution</p>
           </div>
         </div>
