@@ -57,7 +57,9 @@ const FundRowComponent: React.FC<FundRowProps> = ({
   };
 
   return (
-    <div className={`grid ${showAnnualFee ? 'grid-cols-4' : 'grid-cols-2'} gap-4`}>
+    <div
+      className={`grid grid-cols-1 gap-4 ${showAnnualFee ? 'md:grid-cols-4' : 'md:grid-cols-2'}`}
+    >
       <div>
         <label className="block text-sm font-medium text-slate-300 mb-1">
           <div className="flex items-center gap-2">
