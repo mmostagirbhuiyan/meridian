@@ -1091,7 +1091,7 @@ function App() {
               {expandedSection === 'portfolio' && (
                 <div className="border-t border-slate-700/50 bg-slate-900/20">
                   <div className="p-8 animate-in slide-in-from-top duration-500">
-                    <PortfolioChart data={results.portfolioMetrics} />
+                    <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
                   </div>
                 </div>
               )}
