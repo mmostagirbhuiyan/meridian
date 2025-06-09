@@ -129,7 +129,7 @@ const MonteCarloCard: React.FC<Props> = ({ data, initialInvestment, target }) =>
         </div>
         <h3 className="text-lg font-semibold text-white">Monte Carlo Risk Analysis</h3>
       </div>
-      <p className="text-sm text-slate-300">
+      <p className="text-sm text-slate-200">
         A More Realistic Projection - Instead of one guess, we simulated 1,000+ potential market scenarios to show a likely range of outcomes for your plan.
       </p>
       <div className="grid sm:grid-cols-3 gap-4">
