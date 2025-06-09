@@ -22,11 +22,11 @@ const MetricCard: React.FC<MetricCardProps> = ({ icon: Icon, title, value, subti
         <div className={`w-10 h-10 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center shadow-lg`}>
           <Icon className="w-5 h-5 text-white" />
         </div>
-        <h3 className="text-sm font-medium text-slate-400">{title}</h3>
+        <h3 className="text-sm font-medium text-slate-200">{title}</h3>
       </div>
       <div className="text-3xl font-bold text-white">{value}</div>
       {children}
-      <div className="text-xs text-slate-500 mt-1">{subtitle}</div>
+      <div className="text-xs text-slate-300 mt-1">{subtitle}</div>
     </div>
   );
 };
