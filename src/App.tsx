@@ -892,31 +892,51 @@ function App() {
             <div className="flex justify-center mb-6 space-x-4">
               <button
                 onClick={() => setCalculatorType('reit')}
-                className={`px-4 py-2 rounded-full border ${calculatorType === 'reit' ? 'bg-blue-600 border-blue-600' : 'bg-slate-700 border-slate-600'}`}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                  calculatorType === 'reit'
+                    ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105'
+                    : 'bg-slate-700/40 border border-slate-600 text-slate-300 hover:bg-slate-700/60'
+                }`}
               >
                 REIT
               </button>
               <button
                 onClick={() => setCalculatorType('roth')}
-                className={`px-4 py-2 rounded-full border ${calculatorType === 'roth' ? 'bg-blue-600 border-blue-600' : 'bg-slate-700 border-slate-600'}`}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                  calculatorType === 'roth'
+                    ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105'
+                    : 'bg-slate-700/40 border border-slate-600 text-slate-300 hover:bg-slate-700/60'
+                }`}
               >
                 Roth IRA
               </button>
             <button
               onClick={() => setCalculatorType('k401')}
-              className={`px-4 py-2 rounded-full border ${calculatorType === 'k401' ? 'bg-blue-600 border-blue-600' : 'bg-slate-700 border-slate-600'}`}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                calculatorType === 'k401'
+                  ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105'
+                  : 'bg-slate-700/40 border border-slate-600 text-slate-300 hover:bg-slate-700/60'
+              }`}
             >
               401k
             </button>
             <button
               onClick={() => setCalculatorType('brokerage')}
-              className={`px-4 py-2 rounded-full border ${calculatorType === 'brokerage' ? 'bg-blue-600 border-blue-600' : 'bg-slate-700 border-slate-600'}`}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                calculatorType === 'brokerage'
+                  ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105'
+                  : 'bg-slate-700/40 border border-slate-600 text-slate-300 hover:bg-slate-700/60'
+              }`}
             >
               Brokerage
             </button>
             <button
               onClick={() => setCalculatorType('hsa')}
-              className={`px-4 py-2 rounded-full border ${calculatorType === 'hsa' ? 'bg-blue-600 border-blue-600' : 'bg-slate-700 border-slate-600'}`}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                calculatorType === 'hsa'
+                  ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105'
+                  : 'bg-slate-700/40 border border-slate-600 text-slate-300 hover:bg-slate-700/60'
+              }`}
             >
               HSA
             </button>
