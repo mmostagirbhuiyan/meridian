@@ -29,13 +29,95 @@ import { runMonteCarlo } from './utils/monteCarlo';
 import { riskVolatility, RiskLevel } from './utils/riskProfiles';
 import { aggregatePlanResults } from './utils/aggregatePlans';
 
+const methodology = {
+  reit: {
+    core: [
+      'Property appreciation and rental yield projections',
+      'Amortization schedules with cash-out refinancing',
+      'Net rental income after taxes and expenses',
+      'Reinvested cash flow for portfolio expansion',
+    ],
+    advanced: [
+      'Itemized expense modeling for accurate yield',
+      'Closing and refinance cost adjustments',
+      'Tax considerations on rental earnings',
+      'Detailed tracking of equity versus debt',
+    ],
+  },
+  roth: {
+    core: [
+      'Tax-free compounding of annual contributions',
+      'Growth modeled at selected return rates',
+      'Running totals of contributions and balance',
+      'ROI and equity multiple calculations',
+    ],
+    advanced: [
+      'Monte Carlo simulation based on risk profile',
+      'Probability of reaching custom targets',
+      'Range estimates for best and worst cases',
+      'Annualized return metrics',
+    ],
+  },
+  k401: {
+    core: [
+      'Salary-based employee contributions',
+      'Employer match computed each year',
+      'Increasing salary using growth assumptions',
+      'Taxed final balance at withdrawal',
+    ],
+    advanced: [
+      'Pre- and post-tax ROI assessment',
+      'Effect of employer match on compounding',
+      'Goal tracking toward retirement target',
+      'Annualized return from after-tax value',
+    ],
+  },
+  brokerage: {
+    core: [
+      'Flexible annual or monthly contributions',
+      'After-tax growth at chosen return rate',
+      'Optional stop year for contributions',
+      'Capital gains taxes applied to portfolio',
+    ],
+    advanced: [
+      'Monthly compounding for regular deposits',
+      'Tax drag modeled on investment growth',
+      'Scenario analysis with changing contributions',
+      'Equity multiple and ROI after taxes',
+    ],
+  },
+  hsa: {
+    core: [
+      'Tax-deductible annual contributions',
+      'Medical expense withdrawals each year',
+      'Tax-free investment growth on balance',
+      'Cumulative savings tracked over time',
+    ],
+    advanced: [
+      'Impact of medical expenses on compounding',
+      'Future value of unused funds',
+      'ROI including withdrawn expenses',
+      'Annualized return of tax-free account',
+    ],
+  },
+} as const;
+
+const coreColors = ['bg-blue-400', 'bg-green-400', 'bg-purple-400', 'bg-yellow-400'];
+const advancedColors = ['bg-cyan-400', 'bg-pink-400', 'bg-orange-400', 'bg-red-400'];
+
 function App() {
   const [results, setResults] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
-  const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>('reit');
+  const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>(() => {
+    const stored = localStorage.getItem('calculatorType');
+    if (stored === 'reit' || stored === 'roth' || stored === 'k401' || stored === 'brokerage' || stored === 'hsa') {
+      return stored as any;
+    }
+    return 'reit';
+  });
   const [reitFormData, setReitFormData] = useState<any>({
     downPayment: 20,
     mortgageRate: 5.5,
@@ -131,6 +213,10 @@ function App() {
       setLastSavedPlan(savedPlans[savedPlans.length - 1]);
     }
   }, [savedPlans]);
+
+  React.useEffect(() => {
+    localStorage.setItem('calculatorType', calculatorType);
+  }, [calculatorType]);
 
   React.useEffect(() => {
     if (initialLoad.current) {
@@ -1060,44 +1146,24 @@ function App() {
                         <div className="bg-slate-800/30 rounded-2xl p-6 border border-slate-700/30">
                           <h4 className="text-lg font-semibold text-blue-400 mb-4">Core Analysis Components</h4>
                           <ul className="space-y-3 text-slate-300">
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Long-term comprehensive financial projections</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-green-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Monthly granularity cash flow analysis</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-purple-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Risk-adjusted performance metrics</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-yellow-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Portfolio diversification assessment</span>
-                            </li>
+                            {methodology[calculatorType].core.map((text, idx) => (
+                              <li key={idx} className="flex items-start gap-3">
+                                <div className={`w-2 h-2 ${coreColors[idx]} rounded-full mt-2 flex-shrink-0`}></div>
+                                <span>{text}</span>
+                              </li>
+                            ))}
                           </ul>
                         </div>
-                        
+
                         <div className="bg-slate-800/30 rounded-2xl p-6 border border-slate-700/30">
                           <h4 className="text-lg font-semibold text-green-400 mb-4">Advanced Features</h4>
                           <ul className="space-y-3 text-slate-300">
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Scenario-based projections</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-pink-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Tax optimization modeling</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-orange-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Contribution & withdrawal strategies</span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                              <div className="w-2 h-2 bg-red-400 rounded-full mt-2 flex-shrink-0"></div>
-                              <span>Market correlation studies</span>
-                            </li>
+                            {methodology[calculatorType].advanced.map((text, idx) => (
+                              <li key={idx} className="flex items-start gap-3">
+                                <div className={`w-2 h-2 ${advancedColors[idx]} rounded-full mt-2 flex-shrink-0`}></div>
+                                <span>{text}</span>
+                              </li>
+                            ))}
                           </ul>
                         </div>
                       </div>
