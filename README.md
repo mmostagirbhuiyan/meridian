@@ -82,6 +82,33 @@ public/           PWA manifest and static assets
 
 A scheduled GitHub Action retrieves historical ETF data monthly and updates `src/data/etfLibrary.js`.
 
+## Mobile Deployment via Capacitor
+
+Because the application is already an installable PWA, you can package it for iOS and Android with very few code changes using [Capacitor](https://capacitorjs.com/).
+
+1. Install Capacitor:
+   ```bash
+   npm install @capacitor/core @capacitor/cli --save
+   ```
+2. Initialize with your app name and package ID:
+   ```bash
+   npx cap init
+   ```
+3. Add platforms and sync the built web assets:
+   ```bash
+   npx cap add ios
+   npx cap add android
+   npm run build
+   npx cap copy
+   ```
+4. Open the native projects to adjust icons, splash screens and signing settings:
+   ```bash
+   npx cap open ios    # Xcode
+   npx cap open android # Android Studio
+   ```
+
+The UI will look the same as the PWA. Rewriting with React Native could offer more native components but requires replacing the existing React codebase.
+
 ---
 
 MIT License
