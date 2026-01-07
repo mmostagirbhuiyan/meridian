@@ -791,14 +791,14 @@ function App() {
 
       {/* Results Section */}
       {results && (
-        <div ref={resultsRef} className="relative container mx-auto px-6 pb-12 max-w-7xl">
+        <div ref={resultsRef} className="relative container mx-auto px-4 md:px-6 pb-12 max-w-7xl">
           {/* Action Bar */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
             <h3 className="text-2xl font-semibold text-white flex items-center gap-3">
               <div className="w-1 h-8 bg-indigo-500 rounded-full"></div>
               Projection Results
             </h3>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3 w-full md:w-auto">
               <button
                 onClick={() => {
                   const data = calculatorType === 'reit' ? reitFormData : calculatorType === 'roth' ? rothFormData : calculatorType === 'k401' ? k401FormData : calculatorType === 'brokerage' ? brokerageFormData : hsaFormData;
@@ -811,10 +811,10 @@ function App() {
               >
                 <Share2 className="w-5 h-5" />
               </button>
-              <button onClick={handleSavePlan} className="px-5 py-2.5 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 text-sm font-medium transition">
+              <button onClick={handleSavePlan} className="flex-1 md:flex-none px-5 py-2.5 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 text-sm font-medium transition">
                 Save
               </button>
-              <button onClick={handleDownloadPDF} className="px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shadow-lg shadow-indigo-900/20 transition">
+              <button onClick={handleDownloadPDF} className="flex-1 md:flex-none px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shadow-lg shadow-indigo-900/20 transition">
                 Download Report
               </button>
             </div>
@@ -830,7 +830,7 @@ function App() {
             {/* Left Column: Monte Carlo & Methodology */}
             <div className="space-y-8 lg:col-span-1">
               {results.portfolioMetrics.monteCarlo && (
-                <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-6 shadow-xl">
+                <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl">
                   <div className="flex items-center justify-between mb-6">
                     <h4 className="text-lg font-semibold text-white">Risk Analysis</h4>
                     <span className="text-xs font-medium px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded">Monte Carlo</span>
@@ -850,7 +850,7 @@ function App() {
                 </div>
               )}
 
-              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-6 shadow-xl">
+              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl">
                 <h4 className="text-lg font-semibold text-white mb-6">Methodology</h4>
                 <p className="text-sm text-slate-400 mb-6 leading-relaxed">
                   Our institutional-grade model processes {methodology[calculatorType].core.length + methodology[calculatorType].advanced.length} distinct financial vectors.
@@ -884,7 +884,7 @@ function App() {
 
             {/* Right Column: Charts & Data */}
             <div className="lg:col-span-2 space-y-8">
-              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-8 shadow-xl">
+              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-8 shadow-xl">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-xl font-semibold text-white">Portfolio Trajectory</h2>
                   <div className="flex gap-2">
