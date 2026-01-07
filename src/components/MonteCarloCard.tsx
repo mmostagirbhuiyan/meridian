@@ -168,7 +168,7 @@ const MonteCarloCard: React.FC<Props> = ({ data, initialInvestment, totalInveste
         </div>
       </div>
 
-      <div className="h-[300px] w-full bg-slate-950/30 rounded-2xl border border-white/5 p-4">
+      <div className="h-[300px] w-full bg-slate-950/30 rounded-2xl border border-white/5 p-4 relative min-w-0 overflow-hidden">
         <Line data={chartData} options={options} />
       </div>
     </div>

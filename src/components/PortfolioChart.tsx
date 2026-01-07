@@ -188,23 +188,23 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
   return (
     <div className="flex flex-col gap-8 w-full">
       {/* Primary Line Chart */}
-      <div className="w-full">
-        <div className="h-[350px]">
+      <div className="w-full min-w-0">
+        <div className="h-[350px] relative">
           <Line data={lineChartData} options={commonOptions} />
         </div>
       </div>
 
       {/* Secondary Charts Grid */}
       <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-white/5">
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           <h4 className="text-sm font-medium text-slate-400 uppercase tracking-wider text-center">Asset Allocation</h4>
-          <div className="h-[200px]">
+          <div className="h-[200px] relative">
             <Pie data={pieChartData} options={pieOptions} />
           </div>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           <h4 className="text-sm font-medium text-slate-400 uppercase tracking-wider text-center">{cashFlowLabel}</h4>
-          <div className="h-[200px]">
+          <div className="h-[200px] relative">
             <Bar data={barChartData} options={commonOptions} />
           </div>
         </div>
