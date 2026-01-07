@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Building2, Calculator, TrendingUp, DollarSign, Percent, Home, Shield, Briefcase, AlertCircle } from 'lucide-react';
+import { Building2, Calculator, TrendingUp, DollarSign, Percent, Home, Shield, Briefcase, AlertCircle, RefreshCw } from 'lucide-react';
 import useSessionStorage from '../utils/useSessionStorage';
 
 export interface CalculatorFormProps {
@@ -52,32 +52,28 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
     sessionStorage.removeItem('reitFormData');
   };
 
-  const inputClasses = "w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all";
-  const labelClasses = "block text-sm font-medium text-slate-300 mb-2";
-  const sectionClasses = "bg-slate-800/20 rounded-2xl p-6 border border-slate-700/30";
+  const inputClasses = "w-full bg-slate-950/50 border border-slate-800 rounded-lg px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all font-light tracking-wide";
+  const labelClasses = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
+  const sectionClasses = "bg-slate-900/40 rounded-2xl p-6 border border-white/5";
+  const iconBoxClasses = "w-8 h-8 bg-indigo-500/10 rounded-lg flex items-center justify-center text-indigo-400 border border-indigo-500/20";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Investment Parameters Section */}
       <div className={sectionClasses}>
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-            <DollarSign className="w-5 h-5 text-white" />
+          <div className={iconBoxClasses}>
+            <DollarSign className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Investment Parameters</h3>
-            <p className="text-sm text-slate-400">Core investment assumptions</p>
+            <h3 className="text-base font-semibold text-white">Investment Parameters</h3>
+            <p className="text-xs text-slate-500">Core investment assumptions</p>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-blue-400" />
-                Down Payment
-              </div>
-            </label>
+            <label className={labelClasses}>Down Payment (%)</label>
             <input
               type="number"
               value={formData.downPayment}
@@ -90,12 +86,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-purple-400" />
-                Mortgage Rate
-              </div>
-            </label>
+            <label className={labelClasses}>Mortgage Rate (%)</label>
             <input
               type="number"
               value={formData.mortgageRate}
@@ -107,12 +98,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-green-400" />
-                Annual Appreciation
-              </div>
-            </label>
+            <label className={labelClasses}>Annual Appreciation (%)</label>
             <input
               type="number"
               value={formData.appreciationRate}
@@ -124,12 +110,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-yellow-400" />
-                Initial Cash
-              </div>
-            </label>
+            <label className={labelClasses}>Initial Cash ($)</label>
             <input
               type="number"
               value={formData.initialCash}
@@ -141,12 +122,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-cyan-400" />
-                Projection Years
-              </div>
-            </label>
+            <label className={labelClasses}>Projection Years</label>
             <input
               type="number"
               value={formData.years}
@@ -162,23 +138,18 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
       {/* Refinancing Parameters Section */}
       <div className={sectionClasses}>
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-blue-600 rounded-xl flex items-center justify-center">
-            <Home className="w-5 h-5 text-white" />
+          <div className={iconBoxClasses}>
+            <RefreshCw className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Refinancing Parameters</h3>
-            <p className="text-sm text-slate-400">Cash-out refinancing settings</p>
+            <h3 className="text-base font-semibold text-white">Refinancing Strategy</h3>
+            <p className="text-xs text-slate-500">Cash-out refinancing configuration</p>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-green-400" />
-                Max Refi LTV
-              </div>
-            </label>
+            <label className={labelClasses}>Max Refi LTV (%)</label>
             <input
               type="number"
               value={formData.refiLTV}
@@ -191,12 +162,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-blue-400" />
-                Refinancing Costs
-              </div>
-            </label>
+            <label className={labelClasses}>Refinancing Costs (%)</label>
             <input
               type="number"
               value={formData.refiCosts}
@@ -208,12 +174,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-purple-400" />
-                Closing Costs
-              </div>
-            </label>
+            <label className={labelClasses}>Closing Costs (%)</label>
             <input
               type="number"
               value={formData.closingCosts}
@@ -225,12 +186,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-red-400" />
-                Income Tax Rate
-              </div>
-            </label>
+            <label className={labelClasses}>Income Tax Rate (%)</label>
             <input
               type="number"
               value={formData.incomeTaxRate}
@@ -247,43 +203,44 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
       {/* Rental Yield Section */}
       <div className={sectionClasses}>
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
-            <Briefcase className="w-5 h-5 text-white" />
+          <div className={iconBoxClasses}>
+            <Building2 className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Rental Yield Calculator</h3>
-            <p className="text-sm text-slate-400">Property income and expense parameters</p>
+            <h3 className="text-base font-semibold text-white">Rental Performance</h3>
+            <p className="text-xs text-slate-500">Income and expense modeling</p>
           </div>
         </div>
 
         <div className="mb-6">
-          <div className="flex items-center justify-center bg-slate-800/30 rounded-full p-1 border border-slate-700/30">
+          <div className="inline-flex bg-slate-950 p-1 rounded-lg border border-white/5">
             <button
               type="button"
               onClick={() => handleChange('yieldMode', 'itemized')}
-              className={`flex-1 py-2 rounded-full text-sm font-medium transition-colors duration-200 ${formData.yieldMode === 'itemized' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700/30'}`}
+              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${formData.yieldMode === 'itemized'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+                }`}
             >
-              Itemized Inputs
+              Itemized
             </button>
             <button
               type="button"
               onClick={() => handleChange('yieldMode', 'net')}
-              className={`flex-1 py-2 rounded-full text-sm font-medium transition-colors duration-200 ${formData.yieldMode === 'net' ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-700/30'}`}
+              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${formData.yieldMode === 'net'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+                }`}
             >
-              Net Yield Input
+              Simple Net
             </button>
           </div>
         </div>
 
         {formData.yieldMode === 'itemized' ? (
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
             <div>
-              <label className={labelClasses}>
-                <div className="flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-green-400" />
-                  Gross Rental Yield
-                </div>
-              </label>
+              <label className={labelClasses}>Gross Rental Yield (%)</label>
               <input
                 type="number"
                 value={formData.grossRentalYield}
@@ -295,12 +252,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
             </div>
 
             <div>
-              <label className={labelClasses}>
-                <div className="flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-blue-400" />
-                  Property Tax Rate
-                </div>
-              </label>
+              <label className={labelClasses}>Property Tax Rate (%)</label>
               <input
                 type="number"
                 value={formData.propertyTaxRate}
@@ -312,12 +264,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
             </div>
 
             <div>
-              <label className={labelClasses}>
-                <div className="flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-purple-400" />
-                  Maintenance Rate
-                </div>
-              </label>
+              <label className={labelClasses}>Maintenance Rate (%)</label>
               <input
                 type="number"
                 value={formData.maintenanceRate}
@@ -329,12 +276,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
             </div>
 
             <div>
-              <label className={labelClasses}>
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-yellow-400" />
-                  Insurance Rate
-                </div>
-              </label>
+              <label className={labelClasses}>Insurance Rate (%)</label>
               <input
                 type="number"
                 value={formData.insuranceRate}
@@ -346,12 +288,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
             </div>
 
             <div>
-              <label className={labelClasses}>
-                <div className="flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-red-400" />
-                  Management Fee Rate
-                </div>
-              </label>
+              <label className={labelClasses}>Management Fee (%)</label>
               <input
                 type="number"
                 value={formData.managementFeeRate}
@@ -363,12 +300,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
             </div>
 
             <div>
-              <label className={labelClasses}>
-                <div className="flex items-center gap-2">
-                  <Percent className="w-4 h-4 text-orange-400" />
-                  Vacancy Rate
-                </div>
-              </label>
+              <label className={labelClasses}>Vacancy Rate (%)</label>
               <input
                 type="number"
                 value={formData.vacancyRate}
@@ -382,12 +314,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
         ) : (
           <div>
-            <label className={labelClasses}>
-              <div className="flex items-center gap-2">
-                <Percent className="w-4 h-4 text-green-400" />
-                Net Rental Yield
-              </div>
-            </label>
+            <label className={labelClasses}>Net Rental Yield (%)</label>
             <input
               type="number"
               value={formData.netRentalYield}
@@ -401,26 +328,26 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
       </div>
 
       {/* Info Alert */}
-      <div className="flex items-start gap-3 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-        <AlertCircle className="w-5 h-5 text-blue-400 mt-0.5" />
-        <div className="text-sm text-slate-300">
-          <p className="font-medium text-white mb-1">Note about initial investment</p>
+      <div className="flex items-start gap-4 p-4 bg-indigo-500/5 border border-indigo-500/10 rounded-xl">
+        <AlertCircle className="w-5 h-5 text-indigo-400 mt-0.5 shrink-0" />
+        <div className="text-sm text-slate-400 leading-relaxed">
+          <p className="font-medium text-slate-300 mb-1">Modeling Approach</p>
           <p>The initial property value is assumed to be 5X your initial cash investment. Closing costs (4%) are financed through the initial mortgage, preserving initial cash for future acquisitions.</p>
         </div>
       </div>
 
-      {/* Submit Button */}
-      <div className="flex gap-4">
+      {/* Action Buttons */}
+      <div className="flex gap-4 pt-4">
         <button
           type="submit"
-          className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-900/20 transition-all duration-200 transform hover:-translate-y-0.5"
         >
-          Calculate Portfolio Performance
+          Run Projection
         </button>
         <button
           type="button"
           onClick={handleReset}
-          className="flex-1 bg-slate-700/40 hover:bg-slate-700/60 text-white font-semibold py-4 px-6 rounded-xl shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-xl border border-white/5 transition-colors"
         >
           Reset
         </button>
@@ -429,4 +356,4 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
   );
 };
 
-export default CalculatorForm; 
+export default CalculatorForm;

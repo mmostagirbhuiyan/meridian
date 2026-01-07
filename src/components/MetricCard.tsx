@@ -5,28 +5,29 @@ interface MetricCardProps {
   title: string;
   value: React.ReactNode;
   subtitle: string;
-  gradient: string;
+  gradient?: string; // keeping it for compatibility but will ignore or use subtly
   children?: React.ReactNode;
 }
 
-const MetricCard: React.FC<MetricCardProps> = ({ icon: Icon, title, value, subtitle, gradient, children }) => {
+const MetricCard: React.FC<MetricCardProps> = ({ icon: Icon, title, value, subtitle, children }) => {
   return (
-    <div
-      className="backdrop-blur-md border border-white/20 rounded-2xl p-6 shadow-sm"
-      style={{
-        background:
-          'linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(148,163,184,0.15) 40%, rgba(51,65,85,0.1) 70%, rgba(30,41,59,0.3) 100%)',
-      }}
-    >
-      <div className="flex items-center gap-3 mb-2">
-        <div className={`w-10 h-10 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center shadow-lg`}>
-          <Icon className="w-5 h-5 text-white" />
-        </div>
-        <h3 className="text-sm font-medium text-slate-200">{title}</h3>
+    <div className="group relative overflow-hidden bg-slate-900/50 backdrop-blur-sm border border-white/5 rounded-2xl p-6 transition-all duration-300 hover:border-indigo-500/30 hover:bg-slate-800/60 hover:shadow-lg hover:shadow-indigo-500/10">
+      <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+        <Icon className="w-16 h-16 text-indigo-500 -mr-4 -mt-4 transform rotate-12" />
       </div>
-      <div className="text-3xl font-bold text-white">{value}</div>
-      {children}
-      <div className="text-xs text-slate-300 mt-1">{subtitle}</div>
+
+      <div className="relative z-10">
+        <div className="flex items-start gap-3 mb-3">
+          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:text-indigo-300 group-hover:bg-indigo-500/30 transition-colors shrink-0">
+            <Icon className="w-4 h-4" />
+          </div>
+          <h3 className="text-sm font-medium text-slate-400">{title}</h3>
+        </div>
+
+        <div className="text-2xl font-bold text-white tracking-tight mb-1">{value}</div>
+        {children}
+        <div className="text-xs text-slate-500 mt-1">{subtitle}</div>
+      </div>
     </div>
   );
 };

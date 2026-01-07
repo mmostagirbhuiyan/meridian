@@ -25,6 +25,8 @@ type OrderBy = keyof YearlyResult;
 const ResultsTable: React.FC<ResultsTableProps> = ({ results, calculatorType }) => {
   const [order, setOrder] = useState<Order>('asc');
   const [orderBy, setOrderBy] = useState<OrderBy>('year');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const PREVIEW_ROWS = 6;
 
   const handleRequestSort = (property: OrderBy) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -42,6 +44,8 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results, calculatorType }) 
     };
     return [...results].sort(comparator);
   }, [results, order, orderBy]);
+
+  const displayResults = isExpanded ? sortedResults : sortedResults.slice(0, PREVIEW_ROWS);
 
   const isREIT = calculatorType === 'reit';
   const headers: { id: OrderBy; label: string; icon?: React.ReactNode }[] = isREIT ? [
@@ -72,82 +76,116 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results, calculatorType }) 
   };
 
   return (
-    <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl overflow-hidden">
-      <div className="p-6 border-b border-slate-700/50">
+    <div className="bg-slate-900/50 backdrop-blur-sm border border-white/5 rounded-3xl overflow-hidden shadow-xl relative transition-all duration-500">
+      <div className="p-6 border-b border-white/5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
-            <TrendingUp className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center border border-indigo-500/20">
+            <TrendingUp className="w-5 h-5 text-indigo-400" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white">Detailed Year-by-Year Portfolio Analysis</h3>
-            <p className="text-sm text-slate-400">Track your portfolio's growth and performance over time</p>
+            <h3 className="text-lg font-semibold text-white">Annual Projections</h3>
+            <p className="text-sm text-slate-500">Year-by-year financial breakdown</p>
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div className="flex items-center gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5 warning-badge">
+            <span className="w-2 h-2 rounded-full bg-emerald-500/50"></span>
+            <span>Acquisition</span>
+          </div>
+          <div className="flex items-center gap-1.5 warning-badge">
+            <span className="w-2 h-2 rounded-full bg-amber-500/50"></span>
+            <span>Refinance</span>
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full">
+      <div className="overflow-x-auto relative">
+        <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-700/50">
+            <tr className="bg-slate-950/30 border-b border-white/5">
               {headers.map((header) => (
                 <th
                   key={header.id}
-                  className="px-6 py-4 text-left text-sm font-medium text-slate-400 whitespace-nowrap cursor-pointer hover:text-white transition-colors"
+                  className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-slate-950/30 cursor-pointer hover:text-slate-300 transition-colors bg-clip-padding"
                   onClick={() => handleRequestSort(header.id)}
                 >
                   <div className="flex items-center gap-2">
                     {header.icon}
                     <span>{header.label}</span>
-                    {orderBy === header.id && (
-                      <ArrowUpDown className={`w-4 h-4 transition-transform ${order === 'desc' ? 'rotate-180' : ''}`} />
-                    )}
+                    <div className="w-4">
+                      {orderBy === header.id && (
+                        <ArrowUpDown className={`w-3 h-3 text-indigo-500 transition-transform ${order === 'desc' ? 'rotate-180' : ''}`} />
+                      )}
+                    </div>
                   </div>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-700/50">
-            {sortedResults.map((result, idx) => {
+          <tbody className="divide-y divide-white/5">
+            {displayResults.map((result, idx) => {
               const isAcquisition = result.action?.includes('New Property');
               const isRefi = result.action?.includes('Refi');
-              
+
               return (
                 <tr
                   key={idx}
                   className={`
-                    transition-colors duration-200
-                    ${isAcquisition ? 'bg-emerald-500/10' : isRefi ? 'bg-amber-500/10' : ''}
-                    hover:bg-slate-700/30
+                    group transition-all duration-200
+                    ${isAcquisition ? 'bg-emerald-500/5 hover:bg-emerald-500/10' : isRefi ? 'bg-amber-500/5 hover:bg-amber-500/10' : 'hover:bg-slate-800/30'}
                   `}
                 >
-                  <td className="px-6 py-4 text-sm text-slate-300">{result.year}</td>
+                  <td className="px-6 py-4 text-sm font-medium text-slate-400 group-hover:text-white transition-colors border-l-2 border-transparent group-hover:border-indigo-500">{result.year}</td>
                   {isREIT && (
                     <>
-                      <td className="px-6 py-4 text-sm text-slate-300">{result.propertyCount}</td>
-                      <td className="px-6 py-4 text-sm text-slate-300">{result.action}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.totalValue)}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.totalDebt)}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.netEquity)}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.annualCashFlow)}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.cashBalance)}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.totalDebtService)}</td>
+                      <td className="px-6 py-4 text-sm text-slate-400">{result.propertyCount}</td>
+                      <td className="px-6 py-4 text-sm text-slate-400 truncate max-w-[150px]">{result.action}</td>
+                      <td className="px-6 py-4 text-sm text-slate-200 font-medium tracking-tight">{formatCurrency(result.totalValue)}</td>
+                      <td className="px-6 py-4 text-sm text-slate-400 tabular-nums">{formatCurrency(result.totalDebt)}</td>
+                      <td className="px-6 py-4 text-sm text-slate-200 font-semibold tabular-nums">{formatCurrency(result.netEquity)}</td>
+                      <td className="px-6 py-4 text-sm text-emerald-400 tabular-nums font-medium">+{formatCurrency(result.annualCashFlow)}</td>
+                      <td className="px-6 py-4 text-sm text-slate-400 tabular-nums">{formatCurrency(result.cashBalance)}</td>
+                      <td className="px-6 py-4 text-sm text-slate-500 tabular-nums">{formatCurrency(result.totalDebtService)}</td>
                     </>
                   )}
                   {!isREIT && (
                     <>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.netEquity)}</td>
-                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{formatCurrency(result.annualCashFlow)}</td>
+                      <td className="px-6 py-4 text-sm text-white font-medium tracking-tight tabular-nums">{formatCurrency(result.netEquity)}</td>
+                      <td className="px-6 py-4 text-sm text-emerald-400 font-medium tabular-nums">+{formatCurrency(result.annualCashFlow)}</td>
                     </>
                   )}
-                  <td className="px-6 py-4 text-sm text-emerald-400 font-medium">{result.roi.toFixed(1)}%</td>
+                  <td className="px-6 py-4 text-sm font-bold tracking-tight">
+                    <span className={`${result.roi >= 0 ? 'text-indigo-400' : 'text-rose-400'}`}>
+                      {result.roi.toFixed(1)}%
+                    </span>
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+
+        {/* Gradient Overlay for collapsed state */}
+        {!isExpanded && (
+          <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent pointer-events-none"></div>
+        )}
+      </div>
+
+      {/* Footer Toggle Action */}
+      <div className="p-4 border-t border-white/5 bg-slate-950/20 backdrop-blur-lg flex justify-center">
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="group flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white transition-colors py-2 px-6 rounded-full hover:bg-white/5 active:scale-95 transition-all"
+        >
+          <span>{isExpanded ? 'Collapse View' : 'View Full Projection'}</span>
+          <ArrowUpDown className={`w-3 h-3 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+        </button>
       </div>
     </div>
   );
+
 };
 
 export default ResultsTable; 

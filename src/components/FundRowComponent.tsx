@@ -56,19 +56,21 @@ const FundRowComponent: React.FC<FundRowProps> = ({
     onChange({ ticker, expectedReturn: expectedReturn as number, annualFee: num as number });
   };
 
+  const inputClasses = "w-full bg-slate-950/50 border border-slate-800 rounded-lg px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all font-light tracking-wide";
+  const labelClasses = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
+
   return (
     <div
-      className={`grid grid-cols-1 gap-4 ${showAnnualFee ? 'md:grid-cols-4' : 'md:grid-cols-2'}`}
+      className={`grid grid-cols-1 gap-x-8 gap-y-4 ${showAnnualFee ? 'md:grid-cols-4' : 'md:grid-cols-2'}`}
     >
       <div>
-        <label className="block text-sm font-medium text-slate-300 mb-1">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-indigo-400" />
-            Ticker Symbol
+        <label className={labelClasses}>
+          <div className="flex items-center justify-between">
+            <span>Ticker Symbol</span>
             <HelpPopover
               explanation="Lookup the ETF's average annual return over the last 30 years or since inception whichever is earlier and autofill below."
               presets={[]}
-              onSelect={() => {}}
+              onSelect={() => { }}
             />
           </div>
         </label>
@@ -85,7 +87,7 @@ const FundRowComponent: React.FC<FundRowProps> = ({
               onChange({ ticker: val, expectedReturn: 0 as any, annualFee: 0 as any });
             }
           }}
-          className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-3 py-2 text-white"
+          className={inputClasses}
         >
           <option value="custom">Custom</option>
           {Object.entries(etfLibrary).map(([symbol, data]) => (
@@ -94,13 +96,12 @@ const FundRowComponent: React.FC<FundRowProps> = ({
         </select>
       </div>
       <div>
-        <label className="block text-sm font-medium text-slate-300 mb-1">
-          <div className="flex items-center gap-2">
-            <Percent className="w-4 h-4 text-purple-400" />
-            Expected Return %
+        <label className={labelClasses}>
+          <div className="flex items-center justify-between">
+            <span>Expected Return %</span>
             <HelpPopover
               explanation="Based on the ETF's average annual return over the past 10 years. You can also type your own return percentage."
-              presets={[5,7,10]}
+              presets={[5, 7, 10]}
               onSelect={val => handleExpectedReturnChange(String(val))}
               includeCustom
               onCustom={() => handleExpectedReturnChange('')}
@@ -111,16 +112,19 @@ const FundRowComponent: React.FC<FundRowProps> = ({
           type="number"
           value={expectedReturn}
           onChange={e => handleExpectedReturnChange(e.target.value)}
-          className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"/>
+          className={inputClasses}
+          style={{ MozAppearance: 'textfield' } as React.CSSProperties}
+        />
       </div>
       {showAnnualFee && (
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1">Annual Fee %</label>
+          <label className={labelClasses}>Annual Fee %</label>
           <input
             type="number"
             value={annualFee}
             onChange={e => handleAnnualFeeChange(e.target.value)}
-            className="w-full bg-slate-800/40 border border-slate-700/50 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"/>
+            className={inputClasses}
+          />
         </div>
       )}
     </div>
