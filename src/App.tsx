@@ -702,7 +702,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 selection:bg-indigo-500/30 selection:text-indigo-200 font-sans">
+    <div className="min-h-screen bg-slate-950 text-slate-200 selection:bg-indigo-500/30 selection:text-indigo-200 font-sans overflow-x-hidden">
       <button
         onClick={() => setShowPlans(true)}
         className="fixed top-6 right-6 z-30 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-full backdrop-blur-md transition-all duration-300 hover:scale-[1.02] flex items-center gap-2 group"
@@ -830,7 +830,7 @@ function App() {
             {/* Left Column: Monte Carlo & Methodology */}
             <div className="space-y-8 lg:col-span-1">
               {results.portfolioMetrics.monteCarlo && (
-                <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl">
+                <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl min-w-0 overflow-hidden">
                   <div className="flex items-center justify-between mb-6">
                     <h4 className="text-lg font-semibold text-white">Risk Analysis</h4>
                     <span className="text-xs font-medium px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded">Monte Carlo</span>
@@ -850,7 +850,7 @@ function App() {
                 </div>
               )}
 
-              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl">
+              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl min-w-0">
                 <h4 className="text-lg font-semibold text-white mb-6">Methodology</h4>
                 <p className="text-sm text-slate-400 mb-6 leading-relaxed">
                   Our institutional-grade model processes {methodology[calculatorType].core.length + methodology[calculatorType].advanced.length} distinct financial vectors.
@@ -883,9 +883,9 @@ function App() {
             </div>
 
             {/* Right Column: Charts & Data */}
-            <div className="lg:col-span-2 space-y-8">
-              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-8 shadow-xl">
-                <div className="flex items-center justify-between mb-6">
+            <div className="lg:col-span-2 space-y-8 min-w-0">
+              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-8 shadow-xl min-w-0">
+                <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
                   <h2 className="text-xl font-semibold text-white">Portfolio Trajectory</h2>
                   <div className="flex gap-2">
                     <span className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -896,7 +896,7 @@ function App() {
                     </span>
                   </div>
                 </div>
-                <div className="w-full">
+                <div className="w-full relative">
                   <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
                 </div>
               </div>
