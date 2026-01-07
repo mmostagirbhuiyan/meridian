@@ -1,78 +1,125 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="canonical" href="https://mmostagirbhuiyan.com/multi-fund-model/" />
-    <meta name="theme-color" content="#1e293b" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Investment Analyzer - Multi-Calculator Portfolio Tool</title>
-    <meta name="description" content="Versatile investment calculator offering REIT, Roth IRA, and 401k projections with interactive charts and detailed analysis." />
-    <meta name="robots" content="index, follow" />
-    <meta name="keywords" content="investment calculator, REIT, Roth IRA, 401k, HSA, brokerage portfolio" />
-    <meta property="og:title" content="Investment Analyzer - Multi-Calculator Portfolio Tool" />
-    <meta property="og:description" content="Versatile investment calculator offering REIT, Roth IRA, and 401k projections with interactive charts and detailed analysis." />
-    <meta property="og:url" content="https://mmostagirbhuiyan.com/multi-fund-model/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://mmostagirbhuiyan.com/multi-fund-model/apple-touch-icon.png" />
-    <meta property="og:site_name" content="Investment Analyzer" />
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Custom CSS for animations -->
-    <style>
-      @keyframes float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-20px); }
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="canonical" href="https://mmostagirbhuiyan.com/multi-fund-model/" />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Investment Analyzer - Multi-Calculator Portfolio Tool</title>
+  <meta name="description"
+    content="Versatile investment calculator offering REIT, Roth IRA, and 401k projections with interactive charts and detailed analysis." />
+  <meta name="robots" content="index, follow" />
+  <meta name="keywords" content="investment calculator, REIT, Roth IRA, 401k, HSA, brokerage portfolio" />
+  <meta property="og:title" content="Investment Analyzer - Multi-Calculator Portfolio Tool" />
+  <meta property="og:description"
+    content="Versatile investment calculator offering REIT, Roth IRA, and 401k projections with interactive charts and detailed analysis." />
+  <meta property="og:url" content="https://mmostagirbhuiyan.com/multi-fund-model/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://mmostagirbhuiyan.com/multi-fund-model/apple-touch-icon.png" />
+  <meta property="og:site_name" content="Investment Analyzer" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom CSS for animations -->
+  <style>
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
       }
-      
-      .animate-float {
-        animation: float 6s ease-in-out infinite;
+
+      50% {
+        transform: translateY(-20px);
       }
-      
-      .gradient-text {
-        background: linear-gradient(135deg, #60a5fa, #a855f7);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-      
-      .glass-effect {
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-      }
-      
-      .hover-glow:hover {
-        box-shadow: 0 0 30px rgba(96, 165, 250, 0.3);
-      }
-      
-      /* Custom scrollbar */
-      ::-webkit-scrollbar {
-        width: 8px;
-      }
-      
-      ::-webkit-scrollbar-track {
-        background: rgba(51, 65, 85, 0.3);
-        border-radius: 4px;
-      }
-      
-      ::-webkit-scrollbar-thumb {
-        background: linear-gradient(135deg, #60a5fa, #a855f7);
-        border-radius: 4px;
-      }
-      
-      ::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(135deg, #3b82f6, #9333ea);
-      }
-    </style>
-  </head>
-  <body class="bg-slate-900">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    }
+
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #60a5fa, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .glass-effect {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .hover-glow:hover {
+      box-shadow: 0 0 30px rgba(96, 165, 250, 0.3);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(51, 65, 85, 0.3);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #60a5fa, #a855f7);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #3b82f6, #9333ea);
+    }
+
+    /* Custom select arrows */
+    select {
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23e2e8f0'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3e%3c/svg%3e") !important;
+      background-position: right 1.25rem center !important;
+      background-repeat: no-repeat !important;
+      background-size: 1rem !important;
+      padding-right: 3rem !important;
+    }
+
+    /* Hide native number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none !important;
+      margin: 0 !important;
+      display: none !important;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield !important;
+      appearance: textfield !important;
+    }
+
+    /* Scrollbar hiding utility */
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-900">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
