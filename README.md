@@ -26,34 +26,44 @@ A professional, web-based toolkit for modeling long-term investment strategies. 
 ## Getting Started
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository_url>
    cd multi-fund-model
    ```
+
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
+
 3. **Run in development mode**
+
    ```bash
    npm run dev
    ```
+
    Open <http://localhost:5173> in your browser.
 
 ## Running Tests
 
 Execute the full test suite with:
+
 ```bash
 npm test
 ```
+
 Tests run automatically on every pull request via GitHub Actions.
 
 ## Building for Production
 
 Create an optimized build in the `dist` directory:
+
 ```bash
 npm run build
 ```
+
 The output can be deployed to any static hosting provider.
 
 ### Deployment to GitHub Pages
@@ -61,10 +71,12 @@ The output can be deployed to any static hosting provider.
 1. Ensure the `gh-pages` package is installed as a dev dependency.
 2. Set the `base` path in `vite.config.ts` to your repository name.
 3. Add the following scripts to `package.json` if not present:
+
    ```json
    "predeploy": "npm run build",
    "deploy": "gh-pages -d dist"
    ```
+
 4. Run `npm run deploy` and enable GitHub Pages for the `gh-pages` branch.
 
 ## Directory Structure
@@ -82,26 +94,45 @@ public/           PWA manifest and static assets
 
 A scheduled GitHub Action retrieves historical ETF data monthly and updates `src/data/etfLibrary.js`.
 
+## Technical Lessons & Architecture
+
+### Styling & Tailwind CDN
+
+A key learning in this project is the interaction between the **Tailwind Play CDN** and local CSS files.
+
+- **CDN Precedence:** The project uses `<script src="https://cdn.tailwindcss.com"></script>` in `index.html`. This is convenient for rapid development but means that Tailwind utility classes are generated on-the-fly in the browser.
+- **CSS Loading Gotcha:** Local styles in `src/index.css` may not reflect in the application if:
+    1. They are not explicitly imported in the JavaScript entry point (`src/main.tsx`).
+    2. They conflict with CDN-generated styles (standard CSS specificity rules apply).
+- **Critical Resets:** To ensure "break-glass" UI fixes (like custom dropdown arrows or scrollbar hiding) always apply regardless of the build environment, vital global styles are maintained directly in the `<style>` block of `index.html`. Always check both `index.html` and `src/index.css` when debugging layout issues.
+
 ## Mobile Deployment via Capacitor
 
 Because the application is already an installable PWA, you can package it for iOS and Android with very few code changes using [Capacitor](https://capacitorjs.com/).
 
 1. Install Capacitor:
+
    ```bash
    npm install @capacitor/core @capacitor/cli --save
    ```
+
 2. Initialize with your app name and package ID:
+
    ```bash
    npx cap init
    ```
+
 3. Add platforms and sync the built web assets:
+
    ```bash
    npx cap add ios
    npx cap add android
    npm run build
    npx cap copy
    ```
+
 4. Open the native projects to adjust icons, splash screens and signing settings:
+
    ```bash
    npx cap open ios    # Xcode
    npx cap open android # Android Studio
