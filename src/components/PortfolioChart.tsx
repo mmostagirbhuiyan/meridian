@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Line, Pie, Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -38,6 +38,16 @@ export interface PortfolioChartProps {
 }
 
 const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType }) => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 640px)');
+    const handleChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
   const commonOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -70,7 +80,12 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
     scales: {
       x: {
         grid: { display: false },
-        ticks: { color: '#64748b' }
+        ticks: {
+          color: '#64748b',
+          maxRotation: 0,
+          autoSkip: true,
+          maxTicksLimit: 6,
+        }
       },
       y: {
         grid: { color: 'rgba(148, 163, 184, 0.05)' },
@@ -162,7 +177,10 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
     ...commonOptions,
     plugins: {
       ...commonOptions.plugins,
-      legend: { position: 'right' as const, labels: { color: '#94a3b8' } }
+      legend: {
+        position: (isMobile ? 'bottom' : 'right') as const,
+        labels: { color: '#94a3b8', boxWidth: 12, padding: 12 },
+      }
     },
     scales: {
       x: { display: false },
