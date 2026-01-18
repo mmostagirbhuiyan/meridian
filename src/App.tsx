@@ -1383,7 +1383,7 @@ function App() {
               <div className="flex gap-8 text-caption text-[var(--ink-tertiary)] mb-6">
                 <button onClick={() => setShowPrivacyModal(true)} className="hover:text-[var(--ink-primary)] transition-colors">Privacy</button>
                 <span className="text-[var(--border-emphasis)]">|</span>
-                <a href="mailto:contact@example.com" className="hover:text-[var(--ink-primary)] transition-colors">Contact</a>
+                <a href="mailto:mo@mmostagirbhuiyan.com" className="hover:text-[var(--ink-primary)] transition-colors">Contact</a>
               </div>
 
               <p className="text-micro text-[var(--ink-faint)]">
