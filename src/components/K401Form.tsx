@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { DollarSign, Percent, Calendar, Briefcase, TrendingUp } from 'lucide-react';
+import { Briefcase, ChevronRight } from 'lucide-react';
 import SliderNumberInput from './SliderNumberInput';
 import FundRowComponent from './FundRowComponent';
 import useSessionStorage from '../utils/useSessionStorage';
@@ -53,164 +53,171 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
     sessionStorage.removeItem('k401FormData');
   };
 
-  const inputClasses = "w-full bg-slate-950/50 border border-slate-800 rounded-lg px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all font-light tracking-wide";
-  const labelClasses = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
-  const sectionClasses = "bg-slate-900/40 rounded-2xl p-6 border border-white/5";
-  const iconBoxClasses = "w-8 h-8 bg-indigo-500/10 rounded-lg flex items-center justify-center text-indigo-400 border border-indigo-500/20";
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
-      <div className={sectionClasses}>
-        <div className="flex items-center gap-3 mb-6">
-          <div className={iconBoxClasses}>
-            <Briefcase className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-white">401(k) Parameters</h3>
-            <p className="text-xs text-slate-500">Employer-sponsored plan settings</p>
-          </div>
+    <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
+      {/* Section Header */}
+      <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center shrink-0">
+          <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)]" />
         </div>
+        <div className="min-w-0">
+          <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">401(k) Parameters</h3>
+          <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Employer-sponsored plan settings</p>
+        </div>
+      </div>
 
-        <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
-          <div>
-            <label className={labelClasses}>Initial Balance ($)</label>
+      {/* Form Fields */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6">
+        <div>
+          <label className="label-base">Initial Balance</label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">$</span>
             <input
               type="number"
               value={formData.initialBalance}
               onChange={e => handleChange('initialBalance', e.target.value)}
-              className={inputClasses}
+              className="input-base pl-8"
               step="100"
               min="0"
             />
           </div>
-          <div>
-            <label className={labelClasses}>Annual Salary ($)</label>
+        </div>
+
+        <div>
+          <label className="label-base">Annual Salary</label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">$</span>
             <input
               type="number"
               value={formData.annualSalary}
               onChange={e => handleChange('annualSalary', e.target.value)}
-              className={inputClasses}
+              className="input-base pl-8"
               step="1000"
               min="0"
             />
           </div>
+        </div>
 
-          <div>
-            <label className={labelClasses}>Emp. Contribution (%)</label>
+        <div>
+          <label className="label-base">Employee Contribution</label>
+          <div className="relative">
             <input
               type="number"
               value={formData.employeeContributionPct}
               onChange={e => handleChange('employeeContributionPct', e.target.value)}
-              className={inputClasses}
-              step="0.1"
+              className="input-base pr-8"
+              step="0.5"
               min="0"
               max="100"
             />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
           </div>
+        </div>
 
-          <div>
-            <label className={labelClasses}>Employer Match (%)</label>
+        <div>
+          <label className="label-base">Employer Match</label>
+          <div className="relative">
             <input
               type="number"
               value={formData.employerMatchPct}
               onChange={e => handleChange('employerMatchPct', e.target.value)}
-              className={inputClasses}
+              className="input-base pr-8"
               step="1"
               min="0"
               max="100"
             />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
           </div>
+        </div>
 
-          <div>
-            <label className={labelClasses}>Salary Growth Rate (%)</label>
+        <div>
+          <label className="label-base">Salary Growth Rate</label>
+          <div className="relative">
             <input
               type="number"
               value={formData.annualSalaryGrowthRate}
               onChange={e => handleChange('annualSalaryGrowthRate', e.target.value)}
-              className={inputClasses}
+              className="input-base pr-8"
               step="0.1"
               min="0"
             />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
           </div>
+        </div>
 
-          <div className="md:col-span-2">
+        <div className="sm:col-span-2">
+          <FundRowComponent
+            showAnnualFee={false}
+            ticker={formData.fundTicker}
+            expectedReturn={formData.annualReturnRate}
+            onChange={({ ticker, expectedReturn }) => {
+              handleChange('annualReturnRate', expectedReturn);
+              handleChange('fundTicker', ticker);
+            }}
+          />
+        </div>
 
-            <div>
-              <FundRowComponent
-                showAnnualFee={false}
-                ticker={formData.fundTicker}
-                expectedReturn={formData.annualReturnRate}
-                onChange={({ ticker, expectedReturn }) => {
-                  handleChange('annualReturnRate', expectedReturn);
-                  handleChange('fundTicker', ticker);
-                }}
-              />
-            </div>
-          </div>
+        <div>
+          <label className="label-base">Tax Rate</label>
+          <SliderNumberInput
+            value={formData.taxRate}
+            onChange={val => handleChange('taxRate', val)}
+            min={0}
+            max={100}
+            step={0.1}
+            numberInputClassName="input-base"
+          />
+        </div>
 
-          <div>
-            <label className={labelClasses}>Tax Rate (%)</label>
-            <SliderNumberInput
-              value={formData.taxRate}
-              onChange={val => handleChange('taxRate', val)}
-              min={0}
-              max={100}
-              step={0.1}
-              numberInputClassName={inputClasses}
-            />
-          </div>
+        <div>
+          <label className="label-base">Projection Years</label>
+          <input
+            type="number"
+            value={formData.years}
+            onChange={e => handleChange('years', e.target.value)}
+            className="input-base"
+            step="1"
+            min="1"
+          />
+        </div>
 
-          <div>
-            <label className={labelClasses}>Projection Years</label>
-            <input
-              type="number"
-              value={formData.years}
-              onChange={e => handleChange('years', e.target.value)}
-              className={inputClasses}
-              step="1"
-              min="1"
-            />
-          </div>
+        <div>
+          <label className="label-base">Risk Profile</label>
+          <select
+            value={formData.riskProfile}
+            onChange={e => handleChange('riskProfile', e.target.value)}
+            className="input-base"
+          >
+            <option value="low">Low Volatility</option>
+            <option value="medium">Medium Volatility</option>
+            <option value="high">High Volatility</option>
+            <option value="aggressive">Aggressive</option>
+          </select>
+        </div>
 
-          <div>
-            <label className={labelClasses}>Risk Profile</label>
-            <select
-              value={formData.riskProfile}
-              onChange={e => handleChange('riskProfile', e.target.value)}
-              className={inputClasses}
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className={labelClasses}>Financial Target ($)</label>
+        <div>
+          <label className="label-base">Financial Target</label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">$</span>
             <input
               type="number"
               value={formData.target}
               onChange={e => handleChange('target', e.target.value)}
-              className={inputClasses}
-              step="1000"
+              className="input-base pl-8"
+              step="10000"
               min="0"
             />
           </div>
         </div>
       </div>
 
-      <div className="flex gap-4 pt-4">
-        <button
-          type="submit"
-          className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-900/20 transition-all duration-200 transform hover:-translate-y-0.5"
-        >
-          Project Growth
+      {/* Action Buttons */}
+      <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-[var(--border-subtle)]">
+        <button type="submit" className="btn-primary flex-1 h-11 sm:h-12 text-sm sm:text-base">
+          <span>Generate Projection</span>
+          <ChevronRight className="w-4 h-4" />
         </button>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-xl border border-white/5 transition-colors"
-        >
+        <button type="button" onClick={handleReset} className="btn-secondary px-4 sm:px-6 h-11 sm:h-12 text-sm sm:text-base">
           Reset
         </button>
       </div>

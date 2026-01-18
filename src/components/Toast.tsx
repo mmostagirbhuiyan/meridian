@@ -1,4 +1,5 @@
 import React from 'react';
+import { X } from 'lucide-react';
 
 interface Action {
   label: string;
@@ -14,18 +15,29 @@ interface ToastProps {
 
 const Toast: React.FC<ToastProps> = ({ message, actions, onClose }) => {
   return (
-    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-3 shadow-xl flex items-center space-x-4">
-      <span className="text-sm text-slate-200">{message}</span>
-      {actions.map(a => (
+    <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 animate-slide-up">
+      <div className="glass-panel-elevated rounded-[var(--radius-xl)] px-5 py-4 flex items-center gap-4 shadow-xl">
+        <span className="text-body text-[var(--ink-primary)]">{message}</span>
+
+        <div className="flex items-center gap-2">
+          {actions.map(a => (
+            <button
+              key={a.label}
+              onClick={a.onClick}
+              className={a.primary ? 'btn-primary h-8 px-4 text-caption' : 'btn-secondary h-8 px-4 text-caption'}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+
         <button
-          key={a.label}
-          onClick={a.onClick}
-          className={`${a.primary ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'} text-xs px-3 py-1 rounded`}
+          onClick={onClose}
+          className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors ml-1"
         >
-          {a.label}
+          <X className="w-4 h-4" />
         </button>
-      ))}
-      <button onClick={onClose} className="text-slate-400 hover:text-white text-xs ml-2">✕</button>
+      </div>
     </div>
   );
 };

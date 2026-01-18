@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Building2, Calculator, TrendingUp, DollarSign, Percent, Home, Shield, Briefcase, AlertCircle, RefreshCw } from 'lucide-react';
+import { Building2, DollarSign, RefreshCw, AlertCircle, ChevronRight } from 'lucide-react';
 import useSessionStorage from '../utils/useSessionStorage';
 
 export interface CalculatorFormProps {
@@ -52,82 +52,89 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
     sessionStorage.removeItem('reitFormData');
   };
 
-  const inputClasses = "w-full bg-slate-950/50 border border-slate-800 rounded-lg px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all font-light tracking-wide";
-  const labelClasses = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
-  const sectionClasses = "bg-slate-900/40 rounded-2xl p-6 border border-white/5";
-  const iconBoxClasses = "w-8 h-8 bg-indigo-500/10 rounded-lg flex items-center justify-center text-indigo-400 border border-indigo-500/20";
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <form onSubmit={handleSubmit} className="space-y-10">
       {/* Investment Parameters Section */}
-      <div className={sectionClasses}>
-        <div className="flex items-center gap-3 mb-6">
-          <div className={iconBoxClasses}>
-            <DollarSign className="w-4 h-4" />
+      <div>
+        <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center shrink-0">
+            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)]" />
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-white">Investment Parameters</h3>
-            <p className="text-xs text-slate-500">Core investment assumptions</p>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Investment Parameters</h3>
+            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Core investment assumptions</p>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6 pt-4 sm:pt-6">
           <div>
-            <label className={labelClasses}>Down Payment (%)</label>
-            <input
-              type="number"
-              value={formData.downPayment}
-              onChange={(e) => handleChange('downPayment', e.target.value)}
-              className={inputClasses}
-              step="1"
-              min="0"
-              max="100"
-            />
+            <label className="label-base">Down Payment</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.downPayment}
+                onChange={(e) => handleChange('downPayment', e.target.value)}
+                className="input-base pr-8"
+                step="1"
+                min="0"
+                max="100"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Mortgage Rate (%)</label>
-            <input
-              type="number"
-              value={formData.mortgageRate}
-              onChange={(e) => handleChange('mortgageRate', e.target.value)}
-              className={inputClasses}
-              step="0.1"
-              min="0"
-            />
+            <label className="label-base">Mortgage Rate</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.mortgageRate}
+                onChange={(e) => handleChange('mortgageRate', e.target.value)}
+                className="input-base pr-8"
+                step="0.1"
+                min="0"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Annual Appreciation (%)</label>
-            <input
-              type="number"
-              value={formData.appreciationRate}
-              onChange={(e) => handleChange('appreciationRate', e.target.value)}
-              className={inputClasses}
-              step="0.1"
-              min="0"
-            />
+            <label className="label-base">Annual Appreciation</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.appreciationRate}
+                onChange={(e) => handleChange('appreciationRate', e.target.value)}
+                className="input-base pr-8"
+                step="0.1"
+                min="0"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Initial Cash ($)</label>
-            <input
-              type="number"
-              value={formData.initialCash}
-              onChange={(e) => handleChange('initialCash', e.target.value)}
-              className={inputClasses}
-              step="1000"
-              min="0"
-            />
+            <label className="label-base">Initial Cash</label>
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">$</span>
+              <input
+                type="number"
+                value={formData.initialCash}
+                onChange={(e) => handleChange('initialCash', e.target.value)}
+                className="input-base pl-8"
+                step="1000"
+                min="0"
+              />
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Projection Years</label>
+            <label className="label-base">Projection Years</label>
             <input
               type="number"
               value={formData.years}
               onChange={(e) => handleChange('years', e.target.value)}
-              className={inputClasses}
+              className="input-base"
               step="1"
               min="1"
             />
@@ -136,219 +143,245 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
       </div>
 
       {/* Refinancing Parameters Section */}
-      <div className={sectionClasses}>
-        <div className="flex items-center gap-3 mb-6">
-          <div className={iconBoxClasses}>
-            <RefreshCw className="w-4 h-4" />
+      <div>
+        <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--success)]/10 border border-[var(--success)]/20 flex items-center justify-center shrink-0">
+            <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--success)]" />
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-white">Refinancing Strategy</h3>
-            <p className="text-xs text-slate-500">Cash-out refinancing configuration</p>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Refinancing Strategy</h3>
+            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Cash-out refinancing configuration</p>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6 pt-4 sm:pt-6">
           <div>
-            <label className={labelClasses}>Max Refi LTV (%)</label>
-            <input
-              type="number"
-              value={formData.refiLTV}
-              onChange={(e) => handleChange('refiLTV', e.target.value)}
-              className={inputClasses}
-              step="1"
-              min="0"
-              max="100"
-            />
+            <label className="label-base">Max Refi LTV</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.refiLTV}
+                onChange={(e) => handleChange('refiLTV', e.target.value)}
+                className="input-base pr-8"
+                step="1"
+                min="0"
+                max="100"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Refinancing Costs (%)</label>
-            <input
-              type="number"
-              value={formData.refiCosts}
-              onChange={(e) => handleChange('refiCosts', e.target.value)}
-              className={inputClasses}
-              step="0.1"
-              min="0"
-            />
+            <label className="label-base">Refinancing Costs</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.refiCosts}
+                onChange={(e) => handleChange('refiCosts', e.target.value)}
+                className="input-base pr-8"
+                step="0.1"
+                min="0"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Closing Costs (%)</label>
-            <input
-              type="number"
-              value={formData.closingCosts}
-              onChange={(e) => handleChange('closingCosts', e.target.value)}
-              className={inputClasses}
-              step="0.1"
-              min="0"
-            />
+            <label className="label-base">Closing Costs</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.closingCosts}
+                onChange={(e) => handleChange('closingCosts', e.target.value)}
+                className="input-base pr-8"
+                step="0.1"
+                min="0"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
 
           <div>
-            <label className={labelClasses}>Income Tax Rate (%)</label>
-            <input
-              type="number"
-              value={formData.incomeTaxRate}
-              onChange={(e) => handleChange('incomeTaxRate', e.target.value)}
-              className={inputClasses}
-              step="0.1"
-              min="0"
-              max="100"
-            />
+            <label className="label-base">Income Tax Rate</label>
+            <div className="relative">
+              <input
+                type="number"
+                value={formData.incomeTaxRate}
+                onChange={(e) => handleChange('incomeTaxRate', e.target.value)}
+                className="input-base pr-8"
+                step="0.1"
+                min="0"
+                max="100"
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Rental Yield Section */}
-      <div className={sectionClasses}>
-        <div className="flex items-center gap-3 mb-6">
-          <div className={iconBoxClasses}>
-            <Building2 className="w-4 h-4" />
+      <div>
+        <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--warning)]/10 border border-[var(--warning)]/20 flex items-center justify-center shrink-0">
+            <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--warning)]" />
           </div>
-          <div>
-            <h3 className="text-base font-semibold text-white">Rental Performance</h3>
-            <p className="text-xs text-slate-500">Income and expense modeling</p>
-          </div>
-        </div>
-
-        <div className="mb-6">
-          <div className="inline-flex bg-slate-950 p-1 rounded-lg border border-white/5">
-            <button
-              type="button"
-              onClick={() => handleChange('yieldMode', 'itemized')}
-              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${formData.yieldMode === 'itemized'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-                }`}
-            >
-              Itemized
-            </button>
-            <button
-              type="button"
-              onClick={() => handleChange('yieldMode', 'net')}
-              className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${formData.yieldMode === 'net'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
-                }`}
-            >
-              Simple Net
-            </button>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Rental Performance</h3>
+            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Income and expense modeling</p>
           </div>
         </div>
 
-        {formData.yieldMode === 'itemized' ? (
-          <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
-            <div>
-              <label className={labelClasses}>Gross Rental Yield (%)</label>
-              <input
-                type="number"
-                value={formData.grossRentalYield}
-                onChange={(e) => handleChange('grossRentalYield', e.target.value)}
-                className={inputClasses}
-                step="0.1"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className={labelClasses}>Property Tax Rate (%)</label>
-              <input
-                type="number"
-                value={formData.propertyTaxRate}
-                onChange={(e) => handleChange('propertyTaxRate', e.target.value)}
-                className={inputClasses}
-                step="0.1"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className={labelClasses}>Maintenance Rate (%)</label>
-              <input
-                type="number"
-                value={formData.maintenanceRate}
-                onChange={(e) => handleChange('maintenanceRate', e.target.value)}
-                className={inputClasses}
-                step="0.1"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className={labelClasses}>Insurance Rate (%)</label>
-              <input
-                type="number"
-                value={formData.insuranceRate}
-                onChange={(e) => handleChange('insuranceRate', e.target.value)}
-                className={inputClasses}
-                step="0.1"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className={labelClasses}>Management Fee (%)</label>
-              <input
-                type="number"
-                value={formData.managementFeeRate}
-                onChange={(e) => handleChange('managementFeeRate', e.target.value)}
-                className={inputClasses}
-                step="0.1"
-                min="0"
-              />
-            </div>
-
-            <div>
-              <label className={labelClasses}>Vacancy Rate (%)</label>
-              <input
-                type="number"
-                value={formData.vacancyRate}
-                onChange={(e) => handleChange('vacancyRate', e.target.value)}
-                className={inputClasses}
-                step="0.1"
-                min="0"
-                max="100"
-              />
+        <div className="pt-4 sm:pt-6">
+          {/* Mode Toggle */}
+          <div className="mb-4 sm:mb-6">
+            <div className="tab-container inline-flex">
+              <button
+                type="button"
+                onClick={() => handleChange('yieldMode', 'itemized')}
+                className={`tab-item ${formData.yieldMode === 'itemized' ? 'tab-active' : ''}`}
+              >
+                Itemized
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChange('yieldMode', 'net')}
+                className={`tab-item ${formData.yieldMode === 'net' ? 'tab-active' : ''}`}
+              >
+                Simple Net
+              </button>
             </div>
           </div>
-        ) : (
-          <div>
-            <label className={labelClasses}>Net Rental Yield (%)</label>
-            <input
-              type="number"
-              value={formData.netRentalYield}
-              onChange={(e) => handleChange('netRentalYield', e.target.value)}
-              className={inputClasses}
-              step="0.1"
-              min="0"
-            />
-          </div>
-        )}
+
+          {formData.yieldMode === 'itemized' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6">
+              <div>
+                <label className="label-base">Gross Rental Yield</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={formData.grossRentalYield}
+                    onChange={(e) => handleChange('grossRentalYield', e.target.value)}
+                    className="input-base pr-8"
+                    step="0.1"
+                    min="0"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="label-base">Property Tax Rate</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={formData.propertyTaxRate}
+                    onChange={(e) => handleChange('propertyTaxRate', e.target.value)}
+                    className="input-base pr-8"
+                    step="0.1"
+                    min="0"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="label-base">Maintenance Rate</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={formData.maintenanceRate}
+                    onChange={(e) => handleChange('maintenanceRate', e.target.value)}
+                    className="input-base pr-8"
+                    step="0.1"
+                    min="0"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="label-base">Insurance Rate</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={formData.insuranceRate}
+                    onChange={(e) => handleChange('insuranceRate', e.target.value)}
+                    className="input-base pr-8"
+                    step="0.1"
+                    min="0"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="label-base">Management Fee</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={formData.managementFeeRate}
+                    onChange={(e) => handleChange('managementFeeRate', e.target.value)}
+                    className="input-base pr-8"
+                    step="0.1"
+                    min="0"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="label-base">Vacancy Rate</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    value={formData.vacancyRate}
+                    onChange={(e) => handleChange('vacancyRate', e.target.value)}
+                    className="input-base pr-8"
+                    step="0.1"
+                    min="0"
+                    max="100"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="max-w-xs">
+              <label className="label-base">Net Rental Yield</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  value={formData.netRentalYield}
+                  onChange={(e) => handleChange('netRentalYield', e.target.value)}
+                  className="input-base pr-8"
+                  step="0.1"
+                  min="0"
+                />
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Info Alert */}
-      <div className="flex items-start gap-4 p-4 bg-indigo-500/5 border border-indigo-500/10 rounded-xl">
-        <AlertCircle className="w-5 h-5 text-indigo-400 mt-0.5 shrink-0" />
-        <div className="text-sm text-slate-400 leading-relaxed">
-          <p className="font-medium text-slate-300 mb-1">Modeling Approach</p>
-          <p>The initial property value is assumed to be 5X your initial cash investment. Closing costs (4%) are financed through the initial mortgage, preserving initial cash for future acquisitions.</p>
+      <div className="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 glass-panel-subtle rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)]">
+        <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)] mt-0.5 shrink-0" />
+        <div>
+          <p className="text-xs sm:text-caption font-medium text-[var(--ink-primary)] mb-1">Modeling Approach</p>
+          <p className="text-xs sm:text-caption text-[var(--ink-tertiary)] leading-relaxed">
+            The initial property value is assumed to be 5X your initial cash investment. Closing costs (4%) are financed through the initial mortgage, preserving initial cash for future acquisitions.
+          </p>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-4 pt-4">
-        <button
-          type="submit"
-          className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-900/20 transition-all duration-200 transform hover:-translate-y-0.5"
-        >
-          Run Projection
+      <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-[var(--border-subtle)]">
+        <button type="submit" className="btn-primary flex-1 h-11 sm:h-12 text-sm sm:text-base">
+          <span>Run Projection</span>
+          <ChevronRight className="w-4 h-4" />
         </button>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="px-6 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-xl border border-white/5 transition-colors"
-        >
+        <button type="button" onClick={handleReset} className="btn-secondary px-4 sm:px-6 h-11 sm:h-12 text-sm sm:text-base">
           Reset
         </button>
       </div>

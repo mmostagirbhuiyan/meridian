@@ -9,90 +9,124 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="canonical" href="https://mmostagirbhuiyan.com/multi-fund-model/" />
-  <meta name="theme-color" content="#1e293b" />
+  <meta name="theme-color" content="#0A0D12" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Investment Analyzer - Multi-Calculator Portfolio Tool</title>
+  <title>Wealth Command | Institutional Investment Analyzer</title>
   <meta name="description"
-    content="Versatile investment calculator offering REIT, Roth IRA, and 401k projections with interactive charts and detailed analysis." />
+    content="Institutional-grade investment modeling platform. Advanced projections for REIT, Roth IRA, 401(k), Brokerage, and HSA portfolios with Monte Carlo simulation." />
   <meta name="robots" content="index, follow" />
-  <meta name="keywords" content="investment calculator, REIT, Roth IRA, 401k, HSA, brokerage portfolio" />
-  <meta property="og:title" content="Investment Analyzer - Multi-Calculator Portfolio Tool" />
+  <meta name="keywords" content="investment calculator, REIT, Roth IRA, 401k, HSA, brokerage portfolio, Monte Carlo simulation, wealth management" />
+  <meta property="og:title" content="Wealth Command | Institutional Investment Analyzer" />
   <meta property="og:description"
-    content="Versatile investment calculator offering REIT, Roth IRA, and 401k projections with interactive charts and detailed analysis." />
+    content="Institutional-grade investment modeling platform. Advanced projections for REIT, Roth IRA, 401(k), Brokerage, and HSA portfolios." />
   <meta property="og:url" content="https://mmostagirbhuiyan.com/multi-fund-model/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://mmostagirbhuiyan.com/multi-fund-model/apple-touch-icon.png" />
-  <meta property="og:site_name" content="Investment Analyzer" />
+  <meta property="og:site_name" content="Wealth Command" />
 
-  <!-- Tailwind CSS -->
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Inter + JetBrains Mono - Professional typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Custom CSS for animations -->
+  <!-- Critical inline styles -->
   <style>
-    @keyframes float {
-
-      0%,
-      100% {
-        transform: translateY(0px);
-      }
-
-      50% {
-        transform: translateY(-20px);
-      }
+    /* Prevent FOUC */
+    html {
+      background-color: #0A0D12;
     }
 
-    .animate-float {
-      animation: float 6s ease-in-out infinite;
+    /* CSS Variables - must be in HTML for CDN Tailwind */
+    :root {
+      --bg-base: #0A0D12;
+      --bg-soft: #0F1318;
+      --bg-elevated: #141920;
+      --bg-card: #181E26;
+      --bg-input: #1A2028;
+      --ink-primary: #F0F2F5;
+      --ink-secondary: #A8B1BE;
+      --ink-tertiary: #6B7280;
+      --ink-faint: #4A5568;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-default: rgba(255, 255, 255, 0.10);
+      --border-emphasis: rgba(255, 255, 255, 0.15);
+      --accent-primary: #4F8FEA;
+      --accent-primary-soft: #4F8FEA20;
+      --accent-primary-glow: #4F8FEA40;
+      --success: #34C77B;
+      --warning: #E5A93D;
+      --danger: #E5534B;
     }
 
-    .gradient-text {
-      background: linear-gradient(135deg, #60a5fa, #a855f7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+    /* Font feature settings for professional typography */
+    html {
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01', 'case';
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
     }
 
-    .glass-effect {
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      letter-spacing: -0.01em;
     }
 
-    .hover-glow:hover {
-      box-shadow: 0 0 30px rgba(96, 165, 250, 0.3);
+    /* Selection color */
+    ::selection {
+      background-color: var(--accent-primary-soft);
+      color: var(--ink-primary);
     }
 
-    /* Custom scrollbar */
+    /* Custom scrollbar - minimal */
     ::-webkit-scrollbar {
-      width: 8px;
+      width: 6px;
+      height: 6px;
     }
 
     ::-webkit-scrollbar-track {
-      background: rgba(51, 65, 85, 0.3);
-      border-radius: 4px;
+      background: transparent;
     }
 
     ::-webkit-scrollbar-thumb {
-      background: linear-gradient(135deg, #60a5fa, #a855f7);
-      border-radius: 4px;
+      background: var(--border-emphasis);
+      border-radius: 3px;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(135deg, #3b82f6, #9333ea);
+      background: var(--ink-tertiary);
     }
 
-    /* Custom select arrows */
+    /* Hide scrollbar utility */
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Custom select styling */
     select {
       -webkit-appearance: none !important;
       -moz-appearance: none !important;
       appearance: none !important;
-      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23e2e8f0'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3e%3c/svg%3e") !important;
-      background-position: right 1.25rem center !important;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3e%3c/svg%3e") !important;
+      background-position: right 12px center !important;
       background-repeat: no-repeat !important;
-      background-size: 1rem !important;
-      padding-right: 3rem !important;
+      background-size: 16px !important;
+      padding-right: 40px !important;
     }
 
-    /* Hide native number input spinners */
+    /* Hide number input spinners */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none !important;
@@ -105,19 +139,38 @@
       appearance: textfield !important;
     }
 
-    /* Scrollbar hiding utility */
-    .scrollbar-hide {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* Tabular numerals for data */
+    .font-tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' 1;
     }
 
-    .scrollbar-hide::-webkit-scrollbar {
-      display: none;
+    /* Monospace for financial values */
+    .font-mono-data {
+      font-family: 'JetBrains Mono', 'SF Mono', monospace;
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+
+    /* Focus ring */
+    *:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 
-<body class="bg-slate-900">
+<body>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

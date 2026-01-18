@@ -48,55 +48,80 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
+  // Institutional color palette
+  const colors = {
+    primary: '#4F8FEA',
+    primarySoft: 'rgba(79, 143, 234, 0.15)',
+    success: '#34C77B',
+    successSoft: 'rgba(52, 199, 123, 0.6)',
+    text: '#A8B1BE',
+    textMuted: '#6B7280',
+    grid: 'rgba(255, 255, 255, 0.04)',
+    tooltipBg: 'rgba(10, 13, 18, 0.95)',
+  };
+
   const commonOptions = {
     responsive: true,
     maintainAspectRatio: false,
     layout: {
       padding: {
-        bottom: 25, // Prevent x-axis label clipping
+        bottom: 25,
       }
     },
     plugins: {
       legend: {
         position: 'top' as const,
         labels: {
-          color: '#94a3b8',
-          font: { family: "'Inter', sans-serif", size: 12 },
+          color: colors.text,
+          font: { family: "'Inter', sans-serif", size: 11, weight: 500 },
           usePointStyle: true,
-          pointStyle: 'circle'
+          pointStyle: 'circle',
+          padding: 20,
         }
       },
       tooltip: {
-        backgroundColor: 'rgba(15, 23, 42, 0.95)',
-        titleColor: '#fff',
-        bodyColor: '#e2e8f0',
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: colors.tooltipBg,
+        titleColor: '#F0F2F5',
+        bodyColor: colors.text,
+        borderColor: 'rgba(255, 255, 255, 0.08)',
         borderWidth: 1,
-        padding: 12,
+        padding: 14,
+        cornerRadius: 10,
         usePointStyle: true,
         displayColors: true,
+        titleFont: { family: "'Inter', sans-serif", size: 12, weight: 600 },
+        bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
       }
     },
     scales: {
       x: {
         grid: { display: false },
         ticks: {
-          color: '#64748b',
+          color: colors.textMuted,
           maxRotation: 0,
           autoSkip: true,
           maxTicksLimit: 6,
-        }
+          font: { family: "'Inter', sans-serif", size: 10 }
+        },
+        border: { display: false }
       },
       y: {
-        grid: { color: 'rgba(148, 163, 184, 0.05)' },
-        ticks: { color: '#64748b' },
+        grid: { color: colors.grid },
+        ticks: {
+          color: colors.textMuted,
+          font: { family: "'JetBrains Mono', monospace", size: 10 },
+          callback: (value: any) => {
+            if (value >= 1000000) return '$' + (value / 1000000).toFixed(1) + 'M';
+            if (value >= 1000) return '$' + (value / 1000).toFixed(0) + 'K';
+            return '$' + value;
+          }
+        },
         border: { display: false }
       }
     }
   };
 
-  // 1. Equity Growth (Line) - Primary
-  // Using sophisticated Indigo for median, and maybe Emerald for optimistic if needed
+  // Line Chart Data
   const lineChartData = data.monteCarlo
     ? {
       labels: data.monteCarlo.labels,
@@ -104,8 +129,8 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
         {
           label: 'Upside (90th)',
           data: data.monteCarlo.p90,
-          borderColor: 'rgba(99, 102, 241, 0)',
-          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          borderColor: 'rgba(79, 143, 234, 0)',
+          backgroundColor: colors.primarySoft,
           fill: '-1',
           tension: 0.4,
           pointRadius: 0,
@@ -113,8 +138,8 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
         {
           label: 'Downside (10th)',
           data: data.monteCarlo.p10,
-          borderColor: 'rgba(99, 102, 241, 0)',
-          backgroundColor: 'rgba(99, 102, 241, 0.1)', // Same color to create a "range" band
+          borderColor: 'rgba(79, 143, 234, 0)',
+          backgroundColor: colors.primarySoft,
           fill: true,
           tension: 0.4,
           pointRadius: 0,
@@ -122,15 +147,15 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
         {
           label: 'Projected Value',
           data: data.monteCarlo.p50,
-          borderColor: '#6366f1', // Indigo 500
-          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          borderColor: colors.primary,
+          backgroundColor: colors.primarySoft,
           fill: false,
           tension: 0.4,
           borderWidth: 2,
           pointRadius: 0,
           pointHoverRadius: 6,
-          pointBackgroundColor: '#6366f1',
-          pointBorderColor: '#fff',
+          pointBackgroundColor: colors.primary,
+          pointBorderColor: '#0A0D12',
           pointBorderWidth: 2,
         },
       ],
@@ -141,33 +166,32 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
         {
           label: 'Total Equity',
           data: data.equityGrowth.values,
-          borderColor: '#6366f1',
-          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          borderColor: colors.primary,
+          backgroundColor: colors.primarySoft,
           fill: true,
           tension: 0.4,
           borderWidth: 2,
           pointRadius: 0,
           pointHoverRadius: 6,
-          pointBackgroundColor: '#6366f1',
-          pointBorderColor: '#fff',
+          pointBackgroundColor: colors.primary,
+          pointBorderColor: '#0A0D12',
           pointBorderWidth: 2,
         },
       ],
     };
 
-  // 2. Portfolio Composition (Pie)
-  // Indigo (Equity) vs Slate (Debt/Etc)
+  // Pie Chart Data
   const pieChartData = {
     labels: data.portfolioComposition.labels,
     datasets: [{
       data: data.portfolioComposition.values,
       backgroundColor: [
-        'rgba(99, 102, 241, 0.8)',  // Indigo
-        'rgba(51, 65, 85, 0.5)',    // Slate 700 (Debt/Other)
+        colors.primary,
+        'rgba(42, 49, 66, 0.8)',
       ],
       borderColor: [
-        'rgba(99, 102, 241, 1)',
-        'rgba(51, 65, 85, 1)',
+        colors.primary,
+        'rgba(42, 49, 66, 1)',
       ],
       borderWidth: 1,
     }]
@@ -179,7 +203,12 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
       ...commonOptions.plugins,
       legend: {
         position: (isMobile ? 'bottom' : 'right') as const,
-        labels: { color: '#94a3b8', boxWidth: 12, padding: 12 },
+        labels: {
+          color: colors.text,
+          font: { family: "'Inter', sans-serif", size: 11 },
+          padding: 16,
+          usePointStyle: true,
+        }
       }
     },
     scales: {
@@ -188,7 +217,7 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
     }
   };
 
-  // 3. annual Cash Flow (Bar)
+  // Bar Chart Data
   const isREIT = calculatorType === 'reit';
   const cashFlowLabel = isREIT ? 'Net Cash Flow' : 'Annual Contributions';
 
@@ -197,9 +226,9 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
     datasets: [{
       label: cashFlowLabel,
       data: data.annualCashFlow.values,
-      backgroundColor: 'rgba(16, 185, 129, 0.6)', // Emerald for cash/contributions
-      borderRadius: 2,
-      maxBarThickness: 30,
+      backgroundColor: colors.successSoft,
+      borderRadius: 4,
+      maxBarThickness: 24,
     }]
   };
 
@@ -208,22 +237,22 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
       {/* Primary Line Chart */}
       <div className="w-full min-w-0">
         <div className="h-[350px] relative">
-          <Line data={lineChartData} options={commonOptions} />
+          <Line data={lineChartData} options={commonOptions as any} />
         </div>
       </div>
 
       {/* Secondary Charts Grid */}
-      <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-white/5">
+      <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-[var(--border-subtle)]">
         <div className="space-y-4 min-w-0">
-          <h4 className="text-sm font-medium text-slate-400 uppercase tracking-wider text-center">Asset Allocation</h4>
+          <h4 className="text-micro text-[var(--ink-tertiary)] text-center">Asset Allocation</h4>
           <div className="h-[200px] relative">
-            <Pie data={pieChartData} options={pieOptions} />
+            <Pie data={pieChartData} options={pieOptions as any} />
           </div>
         </div>
         <div className="space-y-4 min-w-0">
-          <h4 className="text-sm font-medium text-slate-400 uppercase tracking-wider text-center">{cashFlowLabel}</h4>
+          <h4 className="text-micro text-[var(--ink-tertiary)] text-center">{cashFlowLabel}</h4>
           <div className="h-[200px] relative">
-            <Bar data={barChartData} options={commonOptions} />
+            <Bar data={barChartData} options={commonOptions as any} />
           </div>
         </div>
       </div>

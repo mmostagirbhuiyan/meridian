@@ -25,26 +25,42 @@ interface Props {
 }
 
 const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets, theme = 'dark' }) => {
-  const textColor = theme === 'light' ? '#1f2937' : '#94a3b8';
-  const gridColor = theme === 'light' ? 'rgba(71,85,105,0.2)' : 'rgba(148,163,184,0.1)';
+  const isLight = theme === 'light';
+  const textColor = isLight ? '#374151' : 'rgba(255, 255, 255, 0.5)';
+  const gridColor = isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.04)';
+
+  // Apply institutional styling to datasets
+  const styledDatasets = datasets.map(ds => ({
+    ...ds,
+    backgroundColor: isLight ? '#4F8FEA' : 'rgba(79, 143, 234, 0.8)',
+    borderRadius: 4,
+    borderSkipped: false as const,
+  }));
+
   return (
     <div className="h-[300px]">
       <Bar
-        data={{ labels, datasets }}
+        data={{ labels, datasets: styledDatasets }}
         options={{
           responsive: true,
+          maintainAspectRatio: false,
           plugins: {
             legend: {
-              labels: {
-                color: textColor,
-                font: { family: "'Inter', sans-serif", size: 12 }
-              }
+              display: false,
             },
             tooltip: {
+              backgroundColor: isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 23, 42, 0.95)',
+              titleColor: isLight ? '#111827' : '#ffffff',
+              bodyColor: isLight ? '#374151' : 'rgba(255, 255, 255, 0.8)',
+              borderColor: isLight ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)',
+              borderWidth: 1,
+              padding: 12,
+              titleFont: { family: "'Inter', sans-serif", size: 12, weight: 600 },
+              bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
               callbacks: {
                 label: (ctx) => {
                   const val = ctx.parsed.y;
-                  return `${ctx.dataset.label}: $${val.toLocaleString()}`;
+                  return ` $${val.toLocaleString()}`;
                 }
               }
             }
@@ -52,13 +68,22 @@ const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets, theme = 'dark' }
           scales: {
             x: {
               stacked: false,
-              ticks: { color: textColor },
-              grid: { color: gridColor }
+              ticks: {
+                color: textColor,
+                font: { family: "'Inter', sans-serif", size: 10 }
+              },
+              grid: { display: false }
             },
             y: {
               ticks: {
                 color: textColor,
-                callback: (v: any) => '$' + v.toLocaleString()
+                font: { family: "'JetBrains Mono', monospace", size: 10 },
+                callback: function(v) {
+                  const val = Number(v);
+                  if (val >= 1000000) return '$' + (val / 1000000).toFixed(1) + 'M';
+                  if (val >= 1000) return '$' + (val / 1000).toFixed(0) + 'K';
+                  return '$' + val;
+                }
               },
               grid: { color: gridColor }
             }

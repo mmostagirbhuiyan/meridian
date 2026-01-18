@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PrintReport from './components/PrintReport';
-import { Building2, Calculator, ChartBar, TrendingUp, ChevronDown, ChevronUp, Info, Zap, Activity, Share2, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap } from 'lucide-react';
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
@@ -28,6 +28,39 @@ import { buildShareLink, buildAggregateShareLink, parseQuery } from './utils/sha
 import { runMonteCarlo } from './utils/monteCarlo';
 import { riskVolatility, RiskLevel } from './utils/riskProfiles';
 import { aggregatePlanResults } from './utils/aggregatePlans';
+
+const calculatorMeta = {
+  reit: {
+    title: 'Real Estate',
+    subtitle: 'Investment Trust',
+    description: 'Model property appreciation, rental yields, and cash-out refinancing strategies for your REIT portfolio.',
+    icon: Building2,
+  },
+  roth: {
+    title: 'Roth IRA',
+    subtitle: 'Tax-Free Growth',
+    description: 'Project tax-free retirement growth with contribution limits and compound interest analysis.',
+    icon: TrendingUp,
+  },
+  k401: {
+    title: '401(k)',
+    subtitle: 'Employer Plan',
+    description: 'Optimize employer matching, salary deferrals, and long-term retirement outcomes.',
+    icon: Shield,
+  },
+  brokerage: {
+    title: 'Brokerage',
+    subtitle: 'Taxable Account',
+    description: 'Analyze flexible investment strategies with capital gains tax modeling.',
+    icon: BarChart3,
+  },
+  hsa: {
+    title: 'HSA',
+    subtitle: 'Health Savings',
+    description: 'Triple tax advantage modeling for medical expenses and retirement healthcare.',
+    icon: Target,
+  },
+} as const;
 
 const methodology = {
   reit: {
@@ -105,7 +138,6 @@ const methodology = {
 function App() {
   const [results, setResults] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
   const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>(() => {
@@ -692,27 +724,33 @@ function App() {
     }
   }, []);
 
+  const CurrentIcon = calculatorMeta[calculatorType].icon;
+
+  // Loading State
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center relative overflow-hidden">
-        {/* Subtle background glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[100px] animate-pulse"></div>
+      <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center relative overflow-hidden">
+        {/* Ambient glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[var(--accent-primary)] opacity-[0.03] blur-[120px]"></div>
 
-        <div className="relative bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl p-12 text-center shadow-2xl max-w-md w-full mx-4">
-          <div className="relative w-16 h-16 mx-auto mb-8">
-            <div className="absolute inset-0 border-t-2 border-indigo-500 rounded-full animate-spin"></div>
-            <div className="absolute inset-2 border-r-2 border-blue-400 rounded-full animate-spin animation-delay-200"></div>
-            <div className="absolute inset-4 border-b-2 border-violet-400 rounded-full animate-spin animation-delay-500"></div>
+        <div className="relative glass-panel-elevated rounded-[28px] p-16 text-center max-w-lg w-full mx-6">
+          {/* Spinner */}
+          <div className="relative w-20 h-20 mx-auto mb-10">
+            <div className="absolute inset-0 rounded-full border-2 border-[var(--border-subtle)]"></div>
+            <div className="absolute inset-0 rounded-full border-t-2 border-[var(--accent-primary)] animate-spin"></div>
+            <div className="absolute inset-3 rounded-full border-r-2 border-[var(--accent-primary)] opacity-60 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
           </div>
 
-          <h2 className="text-2xl font-semibold text-white mb-3">
-            Calculating Projection
+          <h2 className="text-2xl font-semibold text-[var(--ink-primary)] mb-3 tracking-tight">
+            Computing Projection
           </h2>
-          <p className="text-slate-400 text-sm mb-6">Processing {currentYears} years of compound growth...</p>
+          <p className="text-[var(--ink-tertiary)] text-sm mb-8">
+            Running {currentYears}-year financial model...
+          </p>
 
-          <div className="flex items-center justify-center gap-2 text-xs text-slate-500 uppercase tracking-widest font-medium">
-            <Activity className="w-3 h-3 text-indigo-400" />
-            Running Financial Models
+          <div className="flex items-center justify-center gap-2">
+            <Activity className="w-4 h-4 text-[var(--accent-primary)]" />
+            <span className="text-micro text-[var(--ink-faint)]">Monte Carlo Simulation</span>
           </div>
         </div>
       </div>
@@ -720,15 +758,48 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 selection:bg-indigo-500/30 selection:text-indigo-200 font-sans overflow-x-hidden">
-      <button
-        onClick={() => setShowPlans(true)}
-        className="fixed top-6 right-6 z-30 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-sm font-medium px-5 py-2.5 rounded-full backdrop-blur-md transition-all duration-300 hover:scale-[1.02] flex items-center gap-2 group"
-      >
-        <Sparkles className="w-4 h-4 text-indigo-400 group-hover:text-indigo-300 transition-colors" />
-        My Plans
-      </button>
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--ink-primary)] overflow-x-hidden">
+      {/* Fixed Header - Enhanced Glassmorphism */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-16 sm:h-[72px]">
+        <div className="absolute inset-0 bg-[var(--bg-base)]/70 backdrop-blur-2xl border-b border-[var(--border-subtle)]">
+          {/* Subtle gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/[0.02] via-transparent to-[var(--accent-primary)]/[0.02]" />
+        </div>
+        <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
+          {/* Logo with hover effect */}
+          <div className="flex items-center gap-3 group cursor-pointer">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg"
+              style={{ boxShadow: '0 4px 20px rgba(79, 143, 234, 0.15)' }}>
+              <Layers className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--accent-primary)] transition-transform duration-300 group-hover:rotate-12" />
+            </div>
+            <div className="hidden sm:block">
+              <div className="text-base font-bold text-[var(--ink-primary)] tracking-tight transition-colors group-hover:text-[var(--accent-primary)]">
+                Wealth Command
+              </div>
+              <div className="text-[10px] text-[var(--ink-faint)] uppercase tracking-[0.15em] font-medium">
+                Investment Platform
+              </div>
+            </div>
+          </div>
 
+          {/* Actions with enhanced button */}
+          <button
+            onClick={() => setShowPlans(true)}
+            className="group relative flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl bg-[var(--bg-elevated)]/80 border border-[var(--border-default)] text-sm font-medium text-[var(--ink-secondary)] transition-all duration-300 hover:border-[var(--accent-primary)]/30 hover:text-[var(--ink-primary)] hover:shadow-lg"
+          >
+            <Bookmark className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
+            <span className="hidden sm:inline">Saved Plans</span>
+            {savedPlans.length > 0 && (
+              <span className="flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-gradient-to-r from-[var(--accent-primary)] to-[#6366F1] text-white text-[11px] font-bold shadow-lg"
+                style={{ boxShadow: '0 2px 10px rgba(79, 143, 234, 0.4)' }}>
+                {savedPlans.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Plans Sidebar */}
       {showPlans && (
         <PlanSidebar
           plans={savedPlans}
@@ -741,308 +812,421 @@ function App() {
         />
       )}
 
-      {/* Refined Background - Sophisticated, not 'rainbow' */}
+      {/* Background Effects - Enhanced Mesh Gradient */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-[800px] h-[600px] bg-indigo-600/5 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-600/5 rounded-full blur-[100px]"></div>
+        {/* Primary gradient orbs */}
+        <div className="absolute top-0 right-0 w-[1000px] h-[800px] rounded-full blur-[150px] translate-x-1/4 -translate-y-1/4"
+          style={{
+            background: 'radial-gradient(circle, rgba(79, 143, 234, 0.12) 0%, rgba(99, 102, 241, 0.08) 40%, transparent 70%)',
+            animation: 'float 20s ease-in-out infinite',
+          }}
+        />
+        <div className="absolute bottom-0 left-0 w-[800px] h-[800px] rounded-full blur-[130px] -translate-x-1/4 translate-y-1/4"
+          style={{
+            background: 'radial-gradient(circle, rgba(52, 199, 123, 0.08) 0%, rgba(79, 143, 234, 0.05) 50%, transparent 70%)',
+            animation: 'float 25s ease-in-out infinite reverse',
+          }}
+        />
+        {/* Accent orbs */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[180px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(236, 72, 153, 0.04) 0%, transparent 60%)',
+            animation: 'float 30s ease-in-out infinite',
+          }}
+        />
+        {/* Subtle grid pattern */}
+        <div className="absolute inset-0 opacity-[0.02]"
+          style={{
+            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
+            backgroundSize: '60px 60px',
+          }}
+        />
       </div>
 
-      {/* Header / Hero */}
-      <div className="relative pt-24 pb-12">
-        <div className="container mx-auto px-6 max-w-6xl">
-          <div className="text-center mb-16 space-y-6">
-            <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 shadow-sm mb-4">
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-              <span className="text-xs font-medium text-slate-300 tracking-wide uppercase">Private Wealth Tools</span>
-            </div>
-
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-6">
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400 pb-2">
-                {calculatorType === 'reit' ? 'REIT Portfolio' : calculatorType === 'roth' ? 'Roth IRA' : calculatorType === 'k401' ? '401(k) Plan' : calculatorType === 'brokerage' ? 'Brokerage Account' : 'HSA Growth'}
-              </span>
-              <span className="text-2xl md:text-3xl font-light text-slate-400 block mt-2">
-                Financial Projection Engine
-              </span>
-            </h1>
-
-            <p className="max-w-2xl mx-auto text-lg text-slate-400 leading-relaxed font-light">
-              {calculatorType === 'reit'
-                ? 'Advanced modeling for Real Estate Investment Trust portfolios with cash-out refinancing analysis.'
-                : calculatorType === 'roth'
-                  ? 'Project tax-free retirement growth with contribution tracking and compound interest analysis.'
-                  : calculatorType === 'k401'
-                    ? 'Model employer matching, salary growth curves, and long-term retirement outcomes.'
-                    : 'Sophisticated analysis for taxable investment accounts including tax drag and capital gains.'}
-            </p>
-          </div>
-
-          {/* Calculator Interface */}
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-1 shadow-2xl mb-24">
-            {/* Tabs */}
-            <div className="bg-slate-950/50 rounded-[22px] p-2 flex justify-center gap-2 mb-8 mx-1 mt-1 overflow-x-auto">
-              {(['reit', 'roth', 'k401', 'brokerage', 'hsa'] as const).map((type) => (
-                <button
-                  key={type}
-                  onClick={() => setCalculatorType(type)}
-                  className={`
-                     px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 whitespace-nowrap
-                     ${calculatorType === type
-                      ? 'bg-slate-800 text-white shadow-lg shadow-black/20 ring-1 ring-white/10'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'}
-                   `}
-                >
-                  {type === 'reit' ? 'REIT' : type === 'roth' ? 'Roth IRA' : type === 'k401' ? '401(k)' : type === 'brokerage' ? 'Brokerage' : 'HSA'}
-                </button>
-              ))}
-            </div>
-
-            <div className="px-8 pb-10">
-              {calculatorType === 'reit' ? <CalculatorForm onSubmit={handleCalculate} initialData={reitFormData} /> :
-                calculatorType === 'roth' ? <RothIRAForm onSubmit={handleCalculate} initialData={rothFormData} /> :
-                  calculatorType === 'k401' ? <K401Form onSubmit={handleCalculate} initialData={k401FormData} /> :
-                    calculatorType === 'brokerage' ? <BrokerageForm onSubmit={handleCalculate} initialData={brokerageFormData} /> :
-                      <HSAForm onSubmit={handleCalculate} initialData={hsaFormData} />}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Results Section */}
-      {results && (
-        <div ref={resultsRef} className="relative container mx-auto px-4 md:px-6 pb-12 max-w-7xl">
-          {/* Action Bar */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
-            <h3 className="text-2xl font-semibold text-white flex items-center gap-3">
-              <div className="w-1 h-8 bg-indigo-500 rounded-full"></div>
-              Projection Results
-            </h3>
-            <div className="flex flex-wrap gap-3 w-full md:w-auto">
-              <button
-                onClick={() => {
-                  const data = calculatorType === 'reit' ? reitFormData : calculatorType === 'roth' ? rothFormData : calculatorType === 'k401' ? k401FormData : calculatorType === 'brokerage' ? brokerageFormData : hsaFormData;
-                  const link = buildShareLink(calculatorType, data);
-                  navigator.clipboard.writeText(link);
-                  setShareCopied(true);
-                  setTimeout(() => setShareCopied(false), 2000);
-                }}
-                className="p-2.5 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition"
-              >
-                <Share2 className="w-5 h-5" />
-              </button>
-              <button onClick={handleSavePlan} className="flex-1 md:flex-none px-5 py-2.5 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 text-sm font-medium transition">
-                Save
-              </button>
-              <button onClick={handleDownloadPDF} className="flex-1 md:flex-none px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shadow-lg shadow-indigo-900/20 transition">
-                Download Report
-              </button>
-            </div>
-          </div>
-
-          {/* High Level Metrics */}
-          <div className="mb-12">
-            <SummaryCards results={results} calculatorType={calculatorType} />
-          </div>
-
-          {/* Main Visuals Grid */}
-          <div className="grid lg:grid-cols-3 gap-8 mb-12">
-            {/* Left Column: Monte Carlo & Methodology */}
-            <div className="space-y-8 lg:col-span-1">
-              {results.portfolioMetrics.monteCarlo && (
-                <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl min-w-0 overflow-hidden">
-                  <div className="flex items-center justify-between mb-6">
-                    <h4 className="text-lg font-semibold text-white">Risk Analysis</h4>
-                    <span className="text-xs font-medium px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded">Monte Carlo</span>
-                  </div>
-                  <MonteCarloCard
-                    data={results.portfolioMetrics.monteCarlo}
-                    initialInvestment={results.initialInvestment}
-                    totalInvested={results.totalInvested}
-                    target={results.goalProbability !== undefined ?
-                      (calculatorType === 'reit' ? reitFormData.target :
-                        calculatorType === 'roth' ? rothFormData.target :
-                          calculatorType === 'k401' ? k401FormData.target :
-                            calculatorType === 'brokerage' ? brokerageFormData.target :
-                              hsaFormData.target)
-                      : undefined}
-                  />
-                </div>
-              )}
-
-              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-6 shadow-xl min-w-0">
-                <h4 className="text-lg font-semibold text-white mb-6">Methodology</h4>
-                <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-                  Our institutional-grade model processes {methodology[calculatorType].core.length + methodology[calculatorType].advanced.length} distinct financial vectors.
-                </p>
-                <div className="space-y-6">
-                  <div>
-                    <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-3">Core Drivers</div>
-                    <ul className="space-y-3">
-                      {methodology[calculatorType].core.slice(0, 2).map((m, i) => (
-                        <li key={i} className="flex items-start gap-3 text-sm text-slate-300 group">
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0 group-hover:scale-125 transition-transform"></span>
-                          <span className="leading-relaxed">{m}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-3">Advanced Alpha</div>
-                    <ul className="space-y-3">
-                      {methodology[calculatorType].advanced.slice(0, 2).map((m, i) => (
-                        <li key={i} className="flex items-start gap-3 text-sm text-slate-300 group">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0 group-hover:scale-125 transition-transform"></span>
-                          <span className="leading-relaxed">{m}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+      {/* Main Content */}
+      <main className="relative pt-16">
+        {/* Hero Section */}
+        <section className="relative py-8 sm:py-16 md:py-28">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            {/* Badge with glow */}
+            <div className="flex justify-center mb-6 sm:mb-10">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-[var(--accent-primary)]/20 rounded-full blur-xl group-hover:blur-2xl transition-all duration-500 opacity-60" />
+                <div className="relative badge-accent text-[10px] sm:text-xs px-4 py-2 backdrop-blur-sm border-[var(--accent-primary)]/30">
+                  <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span className="font-semibold tracking-wide">Institutional-Grade Modeling</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Charts & Data */}
-            <div className="lg:col-span-2 space-y-8 min-w-0">
-              <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-4 md:p-8 shadow-xl min-w-0">
-                <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
-                  <h2 className="text-xl font-semibold text-white">Portfolio Trajectory</h2>
-                  <div className="flex gap-2">
-                    <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                      <div className="w-2 h-2 rounded-full bg-indigo-500"></div> Growth
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                      <div className="w-2 h-2 rounded-full bg-emerald-500"></div> Contribution
-                    </span>
+            {/* Title with gradient effect */}
+            <div className="text-center mb-8 sm:mb-14">
+              <h1 className="text-display mb-3 sm:mb-5 relative inline-block">
+                <span className="relative z-10 bg-gradient-to-r from-[var(--ink-primary)] via-[var(--accent-primary)] to-[var(--ink-primary)] bg-[length:200%_100%] bg-clip-text text-transparent"
+                  style={{ animation: 'gradient-shift 8s ease infinite' }}>
+                  {calculatorMeta[calculatorType].title}
+                </span>
+              </h1>
+              <p className="text-headline font-light mb-4 sm:mb-6 relative">
+                <span className="bg-gradient-to-r from-[var(--ink-tertiary)] to-[var(--ink-secondary)] bg-clip-text text-transparent">
+                  {calculatorMeta[calculatorType].subtitle}
+                </span>
+              </p>
+              <p className="max-w-2xl mx-auto text-[var(--ink-secondary)] text-sm sm:text-base leading-relaxed px-2">
+                {calculatorMeta[calculatorType].description}
+              </p>
+            </div>
+
+            {/* Calculator Type Selector - Enhanced */}
+            <div className="flex justify-center mb-10 sm:mb-16 px-0 sm:px-4">
+              <div className="relative">
+                {/* Glow effect behind tabs */}
+                <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/10 via-transparent to-[var(--accent-primary)]/10 blur-2xl opacity-50" />
+                <div className="relative tab-container overflow-x-auto scrollbar-hide max-w-full backdrop-blur-xl bg-[var(--bg-soft)]/80 border-[var(--border-default)]">
+                  {(['reit', 'roth', 'k401', 'brokerage', 'hsa'] as const).map((type, index) => {
+                    const Icon = calculatorMeta[type].icon;
+                    const isActive = calculatorType === type;
+                    return (
+                      <button
+                        key={type}
+                        onClick={() => setCalculatorType(type)}
+                        className={`
+                          tab-item whitespace-nowrap flex items-center gap-1.5 sm:gap-2
+                          transition-all duration-300 relative
+                          ${isActive ? 'tab-active shadow-lg' : 'hover:bg-[var(--bg-elevated)]/50'}
+                        `}
+                        style={{
+                          animationDelay: `${index * 50}ms`,
+                        }}
+                      >
+                        <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ${isActive ? 'scale-110' : ''}`} />
+                        <span className="text-xs sm:text-sm font-medium">{type === 'reit' ? 'REIT' : type === 'roth' ? 'Roth IRA' : type === 'k401' ? '401(k)' : type === 'brokerage' ? 'Brokerage' : 'HSA'}</span>
+                        {isActive && (
+                          <span className="absolute inset-x-0 -bottom-px h-0.5 bg-gradient-to-r from-transparent via-[var(--accent-primary)] to-transparent" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Calculator Card - Enhanced with glow and modern styling */}
+            <div className="relative group">
+              {/* Outer glow effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-[var(--accent-primary)]/20 via-transparent to-[var(--accent-primary)]/20 rounded-[calc(var(--radius-2xl)+4px)] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+
+              <div className="relative glass-panel-elevated rounded-[var(--radius-xl)] sm:rounded-[var(--radius-2xl)] overflow-hidden border-[var(--border-default)]">
+                {/* Animated top border */}
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-primary)]/50 to-transparent" />
+
+                {/* Card Header */}
+                <div className="px-5 sm:px-8 py-5 sm:py-7 border-b border-[var(--border-subtle)] flex items-center gap-4 sm:gap-5 relative overflow-hidden">
+                  {/* Subtle gradient background */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/5 to-transparent" />
+
+                  <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center shrink-0 shadow-lg"
+                    style={{ boxShadow: '0 8px 32px rgba(79, 143, 234, 0.15)' }}>
+                    <CurrentIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[var(--accent-primary)]" />
+                  </div>
+                  <div className="min-w-0 relative">
+                    <h2 className="text-lg sm:text-xl font-semibold text-[var(--ink-primary)] truncate tracking-tight">Model Parameters</h2>
+                    <p className="text-xs sm:text-sm text-[var(--ink-tertiary)] truncate mt-0.5">Configure your projection assumptions</p>
                   </div>
                 </div>
-                <div className="w-full relative">
-                  <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
+
+                {/* Form Area */}
+                <div className="p-5 sm:p-8 relative">
+                  {/* Subtle noise texture */}
+                  <div className="absolute inset-0 opacity-[0.015] pointer-events-none" style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+                  }} />
+                  <div className="relative">
+                    {calculatorType === 'reit' ? <CalculatorForm onSubmit={handleCalculate} initialData={reitFormData} /> :
+                      calculatorType === 'roth' ? <RothIRAForm onSubmit={handleCalculate} initialData={rothFormData} /> :
+                        calculatorType === 'k401' ? <K401Form onSubmit={handleCalculate} initialData={k401FormData} /> :
+                          calculatorType === 'brokerage' ? <BrokerageForm onSubmit={handleCalculate} initialData={brokerageFormData} /> :
+                            <HSAForm onSubmit={handleCalculate} initialData={hsaFormData} />}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Results Section */}
+        {results && (
+          <section ref={resultsRef} className="relative py-8 sm:py-16 md:py-24">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+              {/* Results Header */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-12">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="w-1 sm:w-1.5 h-10 sm:h-12 rounded-full bg-gradient-to-b from-[var(--accent-primary)] to-transparent"></div>
+                  <div>
+                    <h2 className="text-xl sm:text-headline text-[var(--ink-primary)]">Projection Results</h2>
+                    <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">{currentYears}-year financial outlook</p>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+                  <button
+                    onClick={() => {
+                      const data = calculatorType === 'reit' ? reitFormData : calculatorType === 'roth' ? rothFormData : calculatorType === 'k401' ? k401FormData : calculatorType === 'brokerage' ? brokerageFormData : hsaFormData;
+                      const link = buildShareLink(calculatorType, data);
+                      navigator.clipboard.writeText(link);
+                      setShareCopied(true);
+                      setTimeout(() => setShareCopied(false), 2000);
+                    }}
+                    className="btn-ghost h-9 sm:h-10 px-2 sm:px-3"
+                    title="Copy share link"
+                  >
+                    <Share2 className="w-4 h-4" />
+                    {shareCopied && <span className="text-xs">Copied!</span>}
+                  </button>
+                  <button onClick={handleSavePlan} className="btn-secondary h-9 sm:h-10 flex-1 sm:flex-none">
+                    <Bookmark className="w-4 h-4" />
+                    <span className="sm:inline">Save</span>
+                  </button>
+                  <button onClick={handleDownloadPDF} className="btn-primary h-9 sm:h-10 flex-1 sm:flex-none">
+                    <Download className="w-4 h-4" />
+                    <span className="hidden sm:inline">Export </span>PDF
+                  </button>
                 </div>
               </div>
 
-              <ResultsTable results={results.detailedAnalysis} calculatorType={calculatorType} />
-            </div>
-          </div>
-        </div>
-      )}
+              {/* Summary Cards */}
+              <div className="mb-8 sm:mb-12">
+                <SummaryCards results={results} calculatorType={calculatorType} />
+              </div>
 
-      {comparePlans && (
-        <div ref={comparisonRef} className="container mx-auto px-6 mb-12 max-w-7xl">
-          <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-8">
-            <h3 className="text-2xl font-semibold mb-8 text-white">Scenario Comparison</h3>
-            {(() => {
-              const labels = comparePlans[0].result.results.map((r: any) => `Year ${r.year}`);
-              const interestA = comparePlans[0].result.results.map((r: any, idx: number, arr: any[]) =>
-                idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
-              );
-              const interestB = comparePlans[1].result.results.map((r: any, idx: number, arr: any[]) =>
-                idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
-              );
-              return (
-                <div className="grid lg:grid-cols-2 gap-12">
-                  <div className="space-y-12">
-                    <ComparisonChart
-                      labels={labels}
-                      datasets={[
-                        {
-                          label: comparePlans[0].plan.name,
-                          data: comparePlans[0].result.results.map((r: any) => r.netEquity),
-                          borderColor: 'rgba(99,102,241,1)'
-                        },
-                        {
-                          label: comparePlans[1].plan.name,
-                          data: comparePlans[1].result.results.map((r: any) => r.netEquity),
-                          borderColor: 'rgba(236,72,153,1)'
-                        }
-                      ]}
-                    />
-                    <AnnualGrowthChart
-                      labels={labels}
-                      datasets={[
-                        {
-                          label: comparePlans[0].plan.name,
-                          data: interestA,
-                          backgroundColor: 'rgba(99,102,241,0.6)'
-                        },
-                        {
-                          label: comparePlans[1].plan.name,
-                          data: interestB,
-                          backgroundColor: 'rgba(236,72,153,0.6)'
-                        }
-                      ]}
-                    />
-                  </div>
-                  <div>
-                    <KeyInsights plans={comparePlans} />
-                    <div className="mt-8 grid grid-cols-2 gap-6">
-                      {[0, 1].map(i => (
-                        <div key={i} className="bg-slate-800/50 p-6 rounded-2xl border border-white/5 space-y-4">
-                          <div className="font-semibold text-lg text-white border-b border-white/10 pb-2">{comparePlans[i].plan.name}</div>
-                          <div>
-                            <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">Final Value</div>
-                            <div className="text-3xl font-bold text-white tracking-tight">${Math.round(comparePlans[i].result.summary.netEquity).toLocaleString()}</div>
-                          </div>
-                          <div>
-                            <div className="text-slate-400 text-xs uppercase tracking-wider mb-1">Total Logic</div>
-                            <div className="text-lg font-medium text-slate-300">
-                              ${Math.round(comparePlans[i].result.summary.netEquity - comparePlans[i].result.summary.cashExtracted).toLocaleString()}
-                              <span className="text-xs text-slate-500 ml-2">Growth</span>
-                            </div>
-                          </div>
+              {/* Main Results Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
+                {/* Left Column: Monte Carlo & Methodology */}
+                <div className="space-y-4 sm:space-y-8 order-2 lg:order-1">
+                  {results.portfolioMetrics.monteCarlo && (
+                    <div className="glass-panel rounded-[var(--radius-lg)] sm:rounded-[var(--radius-xl)] overflow-hidden">
+                      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+                        <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Risk Analysis</h3>
+                        <span className="badge-accent text-[9px] sm:text-[10px]">Monte Carlo</span>
+                      </div>
+                      <div className="p-4 sm:p-6">
+                        <MonteCarloCard
+                          data={results.portfolioMetrics.monteCarlo}
+                          initialInvestment={results.initialInvestment}
+                          totalInvested={results.totalInvested}
+                          target={results.goalProbability !== undefined ?
+                            (calculatorType === 'reit' ? reitFormData.target :
+                              calculatorType === 'roth' ? rothFormData.target :
+                                calculatorType === 'k401' ? k401FormData.target :
+                                  calculatorType === 'brokerage' ? brokerageFormData.target :
+                                    hsaFormData.target)
+                            : undefined}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Methodology Card */}
+                  <div className="glass-panel rounded-[var(--radius-lg)] sm:rounded-[var(--radius-xl)] overflow-hidden">
+                    <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-subtle)]">
+                      <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Methodology</h3>
+                    </div>
+                    <div className="p-4 sm:p-6">
+                      <p className="text-xs sm:text-caption text-[var(--ink-tertiary)] mb-4 sm:mb-6">
+                        Multi-factor model processing {methodology[calculatorType].core.length + methodology[calculatorType].advanced.length} financial vectors
+                      </p>
+                      <div className="space-y-6">
+                        <div>
+                          <div className="text-micro text-[var(--accent-primary)] mb-3">Core Drivers</div>
+                          <ul className="space-y-2.5">
+                            {methodology[calculatorType].core.slice(0, 2).map((m, i) => (
+                              <li key={i} className="flex items-start gap-3 text-caption text-[var(--ink-secondary)]">
+                                <span className="w-1 h-1 rounded-full bg-[var(--accent-primary)] mt-2 shrink-0"></span>
+                                <span>{m}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                      ))}
+                        <div>
+                          <div className="text-micro text-[var(--success)] mb-3">Advanced Alpha</div>
+                          <ul className="space-y-2.5">
+                            {methodology[calculatorType].advanced.slice(0, 2).map((m, i) => (
+                              <li key={i} className="flex items-start gap-3 text-caption text-[var(--ink-secondary)]">
+                                <span className="w-1 h-1 rounded-full bg-[var(--success)] mt-2 shrink-0"></span>
+                                <span>{m}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              );
-            })()}
-          </div>
-        </div>
-      )}
 
-      {aggregateResult && (
-        <div ref={comparisonRef} className="container mx-auto px-6 mb-12 max-w-7xl">
-          <div className="bg-slate-900/50 backdrop-blur-md border border-white/10 rounded-3xl p-8">
-            <h3 className="text-2xl font-semibold mb-8 text-white">Unified Portfolio Strategy</h3>
-            <SummaryCards results={aggregateResult.summary} calculatorType="brokerage" />
-            <div className="mt-8">
-              <AggregateSummary results={aggregateResult.results} />
-            </div>
-          </div>
-          <div className="mt-6 flex justify-center gap-3">
-            <button
-              onClick={() => { setAggregateResult(null); setAggregatedPlans(null); }}
-              className="bg-slate-800 text-white px-6 py-2.5 rounded-full hover:bg-slate-700 transition font-medium"
-            >
-              Close View
-            </button>
-          </div>
-        </div>
-      )}
+                {/* Right Column: Charts & Data */}
+                <div className="lg:col-span-2 space-y-4 sm:space-y-8 order-1 lg:order-2">
+                  {/* Portfolio Chart */}
+                  <div className="glass-panel rounded-[var(--radius-lg)] sm:rounded-[var(--radius-xl)] overflow-hidden">
+                    <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+                      <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Portfolio Trajectory</h3>
+                      <div className="flex gap-3 sm:gap-4">
+                        <span className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-caption text-[var(--ink-tertiary)]">
+                          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[var(--accent-primary)]"></span>
+                          Growth
+                        </span>
+                        <span className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-caption text-[var(--ink-tertiary)]">
+                          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[var(--success)]"></span>
+                          Contributions
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-3 sm:p-6">
+                      <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
+                    </div>
+                  </div>
 
-      {/* Footer */}
-      <footer className="border-t border-white/5 bg-slate-950 mt-20">
-        <div className="container mx-auto px-6 py-12">
-          <div className="flex flex-col items-center">
-            <div className="flex items-center gap-3 mb-6 opacity-75">
-              <div className="w-8 h-8 bg-indigo-500/20 text-indigo-400 rounded-lg flex items-center justify-center">
-                <Building2 className="w-4 h-4" />
+                  {/* Results Table */}
+                  <ResultsTable results={results.detailedAnalysis} calculatorType={calculatorType} />
+                </div>
               </div>
-              <span className="text-white font-semibold text-lg">Investment Analyzer</span>
             </div>
+          </section>
+        )}
 
-            <div className="flex space-x-8 text-sm text-slate-500">
-              <button onClick={() => setShowPrivacyModal(true)} className="hover:text-white transition">Privacy</button>
-              <span>•</span>
-              <a href="mailto:contact@example.com" className="hover:text-white transition">Contact</a>
+        {/* Comparison Section */}
+        {comparePlans && (
+          <section ref={comparisonRef} className="relative py-16 md:py-24 border-t border-[var(--border-subtle)]">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="glass-panel rounded-[var(--radius-2xl)] overflow-hidden">
+                <div className="px-8 py-6 border-b border-[var(--border-subtle)]">
+                  <h2 className="text-headline text-[var(--ink-primary)]">Scenario Comparison</h2>
+                </div>
+                <div className="p-8">
+                  {(() => {
+                    const labels = comparePlans[0].result.results.map((r: any) => `Year ${r.year}`);
+                    const interestA = comparePlans[0].result.results.map((r: any, idx: number, arr: any[]) =>
+                      idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
+                    );
+                    const interestB = comparePlans[1].result.results.map((r: any, idx: number, arr: any[]) =>
+                      idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
+                    );
+                    return (
+                      <div className="grid lg:grid-cols-2 gap-12">
+                        <div className="space-y-12">
+                          <ComparisonChart
+                            labels={labels}
+                            datasets={[
+                              {
+                                label: comparePlans[0].plan.name,
+                                data: comparePlans[0].result.results.map((r: any) => r.netEquity),
+                                borderColor: 'rgba(79,143,234,1)'
+                              },
+                              {
+                                label: comparePlans[1].plan.name,
+                                data: comparePlans[1].result.results.map((r: any) => r.netEquity),
+                                borderColor: 'rgba(52,199,123,1)'
+                              }
+                            ]}
+                          />
+                          <AnnualGrowthChart
+                            labels={labels}
+                            datasets={[
+                              {
+                                label: comparePlans[0].plan.name,
+                                data: interestA,
+                                backgroundColor: 'rgba(79,143,234,0.6)'
+                              },
+                              {
+                                label: comparePlans[1].plan.name,
+                                data: interestB,
+                                backgroundColor: 'rgba(52,199,123,0.6)'
+                              }
+                            ]}
+                          />
+                        </div>
+                        <div>
+                          <KeyInsights plans={comparePlans} />
+                          <div className="mt-8 grid grid-cols-2 gap-6">
+                            {[0, 1].map(i => (
+                              <div key={i} className="glass-panel-subtle rounded-[var(--radius-lg)] p-6 space-y-4">
+                                <div className="font-medium text-[var(--ink-primary)] border-b border-[var(--border-subtle)] pb-3">{comparePlans[i].plan.name}</div>
+                                <div>
+                                  <div className="text-micro text-[var(--ink-tertiary)] mb-1">Final Value</div>
+                                  <div className="text-2xl font-semibold text-[var(--ink-primary)] font-tabular">${Math.round(comparePlans[i].result.summary.netEquity).toLocaleString()}</div>
+                                </div>
+                                <div>
+                                  <div className="text-micro text-[var(--ink-tertiary)] mb-1">Total Growth</div>
+                                  <div className="text-body font-medium text-[var(--ink-secondary)] font-tabular">
+                                    ${Math.round(comparePlans[i].result.summary.netEquity - comparePlans[i].result.summary.cashExtracted).toLocaleString()}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
             </div>
+          </section>
+        )}
 
-            <p className="mt-6 text-xs text-slate-600">
-              © 2025 Multi-Fund Model. All calculations are estimates.
-            </p>
+        {/* Aggregate Section */}
+        {aggregateResult && (
+          <section ref={comparisonRef} className="relative py-16 md:py-24 border-t border-[var(--border-subtle)]">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="glass-panel rounded-[var(--radius-2xl)] overflow-hidden">
+                <div className="px-8 py-6 border-b border-[var(--border-subtle)]">
+                  <h2 className="text-headline text-[var(--ink-primary)]">Unified Portfolio Strategy</h2>
+                </div>
+                <div className="p-8">
+                  <SummaryCards results={aggregateResult.summary} calculatorType="brokerage" />
+                  <div className="mt-8">
+                    <AggregateSummary results={aggregateResult.results} />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-8 flex justify-center">
+                <button
+                  onClick={() => { setAggregateResult(null); setAggregatedPlans(null); }}
+                  className="btn-secondary"
+                >
+                  Close View
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Footer */}
+        <footer className="border-t border-[var(--border-subtle)] mt-20">
+          <div className="max-w-6xl mx-auto px-6 py-16">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
+                  <Layers className="w-5 h-5 text-[var(--accent-primary)]" />
+                </div>
+                <span className="text-lg font-semibold text-[var(--ink-primary)]">Wealth Command</span>
+              </div>
+
+              <div className="flex gap-8 text-caption text-[var(--ink-tertiary)] mb-8">
+                <button onClick={() => setShowPrivacyModal(true)} className="hover:text-[var(--ink-primary)] transition-colors">Privacy</button>
+                <span className="text-[var(--border-emphasis)]">|</span>
+                <a href="mailto:contact@example.com" className="hover:text-[var(--ink-primary)] transition-colors">Contact</a>
+              </div>
+
+              <p className="text-micro text-[var(--ink-faint)]">
+                &copy; {new Date().getFullYear()} Multi-Fund Model. All projections are estimates.
+              </p>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </main>
 
+      {/* Hidden Print Reports */}
       {showReport && (
         <div style={{ position: 'absolute', left: '-10000px', top: 0 }} aria-hidden="true">
           <PrintReport ref={reportRef} results={results} tableData={results.detailedAnalysis} />
@@ -1067,17 +1251,18 @@ function App() {
         </div>
       )}
 
+      {/* Toasts */}
       {showSaveNudge && !showComparePrompt && (
         <Toast
-          message="Projections ready. Save this scenario to compare later."
-          actions={[{ label: 'Save', onClick: handleSavePlan, primary: true }]}
+          message="Analysis complete. Save this scenario for future comparison."
+          actions={[{ label: 'Save Plan', onClick: handleSavePlan, primary: true }]}
           onClose={() => setShowSaveNudge(false)}
         />
       )}
 
       {showComparePrompt && lastSavedPlan && (
         <Toast
-          message={`Significant variance from "${lastSavedPlan.name}".`}
+          message={`Compare with "${lastSavedPlan.name}"?`}
           actions={[
             {
               label: 'Compare', onClick: () => {
@@ -1092,6 +1277,7 @@ function App() {
         />
       )}
 
+      {/* Modals */}
       <PlanNameModal open={showNameModal} onSave={savePlanWithName} onClose={() => setShowNameModal(false)} />
       <PrivacyModal open={showPrivacyModal} onClose={() => setShowPrivacyModal(false)} />
     </div>

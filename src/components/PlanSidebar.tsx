@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, Layers, Play, Trash2, BarChart2 } from 'lucide-react';
 import { Plan } from '../types';
 
 interface Props {
@@ -44,79 +44,131 @@ const PlanSidebar: React.FC<Props> = ({ plans, open, onClose, onLoad, onDelete, 
     }
   };
 
+  const getTypeLabel = (type: string) => {
+    switch (type) {
+      case 'reit': return 'REIT';
+      case 'roth': return 'Roth IRA';
+      case 'k401': return '401(k)';
+      case 'brokerage': return 'Brokerage';
+      case 'hsa': return 'HSA';
+      default: return type;
+    }
+  };
+
   return (
     <>
+      {/* Backdrop */}
       <div
         onClick={onClose}
-        className={`fixed inset-0 z-30 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-50' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       />
+
+      {/* Sidebar Panel */}
       <div
-        className={`fixed top-0 right-0 w-80 bg-slate-900/95 z-40 shadow-xl transform transition-transform duration-300 flex flex-col ${open ? 'translate-x-0' : 'translate-x-full'}`}
-        style={{ bottom: 'env(safe-area-inset-bottom)' }}
+        className={`fixed top-0 right-0 w-96 max-w-full bg-[var(--bg-card)] border-l border-[var(--border-subtle)] z-50 shadow-2xl transform transition-transform duration-300 ease-out flex flex-col ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        style={{ height: '100dvh' }}
       >
-      <div className="p-4 flex justify-between items-center border-b border-slate-700">
-        <h3 className="text-lg font-semibold text-white">My Plans</h3>
-        <button onClick={onClose} className="text-slate-400 hover:text-white">
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-      <div className="flex-1 p-4 space-y-4 overflow-y-auto">
-        {plans.length === 0 && (
-          <div className="text-slate-400 text-sm space-y-1 p-2">
-            <div className="font-medium text-slate-300">Your Plans Will Appear Here</div>
-            <p>Run a calculation and save it to get started. You can then create other plans to compare different strategies.</p>
-          </div>
-        )}
-        {plans.map(plan => (
-          <div key={plan.name} className="flex items-center justify-between bg-slate-800/40 border border-slate-700/50 rounded-lg p-3">
-            <label className="flex items-center gap-2 relative">
-              <input
-                type="checkbox"
-                checked={selected.includes(plan.name)}
-                onChange={() => toggle(plan.name)}
-                className="peer appearance-none w-5 h-5 border border-slate-600 rounded-sm bg-slate-800 cursor-pointer checked:bg-gradient-to-br checked:from-blue-500 checked:to-purple-600 checked:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-              />
-              {selected.includes(plan.name) && (
-                <Check className="w-3 h-3 text-white absolute left-1 top-1 pointer-events-none" />
-              )}
-              <span className="text-slate-200 text-sm ml-1">{plan.name}</span>
-            </label>
-            <div className="flex gap-2">
-              <button
-                onClick={() => onLoad(plan)}
-                className="text-xs font-medium bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-3 py-1 rounded-full shadow hover:shadow-md transition-all duration-300 transform hover:scale-[1.02]"
-              >
-                Load
-              </button>
-              <button
-                onClick={() => onDelete(plan.name)}
-                className="text-xs font-medium bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white px-3 py-1 rounded-full shadow hover:shadow-md transition-all duration-300 transform hover:scale-[1.02]"
-              >
-                Delete
-              </button>
+        {/* Header */}
+        <div className="px-6 py-5 flex justify-between items-center border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
+              <Layers className="w-4 h-4 text-[var(--accent-primary)]" />
+            </div>
+            <div>
+              <h3 className="text-section text-[var(--ink-primary)]">Saved Plans</h3>
+              <p className="text-caption text-[var(--ink-tertiary)]">{plans.length} scenario{plans.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
-        ))}
-      </div>
-      <div
-        className="p-4 border-t border-slate-700 space-y-3"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.5rem)' }}
-      >
-        <button
-          disabled={selected.length !== 2}
-          onClick={handleCompare}
-          className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 disabled:opacity-50 text-white font-semibold py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-tertiary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Plans List */}
+        <div className="flex-1 p-4 space-y-3 overflow-y-auto scrollbar-hide">
+          {plans.length === 0 && (
+            <div className="text-center py-12">
+              <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] flex items-center justify-center mx-auto mb-4">
+                <Layers className="w-8 h-8 text-[var(--ink-faint)]" />
+              </div>
+              <h4 className="text-body font-medium text-[var(--ink-secondary)] mb-2">No Plans Yet</h4>
+              <p className="text-caption text-[var(--ink-tertiary)] max-w-[240px] mx-auto">
+                Run a calculation and save it to create scenarios for comparison.
+              </p>
+            </div>
+          )}
+
+          {plans.map(plan => (
+            <div
+              key={plan.name}
+              className={`glass-panel-subtle rounded-[var(--radius-lg)] p-4 transition-all duration-200 ${selected.includes(plan.name) ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/5' : ''}`}
+            >
+              <div className="flex items-start justify-between gap-3 mb-3">
+                {/* Checkbox + Name */}
+                <label className="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                  <div className="relative">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(plan.name)}
+                      onChange={() => toggle(plan.name)}
+                      className="peer appearance-none w-5 h-5 border border-[var(--border-default)] rounded-md bg-[var(--bg-input)] cursor-pointer checked:bg-[var(--accent-primary)] checked:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/30 transition-colors"
+                    />
+                    {selected.includes(plan.name) && (
+                      <Check className="w-3 h-3 text-white absolute left-1 top-1 pointer-events-none" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-body font-medium text-[var(--ink-primary)] truncate">{plan.name}</div>
+                    <div className="text-micro text-[var(--ink-faint)]">{getTypeLabel(plan.calculatorType)}</div>
+                  </div>
+                </label>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => onLoad(plan)}
+                  className="btn-ghost flex-1 h-8 text-caption"
+                >
+                  <Play className="w-3 h-3" />
+                  Load
+                </button>
+                <button
+                  onClick={() => onDelete(plan.name)}
+                  className="btn-ghost h-8 px-3 text-caption text-[var(--danger)] hover:bg-[var(--danger)]/10"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Footer Actions */}
+        <div
+          className="p-4 border-t border-[var(--border-subtle)] space-y-3 bg-[var(--bg-soft)]"
+          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}
         >
-          Compare
-        </button>
-        <button
-          disabled={selected.length === 0}
-          onClick={handleAggregate}
-          className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:opacity-50 text-white font-semibold py-2 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
-        >
-          Sum Plans
-        </button>
-      </div>
+          <button
+            disabled={selected.length !== 2}
+            onClick={handleCompare}
+            className="btn-primary w-full h-11 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <BarChart2 className="w-4 h-4" />
+            Compare ({selected.length}/2)
+          </button>
+          <button
+            disabled={selected.length === 0}
+            onClick={handleAggregate}
+            className="btn-secondary w-full h-11 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Layers className="w-4 h-4" />
+            Aggregate {selected.length > 0 ? `(${selected.length})` : ''}
+          </button>
+        </div>
       </div>
     </>
   );

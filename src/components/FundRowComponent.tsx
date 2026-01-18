@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { etfLibrary } from '../data/etfLibrary';
 import HelpPopover from './HelpPopover';
-import { TrendingUp, Percent } from 'lucide-react';
 
 interface FundRowProps {
   onChange: (data: { ticker: string; expectedReturn: number; annualFee: number }) => void;
@@ -56,23 +55,21 @@ const FundRowComponent: React.FC<FundRowProps> = ({
     onChange({ ticker, expectedReturn: expectedReturn as number, annualFee: num as number });
   };
 
-  const inputClasses = "w-full bg-slate-950/50 border border-slate-800 rounded-lg px-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all font-light tracking-wide";
-  const labelClasses = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
-
   return (
     <div
-      className={`grid grid-cols-1 gap-x-8 gap-y-4 ${showAnnualFee ? 'md:grid-cols-4' : 'md:grid-cols-2'}`}
+      className={`grid grid-cols-1 gap-x-6 gap-y-4 ${showAnnualFee ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}
     >
+      {/* Ticker Symbol */}
       <div>
-        <label className={labelClasses}>
-          <div className="flex items-center justify-between">
-            <span>Ticker Symbol</span>
+        <label className="label-base">
+          <span className="flex items-center justify-between">
+            <span>Fund / ETF</span>
             <HelpPopover
-              explanation="Lookup the ETF's average annual return over the last 30 years or since inception whichever is earlier and autofill below."
+              explanation="Select an ETF to auto-fill its historical average return and expense ratio, or choose Custom to enter your own values."
               presets={[]}
               onSelect={() => { }}
             />
-          </div>
+          </span>
         </label>
         <select
           value={ticker}
@@ -87,44 +84,56 @@ const FundRowComponent: React.FC<FundRowProps> = ({
               onChange({ ticker: val, expectedReturn: 0 as any, annualFee: 0 as any });
             }
           }}
-          className={inputClasses}
+          className="input-base"
         >
-          <option value="custom">Custom</option>
+          <option value="custom">Custom Values</option>
           {Object.entries(etfLibrary).map(([symbol, data]) => (
             <option key={symbol} value={symbol}>{symbol} - {data.name}</option>
           ))}
         </select>
       </div>
+
+      {/* Expected Return */}
       <div>
-        <label className={labelClasses}>
-          <div className="flex items-center justify-between">
-            <span>Expected Return %</span>
+        <label className="label-base">
+          <span className="flex items-center justify-between">
+            <span>Expected Return</span>
             <HelpPopover
-              explanation="Based on the ETF's average annual return over the past 10 years. You can also type your own return percentage."
+              explanation="The anticipated annual return percentage. For ETFs, this is based on historical performance. You can enter custom values."
               presets={[5, 7, 10]}
               onSelect={val => handleExpectedReturnChange(String(val))}
               includeCustom
               onCustom={() => handleExpectedReturnChange('')}
             />
-          </div>
+          </span>
         </label>
-        <input
-          type="number"
-          value={expectedReturn}
-          onChange={e => handleExpectedReturnChange(e.target.value)}
-          className={inputClasses}
-          style={{ MozAppearance: 'textfield' } as React.CSSProperties}
-        />
-      </div>
-      {showAnnualFee && (
-        <div>
-          <label className={labelClasses}>Annual Fee %</label>
+        <div className="relative">
           <input
             type="number"
-            value={annualFee}
-            onChange={e => handleAnnualFeeChange(e.target.value)}
-            className={inputClasses}
+            value={expectedReturn}
+            onChange={e => handleExpectedReturnChange(e.target.value)}
+            placeholder="7"
+            className="input-base pr-8 font-tabular"
           />
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+        </div>
+      </div>
+
+      {/* Annual Fee */}
+      {showAnnualFee && (
+        <div>
+          <label className="label-base">Expense Ratio</label>
+          <div className="relative">
+            <input
+              type="number"
+              value={annualFee}
+              onChange={e => handleAnnualFeeChange(e.target.value)}
+              placeholder="0.03"
+              className="input-base pr-8 font-tabular"
+              step="0.01"
+            />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm">%</span>
+          </div>
         </div>
       )}
     </div>

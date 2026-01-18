@@ -26,9 +26,6 @@ const SliderNumberInput: React.FC<Props> = ({
   }, [value]);
 
   const progress = ((value - min) / (max - min)) * 100;
-  const sliderStyle = {
-    background: `linear-gradient(to right, #7c3aed 0%, #7c3aed ${progress}%, #4c1d95 ${progress}%, #4c1d95 100%)`
-  } as React.CSSProperties;
 
   const handleRangeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const num = Number(e.target.value);
@@ -55,26 +52,43 @@ const SliderNumberInput: React.FC<Props> = ({
 
   return (
     <div className={`flex items-center gap-4 ${className}`}>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={handleRangeChange}
-        className="range-slider flex-1"
-        style={sliderStyle}
-      />
-      <input
-        type="number"
-        min={min}
-        max={max}
-        step={step}
-        value={localValue}
-        onChange={handleNumberChange}
-        onBlur={handleNumberBlur}
-        className={`w-20 ${numberInputClassName}`}
-      />
+      <div className="relative flex-1 h-2">
+        {/* Track background */}
+        <div className="absolute inset-0 rounded-full bg-[var(--bg-elevated)]" />
+        {/* Progress fill */}
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)]/70"
+          style={{ width: `${progress}%` }}
+        />
+        {/* Actual range input */}
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={handleRangeChange}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        />
+        {/* Thumb indicator */}
+        <div
+          className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-[var(--accent-primary)] shadow-md pointer-events-none transition-transform hover:scale-110"
+          style={{ left: `calc(${progress}% - 8px)` }}
+        />
+      </div>
+      <div className="relative">
+        <input
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          value={localValue}
+          onChange={handleNumberChange}
+          onBlur={handleNumberBlur}
+          className={`w-20 text-center font-tabular ${numberInputClassName}`}
+        />
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)] text-sm pointer-events-none">%</span>
+      </div>
     </div>
   );
 };

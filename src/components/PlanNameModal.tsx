@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Bookmark, X } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -22,35 +23,67 @@ const PlanNameModal: React.FC<Props> = ({ open, onSave, onClose }) => {
       e.preventDefault();
       handleSave();
     }
+    if (e.key === 'Escape') {
+      onClose();
+    }
   };
 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-80 shadow-xl space-y-4">
-        <h3 className="text-lg font-semibold text-white">Save Plan</h3>
-        <input
-          autoFocus
-          type="text"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Plan name"
-          className="w-full px-3 py-2 rounded bg-slate-700 text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onClose}
-            className="px-3 py-1 text-sm rounded bg-slate-700 text-slate-200 hover:bg-slate-600"
-          >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div
+        onClick={onClose}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+      />
+
+      {/* Modal */}
+      <div className="relative glass-panel-elevated rounded-[var(--radius-2xl)] p-8 w-full max-w-md animate-slide-up">
+        {/* Close button */}
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-[var(--ink-tertiary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
+            <Bookmark className="w-6 h-6 text-[var(--accent-primary)]" />
+          </div>
+          <div>
+            <h3 className="text-title text-[var(--ink-primary)]">Save Plan</h3>
+            <p className="text-caption text-[var(--ink-tertiary)]">Give your scenario a name</p>
+          </div>
+        </div>
+
+        {/* Input */}
+        <div className="mb-6">
+          <label className="label-base">Plan Name</label>
+          <input
+            autoFocus
+            type="text"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="e.g., Aggressive Growth Strategy"
+            className="input-base"
+          />
+        </div>
+
+        {/* Actions */}
+        <div className="flex gap-3">
+          <button onClick={onClose} className="btn-secondary flex-1 h-11">
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="px-3 py-1 text-sm rounded bg-blue-600 hover:bg-blue-700 text-white"
+            disabled={!name.trim()}
+            className="btn-primary flex-1 h-11 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Save
+            Save Plan
           </button>
         </div>
       </div>
