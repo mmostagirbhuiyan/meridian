@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Flame, TrendingUp, Calendar, DollarSign, Target, Clock, Zap } from 'lucide-react';
+import { Flame, TrendingUp, Calendar, DollarSign, Target, Clock, Zap, CheckCircle } from 'lucide-react';
 import { calculateFIRE, FIREInputs, FIREResults } from '../utils/fireCalculator';
 
 interface FIREDashboardProps {
@@ -41,17 +41,20 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3 pb-4 border-b border-[var(--border-subtle)]">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-red-500/20 border border-orange-500/30 flex items-center justify-center">
-          <Flame className="w-5 h-5 text-orange-500" />
+    <div className="glass-panel rounded-xl overflow-hidden">
+      {/* Header - Monochromatic */}
+      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+          <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--ink-tertiary)]" />
         </div>
         <div>
-          <h3 className="text-section text-[var(--ink-primary)]">FIRE Calculator</h3>
-          <p className="text-caption text-[var(--ink-tertiary)]">Financial Independence, Retire Early</p>
+          <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">FIRE Calculator</h3>
+          <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Financial Independence, Retire Early</p>
         </div>
       </div>
+
+      {/* Content */}
+      <div className="p-4 sm:p-6 space-y-6">
 
       {/* Progress Bars */}
       <div className="space-y-4">
@@ -62,7 +65,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
           </div>
           <div className="h-3 bg-[var(--bg-elevated)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-orange-500 to-red-500 rounded-full transition-all duration-500"
+              className="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, fireResults.progressTo25x)}%` }}
             />
           </div>
@@ -79,7 +82,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
           </div>
           <div className="h-3 bg-[var(--bg-elevated)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500"
+              className="h-full bg-[var(--ink-tertiary)] rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, fireResults.progressTo33x)}%` }}
             />
           </div>
@@ -94,7 +97,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-panel-subtle rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Target className="w-4 h-4 text-orange-500" />
+            <Target className="w-4 h-4 text-[var(--ink-faint)]" />
             <span className="text-micro text-[var(--ink-tertiary)]">FIRE Number</span>
           </div>
           <div className="text-lg font-semibold text-[var(--ink-primary)]">
@@ -105,7 +108,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
 
         <div className="glass-panel-subtle rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Clock className="w-4 h-4 text-[var(--accent-primary)]" />
+            <Clock className="w-4 h-4 text-[var(--ink-faint)]" />
             <span className="text-micro text-[var(--ink-tertiary)]">Years to FIRE</span>
           </div>
           <div className="text-lg font-semibold text-[var(--ink-primary)]">
@@ -116,10 +119,10 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
 
         <div className="glass-panel-subtle rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign className="w-4 h-4 text-[var(--success)]" />
+            <DollarSign className="w-4 h-4 text-[var(--ink-faint)]" />
             <span className="text-micro text-[var(--ink-tertiary)]">Monthly Income</span>
           </div>
-          <div className="text-lg font-semibold text-[var(--success)]">
+          <div className="text-lg font-semibold text-[var(--accent-primary)]">
             {formatCurrency(fireResults.monthlyIncome4pct)}
           </div>
           <div className="text-micro text-[var(--ink-faint)]">at 4% withdrawal</div>
@@ -127,7 +130,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
 
         <div className="glass-panel-subtle rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
-            <Zap className="w-4 h-4 text-yellow-500" />
+            <Zap className="w-4 h-4 text-[var(--ink-faint)]" />
             <span className="text-micro text-[var(--ink-tertiary)]">Lean FIRE</span>
           </div>
           <div className="text-lg font-semibold text-[var(--ink-primary)]">
@@ -140,13 +143,13 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
       {/* Coast FIRE Status */}
       <div className={`rounded-xl p-4 border ${
         fireResults.isCoastFIREReached
-          ? 'bg-[var(--success)]/10 border-[var(--success)]/30'
+          ? 'bg-[var(--accent-primary)]/10 border-[var(--accent-primary)]/30'
           : 'glass-panel-subtle'
       }`}>
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <TrendingUp className={`w-4 h-4 ${fireResults.isCoastFIREReached ? 'text-[var(--success)]' : 'text-[var(--ink-tertiary)]'}`} />
+              <TrendingUp className={`w-4 h-4 ${fireResults.isCoastFIREReached ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-faint)]'}`} />
               <span className="text-sm font-medium text-[var(--ink-primary)]">Coast FIRE</span>
             </div>
             <p className="text-caption text-[var(--ink-secondary)] mt-1">
@@ -157,7 +160,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             </p>
           </div>
           {fireResults.isCoastFIREReached && (
-            <div className="text-[var(--success)] text-2xl">✓</div>
+            <CheckCircle className="w-6 h-6 text-[var(--accent-primary)]" />
           )}
         </div>
       </div>
@@ -166,22 +169,22 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
       {fireResults.bestCaseYears !== undefined && fireResults.worstCaseYears !== undefined && (
         <div className="glass-panel-subtle rounded-xl p-4">
           <div className="flex items-center gap-2 mb-3">
-            <Calendar className="w-4 h-4 text-[var(--accent-primary)]" />
+            <Calendar className="w-4 h-4 text-[var(--ink-faint)]" />
             <span className="text-sm font-medium text-[var(--ink-primary)]">Timeline Range</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="text-center">
               <div className="text-micro text-[var(--ink-tertiary)]">Best Case</div>
-              <div className="text-lg font-semibold text-[var(--success)]">
+              <div className="text-lg font-semibold text-[var(--ink-primary)]">
                 {formatYears(fireResults.bestCaseYears)}
               </div>
             </div>
             <div className="flex-1 mx-4 h-2 bg-[var(--bg-elevated)] rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-[var(--success)] via-[var(--accent-primary)] to-[var(--danger)] rounded-full" />
+              <div className="h-full bg-gradient-to-r from-[var(--accent-primary)] to-[var(--ink-faint)] rounded-full opacity-60" />
             </div>
             <div className="text-center">
               <div className="text-micro text-[var(--ink-tertiary)]">Worst Case</div>
-              <div className="text-lg font-semibold text-[var(--danger)]">
+              <div className="text-lg font-semibold text-[var(--ink-primary)]">
                 {formatYears(fireResults.worstCaseYears)}
               </div>
             </div>
@@ -209,6 +212,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

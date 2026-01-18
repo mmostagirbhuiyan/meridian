@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Activity } from 'lucide-react';
 
 interface RangeSummaryProps {
   pessimistic: number;
@@ -16,72 +16,52 @@ const abbreviate = (num: number) => {
   return `$${Math.round(num)}`;
 };
 
-const RangeSummary: React.FC<RangeSummaryProps> = ({ pessimistic, likely, optimistic, onAnalyze }) => {
+const RangeSummary: React.FC<RangeSummaryProps> = ({ pessimistic, likely, optimistic }) => {
   return (
-    <div className="card-metric group col-span-1 sm:col-span-2 lg:col-span-1">
+    <div
+      className="relative overflow-hidden rounded-xl p-3 bg-gradient-to-br from-[var(--bg-card)] to-[var(--bg-elevated)] border border-[var(--border-subtle)] transition-all duration-300 ease-out cursor-default hover:border-[var(--border-emphasis)]"
+      style={{ boxShadow: '0 2px 10px rgba(0,0,0,0.15)' }}
+    >
       {/* Top accent line */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-primary)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <div
+        className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--border-default)] to-transparent"
+        style={{ opacity: 0.5 }}
+      />
 
       <div className="relative z-10">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
-              <Target className="w-4 h-4 text-[var(--accent-primary)]" />
-            </div>
-            <span className="text-micro text-[var(--ink-tertiary)]">Projection Range</span>
+        {/* Icon + Title row */}
+        <div className="flex items-center gap-2 mb-2">
+          <div className="w-7 h-7 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+            <Activity className="w-3.5 h-3.5 text-[var(--ink-tertiary)]" />
           </div>
+          <span className="text-[9px] text-[var(--ink-tertiary)] uppercase tracking-wider font-medium truncate">
+            Projection Range
+          </span>
         </div>
 
-        {/* Main Value */}
-        <div className="text-2xl font-semibold text-[var(--ink-primary)] tracking-tight font-tabular mb-4">
+        {/* Value */}
+        <div className="text-lg font-bold text-[var(--accent-primary)] tracking-tight font-tabular mb-2">
           {abbreviate(likely)}
-          <span className="text-caption text-[var(--ink-tertiary)] font-normal ml-2">likely</span>
         </div>
 
-        {/* Range Indicators */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingDown className="w-3 h-3 text-[var(--danger)]" />
-              <span className="text-caption text-[var(--ink-tertiary)]">Pessimistic</span>
-            </div>
-            <span className="text-caption font-medium text-[var(--ink-secondary)] font-tabular">{abbreviate(pessimistic)}</span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Minus className="w-3 h-3 text-[var(--ink-tertiary)]" />
-              <span className="text-caption text-[var(--ink-tertiary)]">Expected</span>
-            </div>
-            <span className="text-caption font-medium text-[var(--ink-primary)] font-tabular">{abbreviate(likely)}</span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-3 h-3 text-[var(--success)]" />
-              <span className="text-caption text-[var(--ink-tertiary)]">Optimistic</span>
-            </div>
-            <span className="text-caption font-medium text-[var(--success)] font-tabular">{abbreviate(optimistic)}</span>
-          </div>
+        {/* Secondary metric row */}
+        <div className="flex items-center justify-between text-[10px] mb-1">
+          <span className="text-[var(--ink-tertiary)]">{abbreviate(pessimistic)} – {abbreviate(optimistic)}</span>
+          <span className="font-medium font-tabular text-[var(--ink-secondary)]">Range</span>
         </div>
 
-        {/* Progress visualization */}
-        <div className="mt-4 h-1.5 rounded-full bg-[var(--bg-input)] overflow-hidden">
+        {/* Progress bar */}
+        <div className="w-full h-1 bg-[var(--bg-input)] rounded-full overflow-hidden mb-1">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--danger)] via-[var(--accent-primary)] to-[var(--success)]"
-            style={{ width: '100%' }}
+            className="h-full rounded-full bg-[var(--accent-primary)]"
+            style={{ width: '100%', opacity: 0.6 }}
           />
         </div>
 
-        {onAnalyze && (
-          <button
-            onClick={onAnalyze}
-            className="mt-4 text-caption text-[var(--accent-primary)] hover:text-[var(--ink-primary)] transition-colors"
-          >
-            View Risk Analysis
-          </button>
-        )}
+        {/* Subtitle */}
+        <div className="text-[10px] text-[var(--ink-faint)] truncate">
+          Monte Carlo median outcome
+        </div>
       </div>
     </div>
   );

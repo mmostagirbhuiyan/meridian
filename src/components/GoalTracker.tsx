@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Target, Plus, Trash2, CheckCircle, AlertCircle, Clock, TrendingUp } from 'lucide-react';
+import { Target, Plus, Trash2, CheckCircle, AlertCircle, Clock, TrendingUp, Palmtree, Home, GraduationCap, Shield, Crosshair, Check } from 'lucide-react';
 import { Goal, GoalProgress, calculateGoalProgress, generateMilestones, commonGoals } from '../utils/goalMilestones';
 
 interface GoalTrackerProps {
@@ -85,12 +85,13 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
     return `$${v.toFixed(0)}`;
   };
 
+  // Monochromatic status colors - only accent for on-track, neutral for others
   const getStatusColor = (status: GoalProgress['status']) => {
     switch (status) {
-      case 'achieved': return 'text-[var(--success)] bg-[var(--success)]/10 border-[var(--success)]/30';
-      case 'on-track': return 'text-[var(--accent-primary)] bg-[var(--accent-primary)]/10 border-[var(--accent-primary)]/30';
-      case 'at-risk': return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/30';
-      case 'behind': return 'text-[var(--danger)] bg-[var(--danger)]/10 border-[var(--danger)]/30';
+      case 'achieved': return 'text-[var(--accent-primary)] bg-[var(--accent-primary)]/10 border-[var(--accent-primary)]/30';
+      case 'on-track': return 'text-[var(--ink-secondary)] bg-[var(--bg-elevated)] border-[var(--border-default)]';
+      case 'at-risk': return 'text-[var(--ink-secondary)] bg-[var(--bg-elevated)] border-[var(--border-default)]';
+      case 'behind': return 'text-[var(--ink-secondary)] bg-[var(--bg-elevated)] border-[var(--border-default)]';
     }
   };
 
@@ -105,25 +106,25 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
 
   const getCategoryIcon = (category: Goal['category']) => {
     switch (category) {
-      case 'retirement': return '🏖️';
-      case 'house': return '🏠';
-      case 'education': return '🎓';
-      case 'emergency': return '🛡️';
-      default: return '🎯';
+      case 'retirement': return Palmtree;
+      case 'house': return Home;
+      case 'education': return GraduationCap;
+      case 'emergency': return Shield;
+      default: return Crosshair;
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
+    <div className="glass-panel rounded-xl overflow-hidden">
+      {/* Header - Monochromatic */}
+      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-subtle)] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 border border-green-500/30 flex items-center justify-center">
-            <Target className="w-5 h-5 text-green-500" />
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+            <Target className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--ink-tertiary)]" />
           </div>
           <div>
-            <h3 className="text-section text-[var(--ink-primary)]">Goal Tracker</h3>
-            <p className="text-caption text-[var(--ink-tertiary)]">Track progress toward milestones</p>
+            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Goal Tracker</h3>
+            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Track progress toward milestones</p>
           </div>
         </div>
         <button
@@ -134,6 +135,9 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
           Add Goal
         </button>
       </div>
+
+      {/* Content */}
+      <div className="p-4 sm:p-6 space-y-6">
 
       {/* Add Goal Modal/Form */}
       {showAddGoal && (
@@ -198,9 +202,9 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                 <button
                   key={idx}
                   onClick={() => addPresetGoal(preset)}
-                  className="text-micro px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-input)] transition-colors"
+                  className="text-micro px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-input)] transition-colors flex items-center gap-1.5"
                 >
-                  {getCategoryIcon(preset.category)} {preset.name}
+                  {React.createElement(getCategoryIcon(preset.category), { className: 'w-3 h-3' })} {preset.name}
                 </button>
               ))}
             </div>
@@ -239,7 +243,9 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                 {/* Goal Header */}
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{getCategoryIcon(progress.goal.category)}</span>
+                    <div className="w-9 h-9 rounded-lg bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
+                      {React.createElement(getCategoryIcon(progress.goal.category), { className: 'w-4 h-4 text-[var(--accent-primary)]' })}
+                    </div>
                     <div>
                       <h4 className="text-sm font-medium text-[var(--ink-primary)]">
                         {progress.goal.name}
@@ -277,12 +283,8 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         progress.status === 'achieved'
-                          ? 'bg-gradient-to-r from-[var(--success)] to-emerald-400'
-                          : progress.status === 'on-track'
-                            ? 'bg-gradient-to-r from-[var(--accent-primary)] to-blue-400'
-                            : progress.status === 'at-risk'
-                              ? 'bg-gradient-to-r from-yellow-500 to-orange-400'
-                              : 'bg-gradient-to-r from-[var(--danger)] to-red-400'
+                          ? 'bg-[var(--accent-primary)]'
+                          : 'bg-[var(--ink-tertiary)]'
                       }`}
                       style={{ width: `${Math.min(100, progress.percentComplete)}%` }}
                     />
@@ -290,7 +292,7 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                     {milestones.slice(0, -1).map((m, idx) => (
                       <div
                         key={idx}
-                        className={`absolute top-0 bottom-0 w-0.5 ${m.achieved ? 'bg-[var(--success)]' : 'bg-[var(--ink-faint)]'}`}
+                        className={`absolute top-0 bottom-0 w-0.5 ${m.achieved ? 'bg-[var(--accent-primary)]' : 'bg-[var(--ink-faint)]'}`}
                         style={{ left: `${m.percentOfGoal}%` }}
                       />
                     ))}
@@ -312,8 +314,7 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                   <div>
                     <div className="text-micro text-[var(--ink-tertiary)]">Probability</div>
                     <div className={`text-sm font-medium ${
-                      progress.probabilityOfSuccess >= 75 ? 'text-[var(--success)]' :
-                      progress.probabilityOfSuccess >= 50 ? 'text-yellow-500' : 'text-[var(--danger)]'
+                      progress.probabilityOfSuccess >= 75 ? 'text-[var(--accent-primary)]' : 'text-[var(--ink-primary)]'
                     }`}>
                       {progress.probabilityOfSuccess.toFixed(0)}%
                     </div>
@@ -333,13 +334,13 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                     {milestones.map((m, idx) => (
                       <div
                         key={idx}
-                        className={`shrink-0 text-micro px-2 py-1 rounded ${
+                        className={`shrink-0 text-micro px-2 py-1 rounded flex items-center gap-1 ${
                           m.achieved
-                            ? 'bg-[var(--success)]/10 text-[var(--success)]'
+                            ? 'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]'
                             : 'bg-[var(--bg-elevated)] text-[var(--ink-faint)]'
                         }`}
                       >
-                        {m.achieved ? '✓ ' : ''}{m.label}
+                        {m.achieved && <Check className="w-2.5 h-2.5" />}{m.label}
                       </div>
                     ))}
                   </div>
@@ -349,6 +350,7 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
           })}
         </div>
       )}
+      </div>
     </div>
   );
 };

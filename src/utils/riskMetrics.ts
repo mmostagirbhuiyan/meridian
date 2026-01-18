@@ -88,8 +88,21 @@ export function calculateRiskMetrics(inputs: RiskMetricsInputs): RiskMetrics {
   // Drawdown analysis
   const { maxDrawdown, maxDrawdownDuration, currentDrawdown } = calculateDrawdowns(returns);
 
-  // Calmar Ratio
-  const calmarRatio = maxDrawdown !== 0 ? cagr / Math.abs(maxDrawdown) : 0;
+  // Calmar Ratio - CAGR / Max Drawdown
+  // Handle edge cases: if no drawdown or very small, cap the ratio to avoid Infinity/NaN
+  let calmarRatio = 0;
+  if (maxDrawdown > 0.001) { // Only calculate if drawdown is meaningful (> 0.1%)
+    calmarRatio = cagr / maxDrawdown;
+    // Cap at reasonable value to avoid display issues
+    if (!isFinite(calmarRatio) || isNaN(calmarRatio)) {
+      calmarRatio = cagr > 0 ? 10 : 0; // Cap at 10 for excellent performance
+    } else {
+      calmarRatio = Math.min(10, Math.max(-10, calmarRatio));
+    }
+  } else if (cagr > 0) {
+    // Positive returns with no significant drawdown = excellent
+    calmarRatio = 10;
+  }
 
   // Value at Risk (Historical method)
   const sortedReturns = [...returns].sort((a, b) => a - b);

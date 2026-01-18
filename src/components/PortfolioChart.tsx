@@ -1,31 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Line, Pie, Bar } from 'react-chartjs-2';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
-  ArcElement,
-  BarElement,
-} from 'chart.js';
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
-  ArcElement,
-  BarElement
-);
+// ChartJS is configured globally in utils/chartConfig.ts
 
 export interface PortfolioChartProps {
   data: {

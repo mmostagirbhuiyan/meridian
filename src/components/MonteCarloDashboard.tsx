@@ -1,30 +1,9 @@
 import React from 'react';
 import { Line } from 'react-chartjs-2';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler,
-} from 'chart.js';
+// ChartJS is configured globally in utils/chartConfig.ts
 import { X, TrendingDown, TrendingUp, ArrowUpRight } from 'lucide-react';
 import { quantileSorted } from 'simple-statistics';
 import MetricCard from './MetricCard';
-
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-  Filler
-);
 
 interface Props {
   open: boolean;

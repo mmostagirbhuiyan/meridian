@@ -39,14 +39,15 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
 
   const formatPercent = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 
+  // Monochromatic chart colors - using opacity and saturation variations
   const chartData = useMemo(() => ({
     labels: scenarios.base.yearByYear.map(d => `Y${d.year}`),
     datasets: [
       {
         label: 'Bull Market',
         data: scenarios.bull.yearByYear.map(d => d.value),
-        borderColor: '#34C77B',
-        backgroundColor: 'rgba(52, 199, 123, 0.1)',
+        borderColor: 'rgba(255, 255, 255, 0.8)',
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
         fill: false,
         tension: 0.4,
         borderWidth: 2,
@@ -55,18 +56,18 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
       {
         label: 'Base Case',
         data: scenarios.base.yearByYear.map(d => d.value),
-        borderColor: '#4F8FEA',
+        borderColor: '#4F8FEA', // Accent color for primary projection
         backgroundColor: 'rgba(79, 143, 234, 0.1)',
         fill: false,
         tension: 0.4,
-        borderWidth: 2,
+        borderWidth: 2.5,
         pointRadius: 0
       },
       {
         label: 'Bear Market',
         data: scenarios.bear.yearByYear.map(d => d.value),
-        borderColor: '#EF4444',
-        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+        borderColor: 'rgba(255, 255, 255, 0.4)',
+        backgroundColor: 'rgba(255, 255, 255, 0.02)',
         fill: false,
         tension: 0.4,
         borderWidth: 2,
@@ -75,11 +76,11 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
       {
         label: 'Stagflation',
         data: scenarios.stagflation.yearByYear.map(d => d.value),
-        borderColor: '#F59E0B',
-        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+        borderColor: 'rgba(255, 255, 255, 0.25)',
+        backgroundColor: 'rgba(255, 255, 255, 0.01)',
         fill: false,
         tension: 0.4,
-        borderWidth: 2,
+        borderWidth: 1.5,
         pointRadius: 0,
         borderDash: [5, 5]
       }
@@ -125,45 +126,49 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
     }
   };
 
+  // Monochromatic scenario cards - differentiate by opacity/weight, not color
   const scenarioCards = [
     {
       key: 'bull',
       data: scenarios.bull,
       icon: TrendingUp,
-      color: 'text-[var(--success)]',
-      bgColor: 'bg-[var(--success)]/10',
-      borderColor: 'border-[var(--success)]/30'
+      color: 'text-[var(--ink-primary)]',
+      bgColor: 'bg-[var(--bg-elevated)]',
+      borderColor: 'border-[var(--border-default)]'
     },
     {
       key: 'base',
       data: scenarios.base,
       icon: Minus,
       color: 'text-[var(--accent-primary)]',
-      bgColor: 'bg-[var(--accent-primary)]/10',
-      borderColor: 'border-[var(--accent-primary)]/30'
+      bgColor: 'bg-[var(--accent-primary)]/5',
+      borderColor: 'border-[var(--accent-primary)]/20'
     },
     {
       key: 'bear',
       data: scenarios.bear,
       icon: TrendingDown,
-      color: 'text-[var(--danger)]',
-      bgColor: 'bg-[var(--danger)]/10',
-      borderColor: 'border-[var(--danger)]/30'
+      color: 'text-[var(--ink-primary)]',
+      bgColor: 'bg-[var(--bg-elevated)]',
+      borderColor: 'border-[var(--border-default)]'
     }
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3 pb-4 border-b border-[var(--border-subtle)]">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30 flex items-center justify-center">
-          <GitBranch className="w-5 h-5 text-blue-500" />
+    <div className="glass-panel rounded-xl overflow-hidden">
+      {/* Header - Monochromatic */}
+      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+          <GitBranch className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--ink-tertiary)]" />
         </div>
         <div>
-          <h3 className="text-section text-[var(--ink-primary)]">Scenario Analysis</h3>
-          <p className="text-caption text-[var(--ink-tertiary)]">Bull, bear, and base case projections</p>
+          <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Scenario Analysis</h3>
+          <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Bull, bear, and base case projections</p>
         </div>
       </div>
+
+      {/* Content */}
+      <div className="p-4 sm:p-6 space-y-6">
 
       {/* Scenario Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -203,25 +208,25 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
         ))}
       </div>
 
-      {/* Comparison Stats */}
+      {/* Comparison Stats - Monochromatic */}
       <div className="glass-panel-subtle rounded-xl p-4">
         <h4 className="text-sm font-medium text-[var(--ink-primary)] mb-3">Scenario Comparison</h4>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-micro text-[var(--ink-tertiary)]">Bull vs Base</div>
-            <div className="text-lg font-semibold text-[var(--success)]">
+            <div className="text-lg font-semibold text-[var(--ink-primary)]">
               {formatPercent(scenarios.comparison.bullVsBase)}
             </div>
           </div>
           <div>
             <div className="text-micro text-[var(--ink-tertiary)]">Bear vs Base</div>
-            <div className="text-lg font-semibold text-[var(--danger)]">
+            <div className="text-lg font-semibold text-[var(--ink-primary)]">
               {formatPercent(scenarios.comparison.bearVsBase)}
             </div>
           </div>
           <div>
             <div className="text-micro text-[var(--ink-tertiary)]">Bull-Bear Spread</div>
-            <div className="text-lg font-semibold text-[var(--ink-primary)]">
+            <div className="text-lg font-semibold text-[var(--accent-primary)]">
               {formatCurrency(scenarios.comparison.spread)}
             </div>
           </div>
@@ -236,14 +241,14 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
         </div>
       </div>
 
-      {/* Stress Tests Collapsible */}
+      {/* Stress Tests Collapsible - Monochromatic */}
       <div className="glass-panel-subtle rounded-xl overflow-hidden">
         <button
           onClick={() => setShowStressTests(!showStressTests)}
           className="w-full flex items-center justify-between p-4 hover:bg-[var(--bg-elevated)] transition-colors"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-orange-500" />
+            <AlertTriangle className="w-4 h-4 text-[var(--ink-tertiary)]" />
             <span className="text-sm font-medium text-[var(--ink-primary)]">Historical Stress Tests</span>
           </div>
           {showStressTests ? (
@@ -262,7 +267,7 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
                   <div className="text-micro text-[var(--ink-tertiary)]">{test.description}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-medium text-[var(--danger)]">
+                  <div className="text-sm font-medium text-[var(--ink-primary)]">
                     {test.impactPercentage.toFixed(0)}%
                   </div>
                   <div className="text-micro text-[var(--ink-faint)]">
@@ -273,6 +278,7 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   );
