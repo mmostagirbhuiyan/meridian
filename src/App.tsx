@@ -1345,9 +1345,33 @@ function App() {
           </section>
         )}
 
+        {/* Professional Disclaimer */}
+        <div className="bg-[var(--bg-soft)] border-t border-[var(--border-subtle)] mt-20">
+          <div className="max-w-5xl mx-auto px-6 py-12">
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6 gap-2">
+              <h4 className="text-xs font-bold text-[var(--ink-primary)] uppercase tracking-[0.15em] opacity-80">Important Disclosures</h4>
+              <span className="text-[9px] text-[var(--ink-faint)] uppercase tracking-[0.2em] font-medium hidden md:block">For Educational Purposes Only</span>
+            </div>
+            <div className="text-[11px] leading-relaxed space-y-4 text-[var(--ink-tertiary)]">
+              <p>
+                This model is provided for informational and educational purposes only. It is not intended as investment, tax, or financial advice, nor does it constitute a recommendation to buy or sell any security or make any investment decision. Past performance is not indicative of future results.
+              </p>
+              <p>
+                The projections presented are hypothetical in nature and based on simplified assumptions that may not reflect actual market conditions. Investment returns, property values, and account balances are subject to market volatility and economic factors beyond the scope of this model. Real estate investments involve risks including potential loss of principal, illiquidity, and market fluctuations.
+              </p>
+              <p>
+                Actual results will vary based on market conditions, inflation, tax law changes, contribution limits, withdrawal rules, transaction costs, and numerous other factors not fully captured in this model. Retirement account rules (401k, Roth IRA, HSA) are subject to IRS regulations that may change.
+              </p>
+              <p className="pt-4 border-t border-[var(--border-subtle)] text-[var(--ink-faint)] italic">
+                Before making any investment decisions, consult with qualified financial, tax, and legal advisors. This tool does not constitute an offer or solicitation in any jurisdiction where such activities would be unlawful.
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Footer */}
-        <footer className="border-t border-[var(--border-subtle)] mt-20">
-          <div className="max-w-6xl mx-auto px-6 py-16">
+        <footer className="border-t border-[var(--border-subtle)]">
+          <div className="max-w-6xl mx-auto px-6 py-12">
             <div className="flex flex-col items-center text-center">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
@@ -1356,14 +1380,14 @@ function App() {
                 <span className="text-lg font-semibold text-[var(--ink-primary)]">Multi Fund Model</span>
               </div>
 
-              <div className="flex gap-8 text-caption text-[var(--ink-tertiary)] mb-8">
+              <div className="flex gap-8 text-caption text-[var(--ink-tertiary)] mb-6">
                 <button onClick={() => setShowPrivacyModal(true)} className="hover:text-[var(--ink-primary)] transition-colors">Privacy</button>
                 <span className="text-[var(--border-emphasis)]">|</span>
                 <a href="mailto:contact@example.com" className="hover:text-[var(--ink-primary)] transition-colors">Contact</a>
               </div>
 
               <p className="text-micro text-[var(--ink-faint)]">
-                &copy; {new Date().getFullYear()} Multi-Fund Model. All projections are estimates.
+                &copy; {new Date().getFullYear()} Multi-Fund Model. All projections are estimates and not guarantees.
               </p>
             </div>
           </div>
