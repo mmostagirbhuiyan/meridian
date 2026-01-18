@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PrintReport from './components/PrintReport';
-import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap } from 'lucide-react';
+import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch } from 'lucide-react';
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
@@ -19,6 +19,10 @@ import SummaryCards from './components/SummaryCards';
 import MonteCarloCard from './components/MonteCarloCard';
 import ResultsTable from './components/ResultsTable';
 import AggregateSummary from './components/AggregateSummary';
+import FIREDashboard from './components/FIREDashboard';
+import RiskDashboard from './components/RiskDashboard';
+import ScenarioAnalysis from './components/ScenarioAnalysis';
+import GoalTracker from './components/GoalTracker';
 import { calculateREIT } from './logic/reitCalculator';
 import { calculateRothIRA } from './logic/rothCalculator';
 import { calculate401k } from './logic/k401Calculator';
@@ -140,6 +144,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
+  const [analysisTab, setAnalysisTab] = useState<'fire' | 'risk' | 'scenarios' | 'goals'>('fire');
   const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>(() => {
     const stored = localStorage.getItem('calculatorType');
     if (stored === 'reit' || stored === 'roth' || stored === 'k401' || stored === 'brokerage' || stored === 'hsa') {
@@ -1088,6 +1093,130 @@ function App() {
 
                   {/* Results Table */}
                   <ResultsTable results={results.detailedAnalysis} calculatorType={calculatorType} />
+                </div>
+              </div>
+
+              {/* Advanced Analysis Section */}
+              <div className="mt-8 sm:mt-16">
+                <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+                  <div className="w-1 sm:w-1.5 h-10 sm:h-12 rounded-full bg-gradient-to-b from-purple-500 to-transparent"></div>
+                  <div>
+                    <h2 className="text-xl sm:text-headline text-[var(--ink-primary)]">Advanced Analysis</h2>
+                    <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Deep-dive financial planning tools</p>
+                  </div>
+                </div>
+
+                {/* Analysis Tab Selector */}
+                <div className="flex flex-wrap gap-2 mb-6 sm:mb-8">
+                  {[
+                    { key: 'fire', label: 'FIRE Calculator', icon: Flame },
+                    { key: 'risk', label: 'Risk Dashboard', icon: Shield },
+                    { key: 'scenarios', label: 'Scenario Analysis', icon: GitBranch },
+                    { key: 'goals', label: 'Goal Tracker', icon: Target },
+                  ].map(({ key, label, icon: Icon }) => (
+                    <button
+                      key={key}
+                      onClick={() => setAnalysisTab(key as typeof analysisTab)}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                        analysisTab === key
+                          ? 'bg-[var(--accent-primary)] text-white shadow-lg'
+                          : 'bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-input)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span className="hidden sm:inline">{label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Analysis Content */}
+                <div className="glass-panel rounded-[var(--radius-xl)] overflow-hidden">
+                  <div className="p-4 sm:p-8">
+                    {analysisTab === 'fire' && (
+                      <FIREDashboard
+                        portfolioValue={results.portfolioValue || results.netEquity}
+                        annualContribution={
+                          calculatorType === 'reit' ? 0 :
+                          calculatorType === 'roth' ? rothFormData.annualContribution :
+                          calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualContribution :
+                          hsaFormData.annualContribution
+                        }
+                        expectedReturn={
+                          calculatorType === 'reit' ? reitFormData.appreciationRate :
+                          calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                          calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          hsaFormData.annualGrowthRate
+                        }
+                        annualExpenses={50000}
+                        currentAge={30}
+                      />
+                    )}
+
+                    {analysisTab === 'risk' && (
+                      <RiskDashboard
+                        portfolioValue={results.portfolioValue || results.netEquity}
+                        expectedReturn={
+                          calculatorType === 'reit' ? reitFormData.appreciationRate :
+                          calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                          calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          hsaFormData.annualGrowthRate
+                        }
+                        volatility={
+                          riskVolatility[
+                            (calculatorType === 'roth' ? rothFormData.riskProfile :
+                            calculatorType === 'k401' ? k401FormData.riskProfile :
+                            calculatorType === 'brokerage' ? brokerageFormData.riskProfile :
+                            calculatorType === 'hsa' ? hsaFormData.riskProfile : 'medium') as RiskLevel
+                          ] * 100
+                        }
+                        years={currentYears}
+                      />
+                    )}
+
+                    {analysisTab === 'scenarios' && (
+                      <ScenarioAnalysis
+                        initialBalance={results.initialInvestment}
+                        annualContribution={
+                          calculatorType === 'reit' ? 0 :
+                          calculatorType === 'roth' ? rothFormData.annualContribution :
+                          calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualContribution :
+                          hsaFormData.annualContribution
+                        }
+                        expectedReturn={
+                          calculatorType === 'reit' ? reitFormData.appreciationRate :
+                          calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                          calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          hsaFormData.annualGrowthRate
+                        }
+                        years={currentYears}
+                      />
+                    )}
+
+                    {analysisTab === 'goals' && (
+                      <GoalTracker
+                        portfolioValue={results.portfolioValue || results.netEquity}
+                        annualContribution={
+                          calculatorType === 'reit' ? 0 :
+                          calculatorType === 'roth' ? rothFormData.annualContribution :
+                          calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualContribution :
+                          hsaFormData.annualContribution
+                        }
+                        expectedReturn={
+                          calculatorType === 'reit' ? reitFormData.appreciationRate :
+                          calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                          calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          hsaFormData.annualGrowthRate
+                        }
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
