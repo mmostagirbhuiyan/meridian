@@ -325,34 +325,35 @@ function App() {
         const calculatedResults = calculateRothIRA(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance,
+          initialBalance: newFormData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualGrowthRate,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel],
+          expectedReturn: newFormData.annualGrowthRate || 7,
+          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50[mc.p50.length - 1];
-        const totalInvested = newFormData.initialBalance + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
+        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
           portfolioValue: finalMedian,
           netEquity: finalMedian,
           roi: totalInvested > 0 ? ((finalMedian - totalInvested) / totalInvested) * 100 : 0,
           annualizedReturn:
-            newFormData.initialBalance > 0
-              ? (Math.pow(finalMedian / newFormData.initialBalance, 1 / mc.p50.length) - 1) * 100
+            totalInvested > 0 && yearsCount > 0
+              ? (Math.pow(finalMedian / totalInvested, 1 / yearsCount) - 1) * 100
               : 0,
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
         const probability =
-          newFormData.target
+          newFormData.target && mc.finalValues.length > 0
             ? (mc.finalValues.filter(v => v >= newFormData.target).length / mc.finalValues.length) * 100
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance,
+          initialInvestment: newFormData.initialBalance || 0,
           totalInvested,
-          rangeLow: mc.p10[mc.p10.length - 1],
-          rangeHigh: mc.p90[mc.p90.length - 1],
+          rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
+          rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
           goalProbability: probability,
           portfolioMetrics: {
             portfolioComposition: {
@@ -376,21 +377,22 @@ function App() {
         const calculatedResults = calculateBrokerage(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance,
+          initialBalance: newFormData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualReturnRate,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel],
+          expectedReturn: newFormData.annualReturnRate || 7,
+          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50[mc.p50.length - 1];
-        const totalInvested = newFormData.initialBalance + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
+        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
           portfolioValue: finalMedian,
           netEquity: finalMedian,
           roi: totalInvested > 0 ? ((finalMedian - totalInvested) / totalInvested) * 100 : 0,
           annualizedReturn:
-            newFormData.initialBalance > 0
-              ? (Math.pow(finalMedian / newFormData.initialBalance, 1 / mc.p50.length) - 1) * 100
+            totalInvested > 0 && yearsCount > 0
+              ? (Math.pow(finalMedian / totalInvested, 1 / yearsCount) - 1) * 100
               : 0,
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
@@ -400,10 +402,10 @@ function App() {
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance,
+          initialInvestment: newFormData.initialBalance || 0,
           totalInvested,
-          rangeLow: mc.p10[mc.p10.length - 1],
-          rangeHigh: mc.p90[mc.p90.length - 1],
+          rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
+          rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
           goalProbability: probability,
           portfolioMetrics: {
             portfolioComposition: {
@@ -427,21 +429,22 @@ function App() {
         const calculatedResults = calculateHSA(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance,
+          initialBalance: newFormData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualGrowthRate,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel],
+          expectedReturn: newFormData.annualGrowthRate || 7,
+          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50[mc.p50.length - 1];
-        const totalInvested = newFormData.initialBalance + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
+        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
           portfolioValue: finalMedian,
           netEquity: finalMedian,
           roi: totalInvested > 0 ? ((finalMedian - totalInvested) / totalInvested) * 100 : 0,
           annualizedReturn:
-            newFormData.initialBalance > 0
-              ? (Math.pow(finalMedian / newFormData.initialBalance, 1 / mc.p50.length) - 1) * 100
+            totalInvested > 0 && yearsCount > 0
+              ? (Math.pow(finalMedian / totalInvested, 1 / yearsCount) - 1) * 100
               : 0,
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
@@ -451,10 +454,10 @@ function App() {
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance,
+          initialInvestment: newFormData.initialBalance || 0,
           totalInvested,
-          rangeLow: mc.p10[mc.p10.length - 1],
-          rangeHigh: mc.p90[mc.p90.length - 1],
+          rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
+          rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
           goalProbability: probability,
           portfolioMetrics: {
             portfolioComposition: {
@@ -478,21 +481,22 @@ function App() {
         const calculatedResults = calculate401k(newFormData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance,
+          initialBalance: newFormData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualReturnRate,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel],
+          expectedReturn: newFormData.annualReturnRate || 7,
+          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50[mc.p50.length - 1];
-        const totalInvested = newFormData.initialBalance + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
+        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
           portfolioValue: finalMedian,
           netEquity: finalMedian,
           roi: totalInvested > 0 ? ((finalMedian - totalInvested) / totalInvested) * 100 : 0,
           annualizedReturn:
-            newFormData.initialBalance > 0
-              ? (Math.pow(finalMedian / newFormData.initialBalance, 1 / mc.p50.length) - 1) * 100
+            totalInvested > 0 && yearsCount > 0
+              ? (Math.pow(finalMedian / totalInvested, 1 / yearsCount) - 1) * 100
               : 0,
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
@@ -502,10 +506,10 @@ function App() {
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance,
+          initialInvestment: newFormData.initialBalance || 0,
           totalInvested,
-          rangeLow: mc.p10[mc.p10.length - 1],
-          rangeHigh: mc.p90[mc.p90.length - 1],
+          rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
+          rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
           goalProbability: probability,
           portfolioMetrics: {
             portfolioComposition: {
@@ -891,27 +895,26 @@ function App() {
                   </div>
                 </div>
 
-                {/* Calculator Card - Sidebar Version */}
+                {/* Calculator Card - Sidebar Version - Compact */}
                 <div className="relative group">
-                  <div className="relative glass-panel-elevated rounded-[var(--radius-xl)] overflow-hidden border-[var(--border-default)]">
+                  <div className="relative glass-panel-elevated rounded-xl overflow-hidden border-[var(--border-default)]">
                     {/* Animated top border */}
                     <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-primary)]/50 to-transparent" />
 
-                    {/* Card Header - Compact */}
-                    <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center gap-3 relative overflow-hidden">
+                    {/* Card Header - Ultra Compact */}
+                    <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center gap-2 relative overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/5 to-transparent" />
-                      <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center shrink-0"
-                        style={{ boxShadow: '0 4px 16px rgba(79, 143, 234, 0.12)' }}>
-                        <CurrentIcon className="w-5 h-5 text-[var(--accent-primary)]" />
+                      <div className="relative w-7 h-7 rounded-lg bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center shrink-0">
+                        <CurrentIcon className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                       </div>
                       <div className="min-w-0 relative">
-                        <h2 className="text-base font-semibold text-[var(--ink-primary)] truncate tracking-tight">{calculatorMeta[calculatorType].title}</h2>
-                        <p className="text-xs text-[var(--ink-tertiary)] truncate">{calculatorMeta[calculatorType].subtitle}</p>
+                        <h2 className="text-xs font-semibold text-[var(--ink-primary)] truncate">{calculatorMeta[calculatorType].title}</h2>
+                        <p className="text-[10px] text-[var(--ink-tertiary)] truncate">{calculatorMeta[calculatorType].subtitle}</p>
                       </div>
                     </div>
 
-                    {/* Form Area */}
-                    <div className="p-5 relative">
+                    {/* Form Area - Compact */}
+                    <div className="p-3 relative">
                       <div className="relative">
                         {calculatorType === 'reit' ? <CalculatorForm onSubmit={handleCalculate} initialData={reitFormData} /> :
                           calculatorType === 'roth' ? <RothIRAForm onSubmit={handleCalculate} initialData={rothFormData} /> :

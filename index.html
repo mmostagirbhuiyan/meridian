@@ -28,8 +28,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <!-- Inter + JetBrains Mono - Professional typography -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Space Grotesk + Outfit - Techy, fintech-forward typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -100,18 +100,25 @@
 
     /* Font feature settings for professional typography */
     html {
-      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01', 'case';
+      font-feature-settings: 'ss01', 'ss02';
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-base);
       color: var(--ink-primary);
       line-height: 1.5;
       letter-spacing: -0.01em;
+    }
+
+    /* Space Grotesk for headings and numbers - the star of the show */
+    h1, h2, h3, h4, h5, h6,
+    .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      letter-spacing: -0.02em;
     }
 
     /* Selection color */
@@ -174,13 +181,15 @@
       appearance: textfield !important;
     }
 
-    /* Tabular numerals for data */
+    /* Tabular numerals for data - Space Grotesk shines here */
     .font-tabular {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
       font-feature-settings: 'tnum' 1;
+      letter-spacing: -0.02em;
     }
 
-    /* Monospace for financial values */
+    /* Monospace for code/technical values */
     .font-mono-data {
       font-family: 'JetBrains Mono', 'SF Mono', monospace;
       font-variant-numeric: tabular-nums slashed-zero;

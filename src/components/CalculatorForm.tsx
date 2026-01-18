@@ -53,20 +53,19 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-10">
-      {/* Investment Parameters Section */}
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Investment Parameters Section - Compact */}
       <div>
-        <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center shrink-0">
-            <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)]" />
+        <div className="flex items-center gap-2 pb-2 border-b border-[var(--border-subtle)]">
+          <div className="w-6 h-6 rounded-md bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center shrink-0">
+            <DollarSign className="w-3 h-3 text-[var(--accent-primary)]" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Investment Parameters</h3>
-            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Core investment assumptions</p>
+            <h3 className="text-[10px] font-medium text-[var(--ink-primary)]">Investment Parameters</h3>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6 pt-4 sm:pt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2 pt-2">
           <div>
             <label className="label-base">Down Payment</label>
             <div className="relative">
@@ -142,19 +141,18 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
         </div>
       </div>
 
-      {/* Refinancing Parameters Section */}
+      {/* Refinancing Parameters Section - Compact */}
       <div>
-        <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--success)]/10 border border-[var(--success)]/20 flex items-center justify-center shrink-0">
-            <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--success)]" />
+        <div className="flex items-center gap-2 pb-2 border-b border-[var(--border-subtle)]">
+          <div className="w-6 h-6 rounded-md bg-[var(--success)]/10 border border-[var(--success)]/20 flex items-center justify-center shrink-0">
+            <RefreshCw className="w-3 h-3 text-[var(--success)]" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Refinancing Strategy</h3>
-            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Cash-out refinancing configuration</p>
+            <h3 className="text-[10px] font-medium text-[var(--ink-primary)]">Refinancing Strategy</h3>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6 pt-4 sm:pt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2 pt-2">
           <div>
             <label className="label-base">Max Refi LTV</label>
             <div className="relative">
@@ -219,21 +217,20 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
         </div>
       </div>
 
-      {/* Rental Yield Section */}
+      {/* Rental Yield Section - Compact */}
       <div>
-        <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--warning)]/10 border border-[var(--warning)]/20 flex items-center justify-center shrink-0">
-            <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--warning)]" />
+        <div className="flex items-center gap-2 pb-2 border-b border-[var(--border-subtle)]">
+          <div className="w-6 h-6 rounded-md bg-[var(--warning)]/10 border border-[var(--warning)]/20 flex items-center justify-center shrink-0">
+            <Building2 className="w-3 h-3 text-[var(--warning)]" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">Rental Performance</h3>
-            <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Income and expense modeling</p>
+            <h3 className="text-[10px] font-medium text-[var(--ink-primary)]">Rental Performance</h3>
           </div>
         </div>
 
-        <div className="pt-4 sm:pt-6">
+        <div className="pt-2">
           {/* Mode Toggle */}
-          <div className="mb-4 sm:mb-6">
+          <div className="mb-3">
             <div className="tab-container inline-flex">
               <button
                 type="button"
@@ -253,7 +250,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
           </div>
 
           {formData.yieldMode === 'itemized' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2">
               <div>
                 <label className="label-base">Gross Rental Yield</label>
                 <div className="relative">
@@ -364,24 +361,21 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
         </div>
       </div>
 
-      {/* Info Alert */}
-      <div className="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 glass-panel-subtle rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)]">
-        <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)] mt-0.5 shrink-0" />
-        <div>
-          <p className="text-xs sm:text-caption font-medium text-[var(--ink-primary)] mb-1">Modeling Approach</p>
-          <p className="text-xs sm:text-caption text-[var(--ink-tertiary)] leading-relaxed">
-            The initial property value is assumed to be 5X your initial cash investment. Closing costs (4%) are financed through the initial mortgage, preserving initial cash for future acquisitions.
-          </p>
-        </div>
+      {/* Info Alert - Compact */}
+      <div className="flex items-start gap-2 p-2.5 glass-panel-subtle rounded-lg">
+        <AlertCircle className="w-3.5 h-3.5 text-[var(--accent-primary)] mt-0.5 shrink-0" />
+        <p className="text-[10px] text-[var(--ink-tertiary)] leading-relaxed">
+          Property value = 5X initial cash. Closing costs financed via mortgage.
+        </p>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-[var(--border-subtle)]">
-        <button type="submit" className="btn-primary flex-1 h-11 sm:h-12 text-sm sm:text-base">
-          <span>Run Projection</span>
-          <ChevronRight className="w-4 h-4" />
+      {/* Action Buttons - Compact */}
+      <div className="flex gap-2 pt-3 border-t border-[var(--border-subtle)]">
+        <button type="submit" className="btn-primary flex-1 h-9 text-xs">
+          <span>Calculate</span>
+          <ChevronRight className="w-3.5 h-3.5" />
         </button>
-        <button type="button" onClick={handleReset} className="btn-secondary px-4 sm:px-6 h-11 sm:h-12 text-sm sm:text-base">
+        <button type="button" onClick={handleReset} className="btn-secondary px-3 h-9 text-xs">
           Reset
         </button>
       </div>

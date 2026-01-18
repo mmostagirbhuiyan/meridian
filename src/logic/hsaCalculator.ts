@@ -16,9 +16,13 @@ export function calculateHSA(inputs: HSAInputs): { results: YearlyResult[]; summ
   let totalWithdrawals = 0;
   const results: YearlyResult[] = [];
   for (let year = 1; year <= years; year++) {
-    balance = (balance + annualContribution - annualMedicalExpenses) * (1 + annualGrowthRate / 100);
+    // Add contribution first
+    const availableFunds = balance + annualContribution;
+    // Only withdraw what's available (can't go negative)
+    const actualWithdrawal = Math.min(annualMedicalExpenses, Math.max(0, availableFunds));
+    balance = (availableFunds - actualWithdrawal) * (1 + annualGrowthRate / 100);
     totalContributions += annualContribution;
-    totalWithdrawals += annualMedicalExpenses;
+    totalWithdrawals += actualWithdrawal;
     const invested = initialBalance + totalContributions;
     const roi = invested > 0 ? ((balance + totalWithdrawals - invested) / invested) * 100 : 0;
     results.push({
@@ -37,7 +41,9 @@ export function calculateHSA(inputs: HSAInputs): { results: YearlyResult[]; summ
   const final = results[results.length - 1];
   const totalInvested = initialBalance + totalContributions;
   const roiFinal = totalInvested > 0 ? ((final.netEquity + totalWithdrawals - totalInvested) / totalInvested) * 100 : 0;
-  const annualizedReturn = initialBalance > 0 ? (Math.pow(final.netEquity / initialBalance, 1 / years) - 1) * 100 : 0;
+  // Use totalInvested as base, including withdrawals as realized value
+  const totalValue = final.netEquity + totalWithdrawals;
+  const annualizedReturn = totalInvested > 0 ? (Math.pow(totalValue / totalInvested, 1 / years) - 1) * 100 : 0;
   const summary: REITCalculatorSummary = {
     propertyCount: 0,
     portfolioValue: final.netEquity,

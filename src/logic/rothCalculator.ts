@@ -35,7 +35,8 @@ export function calculateRothIRA(inputs: RothIRAInputs): { results: YearlyResult
   const afterTax = final.totalValue;
   const totalInvested = initialBalance + totalContributions;
   const roiAfterTax = totalInvested > 0 ? ((afterTax - totalInvested) / totalInvested) * 100 : 0;
-  const annualizedReturn = initialBalance > 0 ? (Math.pow(afterTax / initialBalance, 1 / years) - 1) * 100 : 0;
+  // Use totalInvested as base to handle cases where initialBalance is 0
+  const annualizedReturn = totalInvested > 0 ? (Math.pow(afterTax / totalInvested, 1 / years) - 1) * 100 : 0;
   const summary: REITCalculatorSummary = {
     propertyCount: 0,
     portfolioValue: afterTax,

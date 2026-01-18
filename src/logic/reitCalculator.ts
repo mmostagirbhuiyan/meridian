@@ -84,12 +84,15 @@ export function calculateREIT(inputs: REITCalculatorInputs): {
     netRentalYield = inputs.netRentalYield / 100;
   }
 
-  const initialPropertyValue = initialCash * 5;
+  // Target property value is based on down payment - a single property purchase uses
+  // the down payment percentage of available cash. This allows buying multiple properties
+  // if the user has more initial cash.
+  const targetPropertyValue = 250000; // Standard target property value
   const monthlyAppreciation = Math.pow(1 + appreciationRate, 1 / 12) - 1;
   const results: YearlyResult[] = [];
   let currentCash = initialCash;
   let properties: any[] = [];
-  let totalInvestment = initialCash;
+  let totalInvestment = 0;
   let totalRefiCashOut = 0;
   let monthlyResults = {
     totalValue: 0,
@@ -103,24 +106,56 @@ export function calculateREIT(inputs: REITCalculatorInputs): {
     action: ''
   };
 
-  // Initial property acquisition (month 0)
-  const initialDownPayment = initialPropertyValue * downPaymentPct;
-  const closingCosts = initialPropertyValue * closingCostsPct;
-  const initialMortgage = initialPropertyValue + closingCosts;
-  const initialInvestment = initialCash;
+  // Buy as many initial properties as we can afford with initial cash
+  const perPropertyDownPayment = targetPropertyValue * downPaymentPct;
+  const perPropertyClosingCosts = targetPropertyValue * closingCostsPct;
+  const perPropertyTotalCost = perPropertyDownPayment + perPropertyClosingCosts;
+  const initialPropertyCount = Math.min(25, Math.floor(initialCash / perPropertyTotalCost));
 
-  properties.push({
-    id: 1,
-    purchaseValue: initialPropertyValue,
-    currentValue: initialPropertyValue,
-    originalLoan: initialMortgage,
-    currentLoan: initialMortgage,
-    purchaseMonth: 0,
-    lastRefiMonth: -1,
-    loanStartMonth: 0,
-    monthlyPayment: calculateMonthlyPayment(initialMortgage, mortgageRate, 30),
-    basis: initialPropertyValue
-  });
+  if (initialPropertyCount >= 1) {
+    for (let i = 0; i < initialPropertyCount; i++) {
+      const propertyMortgage = targetPropertyValue - perPropertyDownPayment;
+      currentCash -= perPropertyTotalCost;
+      totalInvestment += perPropertyTotalCost;
+
+      properties.push({
+        id: i + 1,
+        purchaseValue: targetPropertyValue,
+        currentValue: targetPropertyValue,
+        originalLoan: propertyMortgage,
+        currentLoan: propertyMortgage,
+        purchaseMonth: 0,
+        lastRefiMonth: -1,
+        loanStartMonth: 0,
+        monthlyPayment: calculateMonthlyPayment(propertyMortgage, mortgageRate, 30),
+        basis: targetPropertyValue
+      });
+    }
+  } else {
+    // If can't afford a full property, buy one property with whatever we have
+    // (higher LTV scenario)
+    const propertyValue = initialCash / (downPaymentPct + closingCostsPct);
+    const downPayment = propertyValue * downPaymentPct;
+    const closingCost = propertyValue * closingCostsPct;
+    const mortgage = propertyValue - downPayment;
+    currentCash = 0;
+    totalInvestment = initialCash;
+
+    properties.push({
+      id: 1,
+      purchaseValue: propertyValue,
+      currentValue: propertyValue,
+      originalLoan: mortgage,
+      currentLoan: mortgage,
+      purchaseMonth: 0,
+      lastRefiMonth: -1,
+      loanStartMonth: 0,
+      monthlyPayment: calculateMonthlyPayment(mortgage, mortgageRate, 30),
+      basis: propertyValue
+    });
+  }
+
+  const initialInvestment = initialCash; // Store for annualized return calc
 
   // Simulate the specified number of months
   for (let month = 1; month <= years * 12; month++) {
@@ -187,18 +222,19 @@ export function calculateREIT(inputs: REITCalculatorInputs): {
     });
     currentCash += refiCashOut;
     totalRefiCashOut += refiCashOut;
-    const currentPropertyValue = initialPropertyValue * Math.pow(1 + appreciationRate, (month - 1) / 12);
-    const requiredDownPayment = currentPropertyValue * downPaymentPct;
-    const acquisitionClosingCosts = currentPropertyValue * closingCostsPct;
+    // New properties cost is based on appreciated target property value
+    const currentTargetValue = targetPropertyValue * Math.pow(1 + appreciationRate, (month - 1) / 12);
+    const requiredDownPayment = currentTargetValue * downPaymentPct;
+    const acquisitionClosingCosts = currentTargetValue * closingCostsPct;
     const totalAcquisitionCost = requiredDownPayment + acquisitionClosingCosts;
     if (currentCash >= totalAcquisitionCost && properties.length < 25) {
-      let newMortgage = currentPropertyValue - requiredDownPayment;
+      let newMortgage = currentTargetValue - requiredDownPayment;
       currentCash -= totalAcquisitionCost;
       totalInvestment += totalAcquisitionCost;
       properties.push({
         id: properties.length + 1,
-        purchaseValue: currentPropertyValue,
-        currentValue: currentPropertyValue,
+        purchaseValue: currentTargetValue,
+        currentValue: currentTargetValue,
         originalLoan: newMortgage,
         currentLoan: newMortgage,
         purchaseMonth: month,
@@ -245,8 +281,9 @@ export function calculateREIT(inputs: REITCalculatorInputs): {
   const finalResult = results[results.length - 1];
   const totalReturns = finalResult.netEquity + finalResult.cashBalance - totalInvestment;
   const finalValue = finalResult.netEquity + finalResult.cashBalance;
-  const annualizedReturn = initialInvestment > 0 ?
-    (Math.pow(finalValue / initialInvestment, 1 / years) - 1) * 100 : 0;
+  // Use totalInvestment as base for more accurate annualized return
+  const annualizedReturn = totalInvestment > 0 ?
+    (Math.pow(finalValue / totalInvestment, 1 / years) - 1) * 100 : 0;
   const summary: REITCalculatorSummary = {
     propertyCount: finalResult.propertyCount,
     portfolioValue: finalResult.totalValue,

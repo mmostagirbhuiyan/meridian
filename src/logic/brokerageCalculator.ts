@@ -68,10 +68,13 @@ export function calculateBrokerage(inputs: BrokerageInputs): { results: YearlyRe
   }
 
   const final = results[results.length - 1];
-  const afterTax = balance * (1 - taxRate / 100);
   const totalInvested = initialBalance + totalContributions;
+  // Capital gains tax only applies to gains, not the principal/contributions
+  const gains = Math.max(0, balance - totalInvested);
+  const afterTax = totalInvested + gains * (1 - taxRate / 100);
   const roi = totalInvested > 0 ? ((afterTax - totalInvested) / totalInvested) * 100 : 0;
-  const annualizedReturn = initialBalance > 0 ? (Math.pow(afterTax / initialBalance, 1 / years) - 1) * 100 : 0;
+  // Use totalInvested as base to handle cases where initialBalance is 0
+  const annualizedReturn = totalInvested > 0 ? (Math.pow(afterTax / totalInvested, 1 / years) - 1) * 100 : 0;
   const summary: REITCalculatorSummary = {
     propertyCount: 0,
     portfolioValue: afterTax,

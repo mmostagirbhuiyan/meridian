@@ -31,8 +31,8 @@ ChartJS.register(
 const dpr = typeof window !== 'undefined' ? Math.max(window.devicePixelRatio || 1, 2) : 2;
 ChartJS.defaults.devicePixelRatio = dpr;
 
-// Set global font defaults for better rendering
-ChartJS.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
+// Set global font defaults - Space Grotesk for that techy fintech look
+ChartJS.defaults.font.family = "'Space Grotesk', 'Outfit', system-ui, sans-serif";
 ChartJS.defaults.font.weight = '500';
 
 // Disable animations for crisper appearance (optional, can remove if animations preferred)

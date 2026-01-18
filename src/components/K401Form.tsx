@@ -54,20 +54,20 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
-      {/* Section Header */}
-      <div className="flex items-center gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-[var(--border-subtle)]">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center shrink-0">
-          <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-primary)]" />
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Section Header - Compact */}
+      <div className="flex items-center gap-2 pb-3 border-b border-[var(--border-subtle)]">
+        <div className="w-7 h-7 rounded-lg bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center shrink-0">
+          <Briefcase className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
         </div>
         <div className="min-w-0">
-          <h3 className="text-sm sm:text-section text-[var(--ink-primary)]">401(k) Parameters</h3>
-          <p className="text-xs sm:text-caption text-[var(--ink-tertiary)]">Employer-sponsored plan settings</p>
+          <h3 className="text-xs font-medium text-[var(--ink-primary)]">401(k) Parameters</h3>
+          <p className="text-[10px] text-[var(--ink-tertiary)]">Employer-sponsored plan settings</p>
         </div>
       </div>
 
-      {/* Form Fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-4 sm:gap-y-6">
+      {/* Form Fields - Compact */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-3">
         <div>
           <label className="label-base">Initial Balance</label>
           <div className="relative">
@@ -211,13 +211,13 @@ const K401Form: React.FC<K401FormProps> = ({ onSubmit, initialData }) => {
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex gap-3 sm:gap-4 pt-4 sm:pt-6 border-t border-[var(--border-subtle)]">
-        <button type="submit" className="btn-primary flex-1 h-11 sm:h-12 text-sm sm:text-base">
-          <span>Generate Projection</span>
-          <ChevronRight className="w-4 h-4" />
+      {/* Action Buttons - Compact */}
+      <div className="flex gap-2 pt-3 border-t border-[var(--border-subtle)]">
+        <button type="submit" className="btn-primary flex-1 h-9 text-xs">
+          <span>Calculate</span>
+          <ChevronRight className="w-3.5 h-3.5" />
         </button>
-        <button type="button" onClick={handleReset} className="btn-secondary px-4 sm:px-6 h-11 sm:h-12 text-sm sm:text-base">
+        <button type="button" onClick={handleReset} className="btn-secondary px-3 h-9 text-xs">
           Reset
         </button>
       </div>
