@@ -1,8 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import PrintReport from './components/PrintReport';
 import ThemeToggle from './components/ThemeToggle';
-import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch, ChevronRight, Bot } from 'lucide-react';
-import AIAdvisor from './components/AIAdvisor';
+import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch, ChevronRight, Bot, Loader2 } from 'lucide-react';
+
+// Lazy load AIAdvisor to prevent WebLLM from being loaded on unsupported browsers
+const AIAdvisor = lazy(() => import('./components/AIAdvisor'));
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import {
@@ -1265,18 +1267,45 @@ function App() {
 
                   {/* AI Advisor Tab */}
                   {analysisTab === 'ai' && (
-                    <AIAdvisor
-                      portfolioData={{
-                        plans: savedPlans,
-                        results: [results],
-                        fireData: results.fireNumbers ? {
-                          portfolioValue: results.portfolioValue || results.netEquity,
-                          withdrawalRate: 4,
-                          annualIncome: (results.portfolioValue || results.netEquity) * 0.04,
-                          yearsToFire: results.fireNumbers.yearsToFire || 0,
-                        } : undefined,
-                      }}
-                    />
+                    <Suspense fallback={
+                      <div className="glass-panel rounded-xl overflow-hidden">
+                        <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+                            <Bot className="w-5 h-5 text-[var(--ink-tertiary)]" />
+                          </div>
+                          <div>
+                            <h3 className="text-section text-[var(--ink-primary)]">AI Financial Advisor</h3>
+                            <p className="text-caption text-[var(--ink-tertiary)]">Loading...</p>
+                          </div>
+                        </div>
+                        <div className="p-8 flex justify-center">
+                          <Loader2 className="w-8 h-8 text-[var(--accent-primary)] animate-spin" />
+                        </div>
+                      </div>
+                    }>
+                      <AIAdvisor
+                        calculatorType={calculatorType}
+                        portfolioData={{
+                          plans: savedPlans,
+                          results: [results],
+                          currentCalculator: {
+                            type: calculatorType,
+                            formData: calculatorType === 'reit' ? reitFormData
+                              : calculatorType === 'roth' ? rothFormData
+                              : calculatorType === 'k401' ? k401FormData
+                              : calculatorType === 'brokerage' ? brokerageFormData
+                              : hsaFormData,
+                            results: results,
+                          },
+                          fireData: results.fireNumbers ? {
+                            portfolioValue: results.portfolioValue || results.netEquity,
+                            withdrawalRate: 4,
+                            annualIncome: (results.portfolioValue || results.netEquity) * 0.04,
+                            yearsToFire: results.fireNumbers.yearsToFire || 0,
+                          } : undefined,
+                        }}
+                      />
+                    </Suspense>
                   )}
                 </div>
               </div>

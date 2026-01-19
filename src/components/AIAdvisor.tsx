@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Bot, Send, Loader2, AlertCircle, Sparkles, MessageCircle, Lightbulb, Monitor, Smartphone } from 'lucide-react';
 import { useWebLLM, ChatMessage } from '../hooks/useWebLLM';
-import { buildSystemPrompt, buildPortfolioContext, buildUserMessage, EXAMPLE_QUESTIONS, PortfolioContext } from '../utils/financialPrompts';
+import { buildSystemPrompt, buildPortfolioContext, buildUserMessage, getExampleQuestions, PortfolioContext, CalculatorType } from '../utils/financialPrompts';
 
 // Simple markdown parser for bold, italic, and lists
 const renderMarkdown = (text: string): React.ReactNode => {
@@ -70,6 +70,7 @@ const parseInlineMarkdown = (text: string): React.ReactNode => {
 
 interface AIAdvisorProps {
   portfolioData: PortfolioContext;
+  calculatorType?: CalculatorType;
 }
 
 interface DisplayMessage {
@@ -78,8 +79,9 @@ interface DisplayMessage {
   content: string;
 }
 
-const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
-  const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion, isSupported, isMobile } = useWebLLM();
+const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData, calculatorType }) => {
+  const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion, isSupported, isMobile, isChecking } = useWebLLM();
+  const exampleQuestions = getExampleQuestions(calculatorType);
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -89,6 +91,26 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
   const handleLoadModel = async () => {
     await loadModel();
   };
+
+  // Show loading while checking browser support
+  if (isChecking) {
+    return (
+      <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+            <Bot className="w-5 h-5 text-[var(--ink-tertiary)]" />
+          </div>
+          <div>
+            <h3 className="text-section text-[var(--ink-primary)]">AI Financial Advisor</h3>
+            <p className="text-caption text-[var(--ink-tertiary)]">Checking compatibility...</p>
+          </div>
+        </div>
+        <div className="p-8 flex justify-center">
+          <Loader2 className="w-8 h-8 text-[var(--accent-primary)] animate-spin" />
+        </div>
+      </div>
+    );
+  }
 
   const handleSendMessage = async (question?: string) => {
     const messageText = question || inputValue.trim();
@@ -141,8 +163,11 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
     }
   };
 
-  // Mobile device - show elegant desktop-only message
+  // Mobile device without WebGPU support - show elegant message
   if (isMobile && !isSupported) {
+    // Detect if iOS for specific messaging
+    const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
+
     return (
       <div className="glass-panel rounded-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
@@ -167,23 +192,26 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
           </div>
 
           <h3 className="text-lg font-semibold text-[var(--ink-primary)] mb-3">
-            Desktop Experience Required
+            {isIOS ? 'Safari on iOS 26+ Required' : 'Browser Update Required'}
           </h3>
 
           <p className="text-sm text-[var(--ink-secondary)] max-w-sm mx-auto mb-6 leading-relaxed">
-            The AI Advisor runs a powerful language model directly in your browser using WebGPU acceleration.
-            This feature requires desktop hardware to provide a smooth experience.
+            {isIOS
+              ? 'The AI Advisor requires WebGPU, which is available in Safari on iOS 26 and later. Please update your device or use a desktop browser.'
+              : 'The AI Advisor requires WebGPU acceleration. On Android, try Chrome or Edge. For the best experience, use a desktop browser.'}
           </p>
 
           <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
             <span className="text-sm text-[var(--ink-secondary)]">
-              Open on <span className="font-medium text-[var(--ink-primary)]">Chrome</span> or <span className="font-medium text-[var(--ink-primary)]">Edge</span> desktop
+              {isIOS
+                ? <>Update to <span className="font-medium text-[var(--ink-primary)]">iOS 26+</span> or use desktop</>
+                : <>Try <span className="font-medium text-[var(--ink-primary)]">Chrome</span> / <span className="font-medium text-[var(--ink-primary)]">Edge</span> on Android or desktop</>}
             </span>
           </div>
 
           <p className="text-xs text-[var(--ink-faint)] mt-6 max-w-xs mx-auto">
-            All other features work great on mobile. The AI Advisor is optimized for desktop performance.
+            All other features work great on your current browser.
           </p>
         </div>
       </div>
@@ -346,7 +374,7 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mx-auto">
-              {EXAMPLE_QUESTIONS.slice(0, 4).map((question) => (
+              {exampleQuestions.slice(0, 4).map((question) => (
                 <button
                   key={question}
                   onClick={() => handleSendMessage(question)}
