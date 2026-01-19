@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import PrintReport from './components/PrintReport';
 import ThemeToggle from './components/ThemeToggle';
-import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch, ChevronRight } from 'lucide-react';
+import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch, ChevronRight, Bot } from 'lucide-react';
+import AIAdvisor from './components/AIAdvisor';
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import { Plan, PlanResult } from './types';
@@ -24,6 +25,9 @@ import FIREDashboard from './components/FIREDashboard';
 import RiskDashboard from './components/RiskDashboard';
 import ScenarioAnalysis from './components/ScenarioAnalysis';
 import GoalTracker from './components/GoalTracker';
+import Toggle3DView from './components/3d/Toggle3DView';
+import PortfolioScene from './components/3d/PortfolioScene';
+import GrowthMountain from './components/3d/GrowthMountain';
 import { calculateREIT } from './logic/reitCalculator';
 import { calculateRothIRA } from './logic/rothCalculator';
 import { calculate401k } from './logic/k401Calculator';
@@ -145,7 +149,8 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
-  const [analysisTab, setAnalysisTab] = useState<'chart' | 'table' | 'fire' | 'risk' | 'scenarios' | 'goals'>('chart');
+  const [analysisTab, setAnalysisTab] = useState<'chart' | 'table' | 'fire' | 'risk' | 'scenarios' | 'goals' | 'ai'>('chart');
+  const [chartViewMode, setChartViewMode] = useState<'2d' | '3d'>('2d');
   const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>(() => {
     const stored = localStorage.getItem('calculatorType');
     if (stored === 'reit' || stored === 'roth' || stored === 'k401' || stored === 'brokerage' || stored === 'hsa') {
@@ -529,8 +534,8 @@ function App() {
           detailedAnalysis: calculatedResults.results,
         });
       }
-    } catch (error) {
-      console.error('Error calculating metrics:', error);
+    } catch {
+      // Calculation error - state unchanged
     } finally {
       setIsLoading(false);
       setLastCalculatedData(newFormData);
@@ -584,8 +589,8 @@ function App() {
         heightLeft -= pageHeight;
       }
       pdf.save('Financial_Report.pdf');
-    } catch (error) {
-      console.error('Error generating PDF report:', error);
+    } catch {
+      // PDF generation failed
     } finally {
       setShowReport(false);
     }
@@ -624,8 +629,8 @@ function App() {
         heightLeft -= pageHeight;
       }
       pdf.save('Combined_Report.pdf');
-    } catch (error) {
-      console.error('Error generating aggregate PDF:', error);
+    } catch {
+      // PDF generation failed
     } finally {
       setShowAggregateReport(false);
     }
@@ -1090,6 +1095,7 @@ function App() {
                       { key: 'risk', label: 'Risk', icon: Shield },
                       { key: 'scenarios', label: 'Scenarios', icon: GitBranch },
                       { key: 'goals', label: 'Goals', icon: Target },
+                      { key: 'ai', label: 'AI Advisor', icon: Bot },
                     ].map(({ key, label, icon: Icon }) => (
                       <button
                         key={key}
@@ -1109,8 +1115,26 @@ function App() {
                 <div className="p-4">
                   {/* Chart Tab */}
                   {analysisTab === 'chart' && (
-                    <div className="h-[320px]">
-                      <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
+                    <div>
+                      <div className="flex justify-end mb-3">
+                        <Toggle3DView mode={chartViewMode} onChange={setChartViewMode} />
+                      </div>
+                      {chartViewMode === '2d' ? (
+                        <div className="h-[320px]">
+                          <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
+                        </div>
+                      ) : (
+                        <div className="h-[400px] rounded-lg overflow-hidden">
+                          <PortfolioScene>
+                            <GrowthMountain
+                              data={{
+                                labels: results.portfolioMetrics?.monteCarlo?.labels || results.portfolioMetrics?.equityGrowth?.labels || [],
+                                values: results.portfolioMetrics?.monteCarlo?.p50 || results.portfolioMetrics?.equityGrowth?.values || [],
+                              }}
+                            />
+                          </PortfolioScene>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1216,6 +1240,22 @@ function App() {
                       }
                       />
                     </div>
+                  )}
+
+                  {/* AI Advisor Tab */}
+                  {analysisTab === 'ai' && (
+                    <AIAdvisor
+                      portfolioData={{
+                        plans: savedPlans,
+                        results: [results],
+                        fireData: results.fireNumbers ? {
+                          portfolioValue: results.portfolioValue || results.netEquity,
+                          withdrawalRate: 4,
+                          annualIncome: (results.portfolioValue || results.netEquity) * 0.04,
+                          yearsToFire: results.fireNumbers.yearsToFire || 0,
+                        } : undefined,
+                      }}
+                    />
                   )}
                 </div>
               </div>

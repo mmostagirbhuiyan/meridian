@@ -1,42 +1,51 @@
 # Contributing
 
-Thank you for your interest in improving Investment Analyzer! This guide outlines the recommended development workflow and contribution process.
+Guidelines for contributing to Investment Analyzer.
 
-## Local Development
+## Development Setup
 
-1. **Install Node.js 20** and clone the repository.
-2. Install dependencies with `npm install`.
-3. Start the dev server:
-   ```bash
-   npm run dev
-   ```
-   The app will be available at <http://localhost:5173>.
+Prerequisites: Node.js 20+
 
-Unit tests are run with Vitest. Execute all tests using:
+```bash
+git clone https://github.com/mmostagirbhuiyan/multi-fund-model.git
+cd multi-fund-model
+npm install
+npm run dev
+```
+
+The development server runs at `http://localhost:5173`.
+
+## Testing
+
+Run the test suite before submitting changes:
+
 ```bash
 npm test
 ```
 
-## Coding Guidelines
+Tests run automatically on pull requests via GitHub Actions.
 
-- Use TypeScript for all source files.
-- Keep components in `src/components` and core calculation logic in `src/logic`.
-- Follow the existing formatting and naming conventions. We recommend Prettier for code style consistency.
-- Include tests for new functionality in the `tests` directory.
+## Code Standards
 
-## Pull Requests
+- TypeScript for all source files
+- Components in `src/components/`, calculation logic in `src/logic/`
+- Follow existing formatting conventions
+- Include tests for new functionality
 
-1. Create a feature branch from `main`.
-2. Ensure `npm test` passes and the application builds with `npm run build` before opening a pull request.
-3. Provide a clear description of the change and reference any related issues.
-4. GitHub Actions will run tests automatically. Only merge when all checks succeed.
+## Pull Request Process
 
-## Updating ETF Data
+1. Create a feature branch from `main`
+2. Ensure `npm test` passes and `npm run build` succeeds
+3. Provide a clear description of changes
+4. Reference any related issues
+5. Wait for CI checks to pass before merging
 
-The repository includes a script (`scripts/update-etfs.js`) that fetches historical ETF performance data. A scheduled GitHub Action runs this script monthly, but you can run it locally if needed:
+## ETF Data Updates
+
+The ETF library updates monthly via GitHub Actions. To run manually:
+
 ```bash
 node ./scripts/update-etfs.js
 ```
-This will regenerate `src/data/etfLibrary.js` with the latest information.
 
-We welcome improvements, bug fixes and new calculators. Thanks for helping make Investment Analyzer better!
+This regenerates `src/data/etfLibrary.js`.

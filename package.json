@@ -13,8 +13,11 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
+    "@mlc-ai/web-llm": "^0.2.80",
     "@mui/icons-material": "^7.1.0",
     "@mui/material": "^7.1.0",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "@types/html2canvas": "^0.5.35",
     "chart.js": "^4.4.0",
     "html2canvas": "^1.4.1",
@@ -23,13 +26,17 @@
     "react-chartjs-2": "^5.2.0",
     "react-dom": "^18.2.0",
     "simple-statistics": "^7.8.8",
-    "yahoo-finance2": "^2.13.3"
+    "three": "^0.162.0",
+    "y-indexeddb": "^9.0.12",
+    "yahoo-finance2": "^2.13.3",
+    "yjs": "^13.6.29"
   },
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.10",
     "@tailwindcss/postcss": "^4.1.8",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
+    "@types/three": "^0.162.0",
     "@vitejs/plugin-react": "^4.0.0",
     "autoprefixer": "^10.4.21",
     "framer-motion": "^12.15.0",
