@@ -170,8 +170,8 @@ const MonteCarloCloud: React.FC<MonteCarloCloudProps> = ({ data }) => {
       <points ref={particlesRef} geometry={geometry} material={material} />
 
       {/* Percentile reference lines */}
-      {percentileLines.map((line, i) => (
-        <group key={i}>
+      {percentileLines.map((line) => (
+        <group key={line.label}>
           <mesh position={[0, line.y, 0]}>
             <planeGeometry args={[8, 0.02]} />
             <meshBasicMaterial color={line.color} transparent opacity={0.3} />

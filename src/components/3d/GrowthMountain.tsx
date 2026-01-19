@@ -214,7 +214,7 @@ const GrowthMountain: React.FC<GrowthMountainProps> = ({ data }) => {
       {/* Bars */}
       {bars.map((bar, i) => (
         <GrowthBar
-          key={i}
+          key={bar.label}
           position={bar.position}
           height={bar.height}
           value={bar.value}

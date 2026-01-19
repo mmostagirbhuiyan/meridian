@@ -33,7 +33,8 @@ export function parseQuery(): {
         const decoded = decodeURIComponent(atob(encoded));
         const plans = JSON.parse(decoded) as Plan[];
         return { calculatorType: 'aggregate', formData: {}, aggregatePlans: plans };
-      } catch {
+      } catch (error) {
+        console.error('Failed to parse aggregate plans from share link:', error);
         return { calculatorType: 'aggregate', formData: {}, aggregatePlans: [] };
       }
     }

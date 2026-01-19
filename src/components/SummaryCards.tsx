@@ -198,9 +198,9 @@ const SummaryCards: React.FC<SummaryCardsProps> = ({ results, calculatorType, on
           onAnalyze={onAnalyzeMonteCarlo}
         />
       )}
-      {displayCards.map((card, index) => (
+      {displayCards.map((card) => (
         <MetricCard
-          key={index}
+          key={card.title}
           icon={card.icon}
           title={card.title}
           value={card.format(card.value)}

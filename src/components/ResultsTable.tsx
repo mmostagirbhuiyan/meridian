@@ -126,13 +126,13 @@ const ResultsTable: React.FC<ResultsTableProps> = ({ results, calculatorType }) 
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
-            {displayResults.map((result, idx) => {
+            {displayResults.map((result) => {
               const isAcquisition = result.action?.includes('New Property');
               const isRefi = result.action?.includes('Refi');
 
               return (
                 <tr
-                  key={idx}
+                  key={result.year}
                   className={`
                     group transition-all duration-200
                     ${isAcquisition

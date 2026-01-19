@@ -65,7 +65,8 @@ export const migrateFromLocalStorage = () => {
     if (calculatorType && !metadataMap.has('lastCalculatorType')) {
       metadataMap.set('lastCalculatorType', calculatorType);
     }
-  } catch {
+  } catch (error) {
+    console.error('Failed to migrate data from localStorage:', error);
     // Migration failed silently - localStorage data preserved
   }
 };

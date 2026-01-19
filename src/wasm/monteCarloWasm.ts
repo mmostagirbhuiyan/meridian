@@ -97,7 +97,8 @@ export async function runMonteCarloWasm(
         iterations: result.iterations,
         engine: 'wasm',
       };
-    } catch {
+    } catch (error) {
+      console.error('WASM Monte Carlo execution failed, falling back to JavaScript:', error);
       // WASM execution failed, fall back to JS
     }
   }

@@ -5,7 +5,18 @@ import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, Ba
 import AIAdvisor from './components/AIAdvisor';
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
-import { Plan, PlanResult } from './types';
+import {
+  Plan,
+  PlanResult,
+  REITFormData,
+  RothIRAFormData,
+  K401FormData,
+  BrokerageFormData,
+  HSAFormData,
+  CalculationResults,
+  AggregateResult,
+  FormDataUnion,
+} from './types';
 import ComparisonChart from './components/ComparisonChart';
 import AnnualGrowthChart from './components/AnnualGrowthChart';
 import KeyInsights from './components/KeyInsights';
@@ -145,7 +156,7 @@ const methodology = {
 } as const;
 
 function App() {
-  const [results, setResults] = useState<any>(null);
+  const [results, setResults] = useState<CalculationResults | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showMonteCarlo, setShowMonteCarlo] = useState(true);
   const [shareCopied, setShareCopied] = useState(false);
@@ -154,11 +165,11 @@ function App() {
   const [calculatorType, setCalculatorType] = useState<'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa'>(() => {
     const stored = localStorage.getItem('calculatorType');
     if (stored === 'reit' || stored === 'roth' || stored === 'k401' || stored === 'brokerage' || stored === 'hsa') {
-      return stored as any;
+      return stored as 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa';
     }
     return 'reit';
   });
-  const [reitFormData, setReitFormData] = useState<any>({
+  const [reitFormData, setReitFormData] = useState<REITFormData>({
     downPayment: 20,
     mortgageRate: 5.5,
     appreciationRate: 4,
@@ -177,7 +188,7 @@ function App() {
     netRentalYield: 5.5,
     years: 30,
   });
-  const [rothFormData, setRothFormData] = useState<any>({
+  const [rothFormData, setRothFormData] = useState<RothIRAFormData>({
     initialBalance: 10000,
     annualContribution: 6500,
     annualGrowthRate: 7,
@@ -186,7 +197,7 @@ function App() {
     riskProfile: 'medium',
     target: 1000000,
   });
-  const [k401FormData, setK401FormData] = useState<any>({
+  const [k401FormData, setK401FormData] = useState<K401FormData>({
     initialBalance: 10000,
     annualSalary: 60000,
     employeeContributionPct: 6,
@@ -199,7 +210,7 @@ function App() {
     riskProfile: 'medium',
     target: 1000000,
   });
-  const [brokerageFormData, setBrokerageFormData] = useState<any>({
+  const [brokerageFormData, setBrokerageFormData] = useState<BrokerageFormData>({
     initialBalance: 10000,
     contributionAmount: 1000,
     contributionFrequency: 'annual',
@@ -207,10 +218,12 @@ function App() {
     fundTicker: 'custom',
     taxRate: 15,
     years: 30,
+    stopContributions: false,
+    stopContributionsYear: 30,
     riskProfile: 'medium',
     target: 1000000,
   });
-  const [hsaFormData, setHsaFormData] = useState<any>({
+  const [hsaFormData, setHsaFormData] = useState<HSAFormData>({
     initialBalance: 10000,
     annualContribution: 3600,
     annualMedicalExpenses: 0,
@@ -224,7 +237,7 @@ function App() {
   const [savedPlans, setSavedPlans] = useState<Plan[]>([]);
   const [showPlans, setShowPlans] = useState(false);
   const [comparePlans, setComparePlans] = useState<PlanResult[] | null>(null);
-  const [aggregateResult, setAggregateResult] = useState<{ summary: any; results: any[] } | null>(null);
+  const [aggregateResult, setAggregateResult] = useState<AggregateResult | null>(null);
   const [aggregatedPlans, setAggregatedPlans] = useState<Plan[] | null>(null);
   const comparisonRef = useRef<HTMLDivElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
@@ -237,7 +250,7 @@ function App() {
   const [showNameModal, setShowNameModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [lastSavedPlan, setLastSavedPlan] = useState<Plan | null>(null);
-  const [lastCalculatedData, setLastCalculatedData] = useState<any>(null);
+  const [lastCalculatedData, setLastCalculatedData] = useState<FormDataUnion | null>(null);
   const initialLoad = useRef(true);
 
   React.useEffect(() => {
@@ -295,7 +308,7 @@ function App() {
             ? brokerageFormData.years
             : hsaFormData.years;
 
-  const handleCalculate = async (newFormData: any, calcType: 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa' = calculatorType) => {
+  const handleCalculate = async (newFormData: FormDataUnion, calcType: 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa' = calculatorType) => {
     setIsLoading(true);
     setShowComparePrompt(false);
     setShowSaveNudge(false);
@@ -304,11 +317,12 @@ function App() {
     setAggregatedPlans(null);
     try {
       if (calcType === 'reit') {
-        setReitFormData(newFormData);
-        const calculatedResults = await calculateREIT(newFormData);
+        const reitData = newFormData as REITFormData;
+        setReitFormData(reitData);
+        const calculatedResults = await calculateREIT(reitData);
         setResults({
           ...calculatedResults.summary,
-          initialInvestment: newFormData.initialCash,
+          initialInvestment: reitData.initialCash,
           portfolioMetrics: {
             portfolioComposition: {
               labels: ['Equity', 'Debt'],
@@ -326,17 +340,18 @@ function App() {
           detailedAnalysis: calculatedResults.results,
         });
       } else if (calcType === 'roth') {
-        setRothFormData(newFormData);
-        const calculatedResults = calculateRothIRA(newFormData);
+        const rothData = newFormData as RothIRAFormData;
+        setRothFormData(rothData);
+        const calculatedResults = calculateRothIRA(rothData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance || 0,
+          initialBalance: rothData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualGrowthRate || 7,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
+          expectedReturn: rothData.annualGrowthRate || 7,
+          volatility: riskVolatility[rothData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
-        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (rothData.initialBalance || 0);
+        const totalInvested = (rothData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
         const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
@@ -350,12 +365,12 @@ function App() {
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
         const probability =
-          newFormData.target && mc.finalValues.length > 0
-            ? (mc.finalValues.filter(v => v >= newFormData.target).length / mc.finalValues.length) * 100
+          rothData.target && mc.finalValues.length > 0
+            ? (mc.finalValues.filter(v => v >= rothData.target).length / mc.finalValues.length) * 100
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance || 0,
+          initialInvestment: rothData.initialBalance || 0,
           totalInvested,
           rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
           rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
@@ -378,17 +393,18 @@ function App() {
           detailedAnalysis: calculatedResults.results,
         });
       } else if (calcType === 'brokerage') {
-        setBrokerageFormData(newFormData);
-        const calculatedResults = calculateBrokerage(newFormData);
+        const brokerageData = newFormData as BrokerageFormData;
+        setBrokerageFormData(brokerageData);
+        const calculatedResults = calculateBrokerage(brokerageData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance || 0,
+          initialBalance: brokerageData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualReturnRate || 7,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
+          expectedReturn: brokerageData.annualReturnRate || 7,
+          volatility: riskVolatility[brokerageData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
-        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (brokerageData.initialBalance || 0);
+        const totalInvested = (brokerageData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
         const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
@@ -402,12 +418,12 @@ function App() {
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
         const probability =
-          newFormData.target
-            ? (mc.finalValues.filter(v => v >= newFormData.target).length / mc.finalValues.length) * 100
+          brokerageData.target
+            ? (mc.finalValues.filter(v => v >= brokerageData.target).length / mc.finalValues.length) * 100
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance || 0,
+          initialInvestment: brokerageData.initialBalance || 0,
           totalInvested,
           rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
           rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
@@ -430,17 +446,18 @@ function App() {
           detailedAnalysis: calculatedResults.results,
         });
       } else if (calcType === 'hsa') {
-        setHsaFormData(newFormData);
-        const calculatedResults = calculateHSA(newFormData);
+        const hsaData = newFormData as HSAFormData;
+        setHsaFormData(hsaData);
+        const calculatedResults = calculateHSA(hsaData);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance || 0,
+          initialBalance: hsaData.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualGrowthRate || 7,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
+          expectedReturn: hsaData.annualGrowthRate || 7,
+          volatility: riskVolatility[hsaData.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
-        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (hsaData.initialBalance || 0);
+        const totalInvested = (hsaData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
         const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
@@ -454,12 +471,12 @@ function App() {
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
         const probability =
-          newFormData.target
-            ? (mc.finalValues.filter(v => v >= newFormData.target).length / mc.finalValues.length) * 100
+          hsaData.target
+            ? (mc.finalValues.filter(v => v >= hsaData.target).length / mc.finalValues.length) * 100
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance || 0,
+          initialInvestment: hsaData.initialBalance || 0,
           totalInvested,
           rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
           rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
@@ -482,17 +499,18 @@ function App() {
           detailedAnalysis: calculatedResults.results,
         });
       } else {
-        setK401FormData(newFormData);
-        const calculatedResults = calculate401k(newFormData);
+        const k401Data = newFormData as K401FormData;
+        setK401FormData(k401Data);
+        const calculatedResults = calculate401k(k401Data);
         const contributions = calculatedResults.results.map(r => r.annualCashFlow);
         const mc = runMonteCarlo({
-          initialBalance: newFormData.initialBalance || 0,
+          initialBalance: k401Data.initialBalance || 0,
           contributions,
-          expectedReturn: newFormData.annualReturnRate || 7,
-          volatility: riskVolatility[newFormData.riskProfile as RiskLevel] || 15,
+          expectedReturn: k401Data.annualReturnRate || 7,
+          volatility: riskVolatility[k401Data.riskProfile as RiskLevel] || 15,
         });
-        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (newFormData.initialBalance || 0);
-        const totalInvested = (newFormData.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
+        const finalMedian = mc.p50.length > 0 ? mc.p50[mc.p50.length - 1] : (k401Data.initialBalance || 0);
+        const totalInvested = (k401Data.initialBalance || 0) + contributions.reduce((a, b) => a + b, 0);
         const yearsCount = mc.p50.length || 1;
         const summary = {
           ...calculatedResults.summary,
@@ -506,12 +524,12 @@ function App() {
           equityMultiple: totalInvested > 0 ? finalMedian / totalInvested : 0,
         };
         const probability =
-          newFormData.target
-            ? (mc.finalValues.filter(v => v >= newFormData.target).length / mc.finalValues.length) * 100
+          k401Data.target
+            ? (mc.finalValues.filter(v => v >= k401Data.target).length / mc.finalValues.length) * 100
             : undefined;
         setResults({
           ...summary,
-          initialInvestment: newFormData.initialBalance || 0,
+          initialInvestment: k401Data.initialBalance || 0,
           totalInvested,
           rangeLow: mc.p10.length > 0 ? mc.p10[mc.p10.length - 1] : 0,
           rangeHigh: mc.p90.length > 0 ? mc.p90[mc.p90.length - 1] : 0,
@@ -534,7 +552,8 @@ function App() {
           detailedAnalysis: calculatedResults.results,
         });
       }
-    } catch {
+    } catch (error) {
+      console.error('Failed to calculate projection:', error);
       // Calculation error - state unchanged
     } finally {
       setIsLoading(false);
@@ -589,7 +608,8 @@ function App() {
         heightLeft -= pageHeight;
       }
       pdf.save('Financial_Report.pdf');
-    } catch {
+    } catch (error) {
+      console.error('Failed to generate PDF report:', error);
       // PDF generation failed
     } finally {
       setShowReport(false);
@@ -629,7 +649,8 @@ function App() {
         heightLeft -= pageHeight;
       }
       pdf.save('Combined_Report.pdf');
-    } catch {
+    } catch (error) {
+      console.error('Failed to generate aggregate PDF report:', error);
       // PDF generation failed
     } finally {
       setShowAggregateReport(false);
@@ -714,7 +735,7 @@ function App() {
       setAggregatedPlans(aggregatePlans);
       aggregatePlansResults(aggregatePlans);
     } else if (calc) {
-      setCalculatorType(calc as any);
+      setCalculatorType(calc as 'reit' | 'roth' | 'k401' | 'brokerage' | 'hsa');
       if (calc === 'reit') {
         const data = { ...reitFormData, ...formData };
         setReitFormData(data);
@@ -1288,11 +1309,11 @@ function App() {
                 </div>
                 <div className="p-4">
                   {(() => {
-                    const labels = comparePlans[0].result.results.map((r: any) => `Year ${r.year}`);
-                    const interestA = comparePlans[0].result.results.map((r: any, idx: number, arr: any[]) =>
+                    const labels = comparePlans[0].result.results.map(r => `Year ${r.year}`);
+                    const interestA = comparePlans[0].result.results.map((r, idx, arr) =>
                       idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
                     );
-                    const interestB = comparePlans[1].result.results.map((r: any, idx: number, arr: any[]) =>
+                    const interestB = comparePlans[1].result.results.map((r, idx, arr) =>
                       idx === 0 ? r.netEquity : r.netEquity - arr[idx - 1].netEquity
                     );
                     return (
@@ -1330,12 +1351,12 @@ function App() {
                                 datasets={[
                                   {
                                     label: comparePlans[0].plan.name,
-                                    data: comparePlans[0].result.results.map((r: any) => r.netEquity),
+                                    data: comparePlans[0].result.results.map(r => r.netEquity),
                                     borderColor: 'rgba(79,143,234,1)'
                                   },
                                   {
                                     label: comparePlans[1].plan.name,
-                                    data: comparePlans[1].result.results.map((r: any) => r.netEquity),
+                                    data: comparePlans[1].result.results.map(r => r.netEquity),
                                     borderColor: 'rgba(52,199,123,1)'
                                   }
                                 ]}

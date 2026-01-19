@@ -260,8 +260,8 @@ const ScenarioAnalysis: React.FC<ScenarioAnalysisProps> = ({
 
         {showStressTests && (
           <div className="border-t border-[var(--border-subtle)] p-4 space-y-3">
-            {stressTests.map((test, idx) => (
-              <div key={idx} className="flex items-center justify-between p-3 bg-[var(--bg-elevated)] rounded-lg">
+            {stressTests.map((test) => (
+              <div key={test.event} className="flex items-center justify-between p-3 bg-[var(--bg-elevated)] rounded-lg">
                 <div>
                   <div className="text-sm font-medium text-[var(--ink-primary)]">{test.event}</div>
                   <div className="text-micro text-[var(--ink-tertiary)]">{test.description}</div>

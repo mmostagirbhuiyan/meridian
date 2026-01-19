@@ -85,7 +85,7 @@ const KeyInsights: React.FC<Props> = ({ plans }) => {
       {/* Insights List */}
       <div className="space-y-4">
         {insights.map((insight, idx) => (
-          <div key={idx} className="flex items-start gap-3">
+          <div key={`insight-${insight.icon.name}-${idx}`} className="flex items-start gap-3">
             <div className={`w-6 h-6 rounded-lg bg-[var(--bg-elevated)] flex items-center justify-center flex-shrink-0 mt-0.5 ${insight.color}`}>
               <insight.icon className="w-3.5 h-3.5" />
             </div>

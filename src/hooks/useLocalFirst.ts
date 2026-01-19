@@ -68,7 +68,8 @@ export const useLocalFirst = (): UseLocalFirstReturn => {
           isInitialized.current = true;
           setIsLoading(false);
         }
-      } catch {
+      } catch (error) {
+        console.error('Failed to initialize local-first store:', error);
         if (mounted) {
           setIsLoading(false);
         }

@@ -18,7 +18,8 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch {
+      } catch (error) {
+        console.error('Failed to parse saved financial goals from localStorage:', error);
         return [];
       }
     }
@@ -198,9 +199,9 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
           <div className="mt-4 pt-4 border-t border-[var(--border-subtle)]">
             <div className="text-micro text-[var(--ink-tertiary)] mb-2">Quick Add:</div>
             <div className="flex flex-wrap gap-2">
-              {commonGoals.slice(0, 4).map((preset, idx) => (
+              {commonGoals.slice(0, 4).map((preset) => (
                 <button
-                  key={idx}
+                  key={preset.name}
                   onClick={() => addPresetGoal(preset)}
                   className="text-micro px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:bg-[var(--bg-input)] transition-colors flex items-center gap-1.5"
                 >
@@ -289,9 +290,9 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                       style={{ width: `${Math.min(100, progress.percentComplete)}%` }}
                     />
                     {/* Milestone markers */}
-                    {milestones.slice(0, -1).map((m, idx) => (
+                    {milestones.slice(0, -1).map((m) => (
                       <div
-                        key={idx}
+                        key={m.percentOfGoal}
                         className={`absolute top-0 bottom-0 w-0.5 ${m.achieved ? 'bg-[var(--accent-primary)]' : 'bg-[var(--ink-faint)]'}`}
                         style={{ left: `${m.percentOfGoal}%` }}
                       />
@@ -331,9 +332,9 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
                 <div className="mt-4 pt-4 border-t border-[var(--border-subtle)]">
                   <div className="text-micro text-[var(--ink-tertiary)] mb-2">Milestones</div>
                   <div className="flex gap-2 overflow-x-auto pb-1">
-                    {milestones.map((m, idx) => (
+                    {milestones.map((m) => (
                       <div
-                        key={idx}
+                        key={m.percentOfGoal}
                         className={`shrink-0 text-micro px-2 py-1 rounded flex items-center gap-1 ${
                           m.achieved
                             ? 'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]'

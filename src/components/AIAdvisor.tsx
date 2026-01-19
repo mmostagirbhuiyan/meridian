@@ -13,7 +13,7 @@ const renderMarkdown = (text: string): React.ReactNode => {
     if (listMatch) {
       const content = parseInlineMarkdown(listMatch[2]);
       return (
-        <div key={lineIdx} className="flex gap-2 ml-2 my-1">
+        <div key={`line-${lineIdx}-${line.slice(0, 20)}`} className="flex gap-2 ml-2 my-1">
           <span className="text-[var(--ink-tertiary)]">{listMatch[1].trim()}</span>
           <span>{content}</span>
         </div>
@@ -23,7 +23,7 @@ const renderMarkdown = (text: string): React.ReactNode => {
     // Regular line with inline formatting
     const content = parseInlineMarkdown(line);
     return (
-      <span key={lineIdx}>
+      <span key={`line-${lineIdx}-${line.slice(0, 20)}`}>
         {content}
         {lineIdx < lines.length - 1 && <br />}
       </span>
@@ -73,6 +73,7 @@ interface AIAdvisorProps {
 }
 
 interface DisplayMessage {
+  id: string;
   role: 'user' | 'assistant';
   content: string;
 }
@@ -94,7 +95,7 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
     if (!messageText || isGenerating || !isReady) return;
 
     // Add user message
-    const userMessage: DisplayMessage = { role: 'user', content: messageText };
+    const userMessage: DisplayMessage = { id: Date.now().toString(), role: 'user', content: messageText };
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsGenerating(true);
@@ -119,13 +120,13 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
       });
 
       // Add assistant message
-      setMessages(prev => [...prev, { role: 'assistant', content: fullResponse }]);
+      setMessages(prev => [...prev, { id: `${Date.now()}-assistant`, role: 'assistant', content: fullResponse }]);
       setStreamingContent('');
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to generate response';
       setMessages(prev => [
         ...prev,
-        { role: 'assistant', content: `Error: ${errorMsg}` },
+        { id: `${Date.now()}-error`, role: 'assistant', content: `Error: ${errorMsg}` },
       ]);
       setStreamingContent('');
     } finally {
@@ -290,9 +291,9 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mx-auto">
-              {EXAMPLE_QUESTIONS.slice(0, 4).map((question, idx) => (
+              {EXAMPLE_QUESTIONS.slice(0, 4).map((question) => (
                 <button
-                  key={idx}
+                  key={question}
                   onClick={() => handleSendMessage(question)}
                   className="text-left px-4 py-3 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-default)] text-xs text-[var(--ink-secondary)] hover:border-[var(--accent-primary)]/30 hover:text-[var(--ink-primary)] transition-all group"
                 >
@@ -304,9 +305,9 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
           </div>
         )}
 
-        {messages.map((msg, idx) => (
+        {messages.map((msg) => (
           <div
-            key={idx}
+            key={msg.id}
             className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             {msg.role === 'assistant' && (
