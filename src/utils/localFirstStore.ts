@@ -20,7 +20,7 @@ let persistence: IndexeddbPersistence | null = null;
  * @param dbName - Name of the IndexedDB database
  * @returns Promise that resolves when persistence is ready
  */
-export const initializeStore = async (dbName: string = 'multi-fund-model-db'): Promise<void> => {
+export const initializeStore = async (dbName: string = 'meridian-db'): Promise<void> => {
   return new Promise((resolve, reject) => {
     try {
       persistence = new IndexeddbPersistence(dbName, ydoc);

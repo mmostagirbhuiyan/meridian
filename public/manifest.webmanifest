@@ -1,7 +1,7 @@
 {
-  "name": "Investment Analyzer",
-  "short_name": "InvestCalc",
-  "description": "Professional investment calculator for REITs, Roth IRA, 401k, and more",
+  "name": "Meridian",
+  "short_name": "Meridian",
+  "description": "Privacy-first wealth planning with on-device AI",
   "icons": [
     {
       "src": "/favicon.svg",
@@ -30,6 +30,6 @@
   ],
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#1e293b",
-  "background_color": "#1e293b"
+  "theme_color": "#0A0D12",
+  "background_color": "#0A0D12"
 }

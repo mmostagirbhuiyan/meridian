@@ -14,5 +14,5 @@ export default defineConfig({
     },
   },
   plugins: [react()],
-  base: '/multi-fund-model/',
+  base: '/meridian/',
 });
