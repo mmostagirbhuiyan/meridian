@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Bot, Send, Loader2, AlertCircle, Sparkles, MessageCircle, Lightbulb, Monitor, Smartphone } from 'lucide-react';
 import { useWebLLM, ChatMessage } from '../hooks/useWebLLM';
-import { buildSystemPrompt, buildPortfolioContext, buildUserMessage, EXAMPLE_QUESTIONS, PortfolioContext } from '../utils/financialPrompts';
+import { buildSystemPrompt, buildPortfolioContext, buildUserMessage, getExampleQuestions, PortfolioContext, CalculatorType } from '../utils/financialPrompts';
 
 // Simple markdown parser for bold, italic, and lists
 const renderMarkdown = (text: string): React.ReactNode => {
@@ -70,6 +70,7 @@ const parseInlineMarkdown = (text: string): React.ReactNode => {
 
 interface AIAdvisorProps {
   portfolioData: PortfolioContext;
+  calculatorType?: CalculatorType;
 }
 
 interface DisplayMessage {
@@ -78,8 +79,9 @@ interface DisplayMessage {
   content: string;
 }
 
-const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
+const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData, calculatorType }) => {
   const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion, isSupported, isMobile, isChecking } = useWebLLM();
+  const exampleQuestions = getExampleQuestions(calculatorType);
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -372,7 +374,7 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-2xl mx-auto">
-              {EXAMPLE_QUESTIONS.slice(0, 4).map((question) => (
+              {exampleQuestions.slice(0, 4).map((question) => (
                 <button
                   key={question}
                   onClick={() => handleSendMessage(question)}

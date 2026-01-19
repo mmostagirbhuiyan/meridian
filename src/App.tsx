@@ -1284,9 +1284,19 @@ function App() {
                       </div>
                     }>
                       <AIAdvisor
+                        calculatorType={calculatorType}
                         portfolioData={{
                           plans: savedPlans,
                           results: [results],
+                          currentCalculator: {
+                            type: calculatorType,
+                            formData: calculatorType === 'reit' ? reitFormData
+                              : calculatorType === 'roth' ? rothFormData
+                              : calculatorType === 'k401' ? k401FormData
+                              : calculatorType === 'brokerage' ? brokerageFormData
+                              : hsaFormData,
+                            results: results,
+                          },
                           fireData: results.fireNumbers ? {
                             portfolioValue: results.portfolioValue || results.netEquity,
                             withdrawalRate: 4,
