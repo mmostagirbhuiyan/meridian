@@ -14,17 +14,60 @@ export interface UseWebLLMReturn {
   loadModel: () => Promise<void>;
   chatCompletion: (messages: ChatMessage[], onChunk?: (text: string) => void) => Promise<string>;
   reset: () => void;
+  isSupported: boolean;
+  isMobile: boolean;
 }
 
 const MODEL_ID = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
+
+// Detect mobile devices
+function detectMobile(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
+  const userAgent = navigator.userAgent || navigator.vendor || '';
+
+  // Check for common mobile indicators
+  const mobileRegex = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|mobile|CriOS/i;
+
+  // Check for touch capability combined with small screen (tablets might have touch but larger screens)
+  const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const isSmallScreen = window.innerWidth <= 768;
+
+  return mobileRegex.test(userAgent) || (isTouchDevice && isSmallScreen);
+}
+
+// Check WebGPU support
+function checkWebGPUSupport(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return !!navigator.gpu;
+}
 
 export function useWebLLM(): UseWebLLMReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadProgress, setLoadProgress] = useState(0);
+  const [isSupported, setIsSupported] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
 
   const engineRef = useRef<webllm.MLCEngine | null>(null);
+
+  // Proactive WebGPU and mobile detection on mount
+  useEffect(() => {
+    const mobile = detectMobile();
+    const supported = checkWebGPUSupport();
+
+    setIsMobile(mobile);
+    setIsSupported(supported);
+
+    if (!supported) {
+      if (mobile) {
+        setError('WebGPU is not available on this mobile browser. The AI Advisor requires a desktop browser with WebGPU support.');
+      } else {
+        setError('WebGPU is not supported in this browser. Please use Chrome or Edge (version 113+) with WebGPU enabled.');
+      }
+    }
+  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -131,5 +174,7 @@ export function useWebLLM(): UseWebLLMReturn {
     loadModel,
     chatCompletion,
     reset,
+    isSupported,
+    isMobile,
   };
 }

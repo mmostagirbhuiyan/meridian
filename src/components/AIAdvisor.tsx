@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Bot, Send, Loader2, AlertCircle, Sparkles, MessageCircle, Lightbulb } from 'lucide-react';
+import { Bot, Send, Loader2, AlertCircle, Sparkles, MessageCircle, Lightbulb, Monitor, Smartphone } from 'lucide-react';
 import { useWebLLM, ChatMessage } from '../hooks/useWebLLM';
 import { buildSystemPrompt, buildPortfolioContext, buildUserMessage, EXAMPLE_QUESTIONS, PortfolioContext } from '../utils/financialPrompts';
 
@@ -79,7 +79,7 @@ interface DisplayMessage {
 }
 
 const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
-  const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion } = useWebLLM();
+  const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion, isSupported, isMobile } = useWebLLM();
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -141,8 +141,57 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
     }
   };
 
-  // WebGPU not supported
-  if (error && error.includes('WebGPU')) {
+  // Mobile device - show elegant desktop-only message
+  if (isMobile && !isSupported) {
+    return (
+      <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center">
+            <Bot className="w-5 h-5 text-[var(--accent-primary)]" />
+          </div>
+          <div>
+            <h3 className="text-section text-[var(--ink-primary)]">AI Financial Advisor</h3>
+            <p className="text-caption text-[var(--ink-tertiary)]">Powered by WebLLM</p>
+          </div>
+        </div>
+
+        <div className="p-8 text-center">
+          <div className="relative w-20 h-20 mx-auto mb-6">
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)]/10 to-transparent"></div>
+            <div className="absolute inset-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+              <Monitor className="w-8 h-8 text-[var(--accent-primary)]" />
+            </div>
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center shadow-lg">
+              <Smartphone className="w-4 h-4 text-[var(--ink-faint)]" />
+            </div>
+          </div>
+
+          <h3 className="text-lg font-semibold text-[var(--ink-primary)] mb-3">
+            Desktop Experience Required
+          </h3>
+
+          <p className="text-sm text-[var(--ink-secondary)] max-w-sm mx-auto mb-6 leading-relaxed">
+            The AI Advisor runs a powerful language model directly in your browser using WebGPU acceleration.
+            This feature requires desktop hardware to provide a smooth experience.
+          </p>
+
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)]">
+            <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
+            <span className="text-sm text-[var(--ink-secondary)]">
+              Open on <span className="font-medium text-[var(--ink-primary)]">Chrome</span> or <span className="font-medium text-[var(--ink-primary)]">Edge</span> desktop
+            </span>
+          </div>
+
+          <p className="text-xs text-[var(--ink-faint)] mt-6 max-w-xs mx-auto">
+            All other features work great on mobile. The AI Advisor is optimized for desktop performance.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // WebGPU not supported on desktop
+  if (error && (error.includes('WebGPU') || !isSupported)) {
     return (
       <div className="glass-panel rounded-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
@@ -163,8 +212,14 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData }) => {
           <p className="text-sm text-[var(--ink-tertiary)] max-w-md mx-auto mb-4">
             The AI Advisor requires WebGPU, which is not available in your current browser.
           </p>
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] mb-4">
+            <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
+            <span className="text-sm text-[var(--ink-secondary)]">
+              Try <span className="font-medium text-[var(--ink-primary)]">Chrome 113+</span> or <span className="font-medium text-[var(--ink-primary)]">Edge 113+</span>
+            </span>
+          </div>
           <p className="text-xs text-[var(--ink-faint)]">
-            Please use Chrome or Edge (version 113+) with WebGPU enabled.
+            Safari 26+ and Firefox 130+ also support WebGPU.
           </p>
         </div>
       </div>
