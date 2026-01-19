@@ -789,10 +789,10 @@ function App() {
             </div>
             <div className="hidden sm:block">
               <div className="text-base font-bold text-[var(--ink-primary)] tracking-tight transition-colors group-hover:text-[var(--accent-primary)]">
-                Multi Fund Model
+                Meridian
               </div>
               <div className="text-[10px] text-[var(--ink-faint)] uppercase tracking-[0.15em] font-medium">
-                Investment Analyzer
+                Wealth Planning
               </div>
             </div>
           </div>
@@ -1433,7 +1433,7 @@ function App() {
                 <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
                   <Layers className="w-5 h-5 text-[var(--accent-primary)]" />
                 </div>
-                <span className="text-lg font-semibold text-[var(--ink-primary)]">Multi Fund Model</span>
+                <span className="text-lg font-semibold text-[var(--ink-primary)]">Meridian</span>
               </div>
 
               <div className="flex gap-8 text-caption text-[var(--ink-tertiary)] mb-6">
@@ -1443,7 +1443,7 @@ function App() {
               </div>
 
               <p className="text-micro text-[var(--ink-faint)]">
-                &copy; {new Date().getFullYear()} Multi-Fund Model. All projections are estimates and not guarantees.
+                &copy; {new Date().getFullYear()} Meridian. All projections are estimates and not guarantees.
               </p>
             </div>
           </div>
