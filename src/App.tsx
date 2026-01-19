@@ -1177,14 +1177,14 @@ function App() {
                           calculatorType === 'reit' ? 0 :
                           calculatorType === 'roth' ? rothFormData.annualContribution :
                           calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualContribution :
+                          calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
                           hsaFormData.annualContribution
                         }
                         expectedReturn={
                           calculatorType === 'reit' ? reitFormData.appreciationRate :
                           calculatorType === 'roth' ? rothFormData.annualGrowthRate :
                           calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
                           hsaFormData.annualGrowthRate
                         }
                         annualExpenses={50000}
@@ -1202,7 +1202,7 @@ function App() {
                           calculatorType === 'reit' ? reitFormData.appreciationRate :
                           calculatorType === 'roth' ? rothFormData.annualGrowthRate :
                           calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
                           hsaFormData.annualGrowthRate
                         }
                         volatility={
@@ -1227,14 +1227,14 @@ function App() {
                           calculatorType === 'reit' ? 0 :
                           calculatorType === 'roth' ? rothFormData.annualContribution :
                           calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualContribution :
+                          calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
                           hsaFormData.annualContribution
                         }
                         expectedReturn={
                           calculatorType === 'reit' ? reitFormData.appreciationRate :
                           calculatorType === 'roth' ? rothFormData.annualGrowthRate :
                           calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                          calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
                           hsaFormData.annualGrowthRate
                         }
                         years={currentYears}
@@ -1251,14 +1251,14 @@ function App() {
                         calculatorType === 'reit' ? 0 :
                         calculatorType === 'roth' ? rothFormData.annualContribution :
                         calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
-                        calculatorType === 'brokerage' ? brokerageFormData.annualContribution :
+                        calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
                         hsaFormData.annualContribution
                       }
                       expectedReturn={
                         calculatorType === 'reit' ? reitFormData.appreciationRate :
                         calculatorType === 'roth' ? rothFormData.annualGrowthRate :
                         calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                        calculatorType === 'brokerage' ? brokerageFormData.annualGrowthRate :
+                        calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
                         hsaFormData.annualGrowthRate
                       }
                       />
