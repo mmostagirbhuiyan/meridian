@@ -31,9 +31,6 @@
   <!-- Space Grotesk + Outfit - Techy, fintech-forward typography -->
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
   <!-- Theme detection script - runs before render to prevent FOUC -->
   <script>
     (function() {
@@ -54,7 +51,7 @@
       background-color: #F8FAFC;
     }
 
-    /* CSS Variables - must be in HTML for CDN Tailwind */
+    /* CSS Variables for theme detection before CSS loads */
     :root {
       --bg-base: #0A0D12;
       --bg-soft: #0F1318;
