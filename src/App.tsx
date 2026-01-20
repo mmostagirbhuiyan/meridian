@@ -5,6 +5,12 @@ import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, Ba
 
 // Lazy load AIAdvisor to prevent WebLLM from being loaded on unsupported browsers
 const AIAdvisor = lazy(() => import('./components/AIAdvisor'));
+
+// Lazy load 3D components to prevent Three.js from blocking initial load on iOS
+// Three.js bundle is ~600KB and causes memory pressure on iOS WebKit
+const PortfolioScene = lazy(() => import('./components/3d/PortfolioScene'));
+const GrowthMountain = lazy(() => import('./components/3d/GrowthMountain'));
+
 import PrivacyModal from './components/PrivacyModal';
 import PlanSidebar from './components/PlanSidebar';
 import {
@@ -34,13 +40,14 @@ import SummaryCards from './components/SummaryCards';
 import MonteCarloCard from './components/MonteCarloCard';
 import ResultsTable from './components/ResultsTable';
 import AggregateSummary from './components/AggregateSummary';
-import FIREDashboard from './components/FIREDashboard';
-import RiskDashboard from './components/RiskDashboard';
-import ScenarioAnalysis from './components/ScenarioAnalysis';
-import GoalTracker from './components/GoalTracker';
 import Toggle3DView from './components/3d/Toggle3DView';
-import PortfolioScene from './components/3d/PortfolioScene';
-import GrowthMountain from './components/3d/GrowthMountain';
+
+// Lazy load heavy dashboard components - only loaded when their tab is selected
+// This reduces initial bundle size and memory pressure on iOS devices
+const FIREDashboard = lazy(() => import('./components/FIREDashboard'));
+const RiskDashboard = lazy(() => import('./components/RiskDashboard'));
+const ScenarioAnalysis = lazy(() => import('./components/ScenarioAnalysis'));
+const GoalTracker = lazy(() => import('./components/GoalTracker'));
 import { calculateREIT } from './logic/reitCalculator';
 import { calculateRothIRA } from './logic/rothCalculator';
 import { calculate401k } from './logic/k401Calculator';
@@ -1147,16 +1154,25 @@ function App() {
                           <PortfolioChart data={results.portfolioMetrics} calculatorType={calculatorType} />
                         </div>
                       ) : (
-                        <div className="h-[400px] rounded-lg overflow-hidden">
-                          <PortfolioScene>
-                            <GrowthMountain
-                              data={{
-                                labels: results.portfolioMetrics?.monteCarlo?.labels || results.portfolioMetrics?.equityGrowth?.labels || [],
-                                values: results.portfolioMetrics?.monteCarlo?.p50 || results.portfolioMetrics?.equityGrowth?.values || [],
-                              }}
-                            />
-                          </PortfolioScene>
-                        </div>
+                        <Suspense fallback={
+                          <div className="h-[400px] rounded-lg overflow-hidden bg-[var(--bg-elevated)] flex items-center justify-center">
+                            <div className="text-center">
+                              <Loader2 className="w-8 h-8 text-[var(--accent-primary)] animate-spin mx-auto mb-3" />
+                              <p className="text-sm text-[var(--ink-tertiary)]">Loading 3D visualization...</p>
+                            </div>
+                          </div>
+                        }>
+                          <div className="h-[400px] rounded-lg overflow-hidden">
+                            <PortfolioScene>
+                              <GrowthMountain
+                                data={{
+                                  labels: results.portfolioMetrics?.monteCarlo?.labels || results.portfolioMetrics?.equityGrowth?.labels || [],
+                                  values: results.portfolioMetrics?.monteCarlo?.p50 || results.portfolioMetrics?.equityGrowth?.values || [],
+                                }}
+                              />
+                            </PortfolioScene>
+                          </div>
+                        </Suspense>
                       )}
                     </div>
                   )}
@@ -1170,59 +1186,106 @@ function App() {
 
                   {/* FIRE Tab */}
                   {analysisTab === 'fire' && (
-                    <div className="max-h-[450px] overflow-auto">
-                      <FIREDashboard
-                        portfolioValue={results.portfolioValue || results.netEquity}
-                        annualContribution={
-                          calculatorType === 'reit' ? 0 :
-                          calculatorType === 'roth' ? rothFormData.annualContribution :
-                          calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
-                          calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
-                          hsaFormData.annualContribution
-                        }
-                        expectedReturn={
-                          calculatorType === 'reit' ? reitFormData.appreciationRate :
-                          calculatorType === 'roth' ? rothFormData.annualGrowthRate :
-                          calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
-                          hsaFormData.annualGrowthRate
-                        }
-                        annualExpenses={50000}
-                        currentAge={30}
-                      />
-                    </div>
+                    <Suspense fallback={
+                      <div className="max-h-[450px] flex items-center justify-center py-12">
+                        <Loader2 className="w-6 h-6 text-[var(--accent-primary)] animate-spin" />
+                      </div>
+                    }>
+                      <div className="max-h-[450px] overflow-auto">
+                        <FIREDashboard
+                          portfolioValue={results.portfolioValue || results.netEquity}
+                          annualContribution={
+                            calculatorType === 'reit' ? 0 :
+                            calculatorType === 'roth' ? rothFormData.annualContribution :
+                            calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
+                            calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
+                            hsaFormData.annualContribution
+                          }
+                          expectedReturn={
+                            calculatorType === 'reit' ? reitFormData.appreciationRate :
+                            calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                            calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                            calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
+                            hsaFormData.annualGrowthRate
+                          }
+                          annualExpenses={50000}
+                          currentAge={30}
+                        />
+                      </div>
+                    </Suspense>
                   )}
 
                   {/* Risk Tab */}
                   {analysisTab === 'risk' && (
-                    <div className="max-h-[450px] overflow-auto">
-                      <RiskDashboard
-                        portfolioValue={results.portfolioValue || results.netEquity}
-                        expectedReturn={
-                          calculatorType === 'reit' ? reitFormData.appreciationRate :
-                          calculatorType === 'roth' ? rothFormData.annualGrowthRate :
-                          calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                          calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
-                          hsaFormData.annualGrowthRate
-                        }
-                        volatility={
-                          riskVolatility[
-                            (calculatorType === 'roth' ? rothFormData.riskProfile :
-                            calculatorType === 'k401' ? k401FormData.riskProfile :
-                            calculatorType === 'brokerage' ? brokerageFormData.riskProfile :
-                            calculatorType === 'hsa' ? hsaFormData.riskProfile : 'medium') as RiskLevel
-                          ]
-                        }
-                        years={currentYears}
-                      />
-                    </div>
+                    <Suspense fallback={
+                      <div className="max-h-[450px] flex items-center justify-center py-12">
+                        <Loader2 className="w-6 h-6 text-[var(--accent-primary)] animate-spin" />
+                      </div>
+                    }>
+                      <div className="max-h-[450px] overflow-auto">
+                        <RiskDashboard
+                          portfolioValue={results.portfolioValue || results.netEquity}
+                          expectedReturn={
+                            calculatorType === 'reit' ? reitFormData.appreciationRate :
+                            calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                            calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                            calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
+                            hsaFormData.annualGrowthRate
+                          }
+                          volatility={
+                            riskVolatility[
+                              (calculatorType === 'roth' ? rothFormData.riskProfile :
+                              calculatorType === 'k401' ? k401FormData.riskProfile :
+                              calculatorType === 'brokerage' ? brokerageFormData.riskProfile :
+                              calculatorType === 'hsa' ? hsaFormData.riskProfile : 'medium') as RiskLevel
+                            ]
+                          }
+                          years={currentYears}
+                        />
+                      </div>
+                    </Suspense>
                   )}
 
                   {/* Scenarios Tab */}
                   {analysisTab === 'scenarios' && (
-                    <div className="max-h-[450px] overflow-auto">
-                      <ScenarioAnalysis
-                        initialBalance={results.initialInvestment}
+                    <Suspense fallback={
+                      <div className="max-h-[450px] flex items-center justify-center py-12">
+                        <Loader2 className="w-6 h-6 text-[var(--accent-primary)] animate-spin" />
+                      </div>
+                    }>
+                      <div className="max-h-[450px] overflow-auto">
+                        <ScenarioAnalysis
+                          initialBalance={results.initialInvestment}
+                          annualContribution={
+                            calculatorType === 'reit' ? 0 :
+                            calculatorType === 'roth' ? rothFormData.annualContribution :
+                            calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
+                            calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
+                            hsaFormData.annualContribution
+                          }
+                          expectedReturn={
+                            calculatorType === 'reit' ? reitFormData.appreciationRate :
+                            calculatorType === 'roth' ? rothFormData.annualGrowthRate :
+                            calculatorType === 'k401' ? k401FormData.annualReturnRate :
+                            calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
+                            hsaFormData.annualGrowthRate
+                          }
+                          years={currentYears}
+                        />
+                      </div>
+                    </Suspense>
+                  )}
+
+                  {/* Goals Tab */}
+                  {analysisTab === 'goals' && (
+                    <Suspense fallback={
+                      <div className="max-h-[450px] flex items-center justify-center py-12">
+                        <Loader2 className="w-6 h-6 text-[var(--accent-primary)] animate-spin" />
+                      </div>
+                    }>
+                      <div className="max-h-[450px] overflow-auto">
+                        <GoalTracker
+                        portfolioValue={results.portfolioValue || results.netEquity}
                         annualContribution={
                           calculatorType === 'reit' ? 0 :
                           calculatorType === 'roth' ? rothFormData.annualContribution :
@@ -1237,32 +1300,9 @@ function App() {
                           calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
                           hsaFormData.annualGrowthRate
                         }
-                        years={currentYears}
-                      />
-                    </div>
-                  )}
-
-                  {/* Goals Tab */}
-                  {analysisTab === 'goals' && (
-                    <div className="max-h-[450px] overflow-auto">
-                      <GoalTracker
-                      portfolioValue={results.portfolioValue || results.netEquity}
-                      annualContribution={
-                        calculatorType === 'reit' ? 0 :
-                        calculatorType === 'roth' ? rothFormData.annualContribution :
-                        calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
-                        calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
-                        hsaFormData.annualContribution
-                      }
-                      expectedReturn={
-                        calculatorType === 'reit' ? reitFormData.appreciationRate :
-                        calculatorType === 'roth' ? rothFormData.annualGrowthRate :
-                        calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                        calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
-                        hsaFormData.annualGrowthRate
-                      }
-                      />
-                    </div>
+                        />
+                      </div>
+                    </Suspense>
                   )}
 
                   {/* AI Advisor Tab */}

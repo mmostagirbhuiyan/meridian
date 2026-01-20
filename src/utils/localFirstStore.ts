@@ -25,14 +25,24 @@ export const initializeStore = async (dbName: string = 'meridian-db'): Promise<v
     try {
       persistence = new IndexeddbPersistence(dbName, ydoc);
 
+      let resolved = false;
+
       persistence.on('synced', () => {
-        resolve();
+        if (!resolved) {
+          resolved = true;
+          resolve();
+        }
       });
 
       // Set timeout for initialization
+      // iOS IndexedDB can be 2-5x slower than Android/desktop
+      // Increased from 3s to 10s to prevent race conditions on slower devices
       setTimeout(() => {
-        resolve(); // Resolve even if synced event doesn't fire
-      }, 3000);
+        if (!resolved) {
+          resolved = true;
+          resolve(); // Resolve even if synced event doesn't fire
+        }
+      }, 10000);
     } catch (error) {
       reject(error);
     }
