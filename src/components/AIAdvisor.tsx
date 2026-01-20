@@ -80,7 +80,7 @@ interface DisplayMessage {
 }
 
 const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData, calculatorType }) => {
-  const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion, isSupported, isMobile, isChecking } = useWebLLM();
+  const { isLoading, isReady, error, loadProgress, loadModel, chatCompletion, isSupported, isMobile, isChecking, isIOSDevice } = useWebLLM();
   const exampleQuestions = getExampleQuestions(calculatorType);
   const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -163,11 +163,58 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData, calculatorType }) 
     }
   };
 
-  // Mobile device without WebGPU support - show elegant message
-  if (isMobile && !isSupported) {
-    // Detect if iOS for specific messaging
-    const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
+  // iOS device - show specific message about Safari WebGPU limitations
+  // All iOS browsers use WebKit (Apple requirement), and WebKit's WebGPU has critical bugs
+  if (isIOSDevice) {
+    return (
+      <div className="glass-panel rounded-xl overflow-hidden">
+        <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 flex items-center justify-center">
+            <Bot className="w-5 h-5 text-amber-500" />
+          </div>
+          <div>
+            <h3 className="text-section text-[var(--ink-primary)]">AI Financial Advisor</h3>
+            <p className="text-caption text-[var(--ink-tertiary)]">Not available on iOS</p>
+          </div>
+        </div>
 
+        <div className="p-8 text-center">
+          <div className="relative w-20 h-20 mx-auto mb-6">
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500/10 to-transparent"></div>
+            <div className="absolute inset-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center">
+              <Smartphone className="w-8 h-8 text-amber-500" />
+            </div>
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center shadow-lg">
+              <AlertCircle className="w-4 h-4 text-amber-500" />
+            </div>
+          </div>
+
+          <h3 className="text-lg font-semibold text-[var(--ink-primary)] mb-3">
+            Not Available on iPhone/iPad
+          </h3>
+
+          <p className="text-sm text-[var(--ink-secondary)] max-w-sm mx-auto mb-4 leading-relaxed">
+            Safari&apos;s WebGPU implementation has known compatibility issues that cause browser crashes.
+            This affects all iOS browsers since they all use Safari&apos;s engine under the hood.
+          </p>
+
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)] mb-4">
+            <Monitor className="w-4 h-4 text-[var(--accent-primary)]" />
+            <span className="text-sm text-[var(--ink-secondary)]">
+              Use a <span className="font-medium text-[var(--ink-primary)]">desktop browser</span> or <span className="font-medium text-[var(--ink-primary)]">Android device</span>
+            </span>
+          </div>
+
+          <p className="text-xs text-[var(--ink-faint)] mt-4 max-w-xs mx-auto">
+            All other features work great on your iPhone. The AI Advisor is available on desktop Chrome, Edge, Firefox, and Android devices.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Android or other mobile device without WebGPU support
+  if (isMobile && !isSupported) {
     return (
       <div className="glass-panel rounded-xl overflow-hidden">
         <div className="px-6 py-5 border-b border-[var(--border-subtle)] flex items-center gap-3">
@@ -192,21 +239,17 @@ const AIAdvisor: React.FC<AIAdvisorProps> = ({ portfolioData, calculatorType }) 
           </div>
 
           <h3 className="text-lg font-semibold text-[var(--ink-primary)] mb-3">
-            {isIOS ? 'Safari on iOS 26+ Required' : 'Browser Update Required'}
+            Browser Update Required
           </h3>
 
           <p className="text-sm text-[var(--ink-secondary)] max-w-sm mx-auto mb-6 leading-relaxed">
-            {isIOS
-              ? 'The AI Advisor requires WebGPU, which is available in Safari on iOS 26 and later. Please update your device or use a desktop browser.'
-              : 'The AI Advisor requires WebGPU acceleration. On Android, try Chrome or Edge. For the best experience, use a desktop browser.'}
+            The AI Advisor requires WebGPU acceleration. On Android, try Chrome or Edge. For the best experience, use a desktop browser.
           </p>
 
           <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-default)]">
             <Sparkles className="w-4 h-4 text-[var(--accent-primary)]" />
             <span className="text-sm text-[var(--ink-secondary)]">
-              {isIOS
-                ? <>Update to <span className="font-medium text-[var(--ink-primary)]">iOS 26+</span> or use desktop</>
-                : <>Try <span className="font-medium text-[var(--ink-primary)]">Chrome</span> / <span className="font-medium text-[var(--ink-primary)]">Edge</span> on Android or desktop</>}
+              Try <span className="font-medium text-[var(--ink-primary)]">Chrome</span> / <span className="font-medium text-[var(--ink-primary)]">Edge</span> on Android or desktop
             </span>
           </div>
 
