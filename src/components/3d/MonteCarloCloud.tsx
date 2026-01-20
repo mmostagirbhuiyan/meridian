@@ -13,21 +13,9 @@ interface MonteCarloCloudProps {
   };
 }
 
-// Detect iOS devices - they have strict memory limits and updating geometry every frame causes crashes
-const isIOSDevice = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  const ua = window.navigator.userAgent;
-  return /iPad|iPhone|iPod/.test(ua) ||
-    (ua.includes('Mac') && 'ontouchend' in document);
-};
-
 const MonteCarloCloud: React.FC<MonteCarloCloudProps> = ({ data }) => {
   const particlesRef = useRef<THREE.Points>(null);
   const [isDark, setIsDark] = useState(true);
-  const frameCountRef = useRef(0);
-
-  // Memoize iOS detection
-  const isIOS = useMemo(() => isIOSDevice(), []);
 
   useEffect(() => {
     const checkTheme = () => {
@@ -41,34 +29,21 @@ const MonteCarloCloud: React.FC<MonteCarloCloudProps> = ({ data }) => {
   }, []);
 
   // Animate particles - floating effect
-  // On iOS: only update rotation (cheap), skip expensive geometry updates
-  // On desktop: full animation but throttled to every 3rd frame to reduce GC pressure
   useFrame((state) => {
-    if (!particlesRef.current) return;
+    if (particlesRef.current) {
+      particlesRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.1) * 0.1;
 
-    // Always do cheap rotation animation
-    particlesRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.1) * 0.1;
+      // Subtle vertical oscillation
+      const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
+      const time = state.clock.elapsedTime;
 
-    // Skip expensive geometry updates on iOS to prevent memory pressure
-    if (isIOS) return;
+      for (let i = 0; i < positions.length; i += 3) {
+        const originalY = particlesRef.current.userData.originalPositions[i + 1];
+        positions[i + 1] = originalY + Math.sin(time * 0.5 + i * 0.01) * 0.05;
+      }
 
-    // Throttle updates to every 3rd frame (~20fps) to reduce GC pressure
-    frameCountRef.current++;
-    if (frameCountRef.current % 3 !== 0) return;
-
-    // Subtle vertical oscillation (expensive - modifies vertex buffer)
-    const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
-    const time = state.clock.elapsedTime;
-    const originalPositions = particlesRef.current.userData.originalPositions;
-
-    if (!originalPositions) return;
-
-    for (let i = 0; i < positions.length; i += 3) {
-      const originalY = originalPositions[i + 1];
-      positions[i + 1] = originalY + Math.sin(time * 0.5 + i * 0.01) * 0.05;
+      particlesRef.current.geometry.attributes.position.needsUpdate = true;
     }
-
-    particlesRef.current.geometry.attributes.position.needsUpdate = true;
   });
 
   // Create particle system from Monte Carlo data
