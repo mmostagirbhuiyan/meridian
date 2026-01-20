@@ -33,6 +33,7 @@ export interface UseWebLLMReturn {
   isSupported: boolean;
   isMobile: boolean;
   isChecking: boolean;
+  isIOSDevice: boolean;
 }
 
 const MODEL_ID = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
@@ -59,40 +60,63 @@ function checkWebGPUSupport(): boolean {
   return !!navigator.gpu;
 }
 
-// Detect iOS Safari specifically
-function isIOSSafari(): boolean {
-  if (typeof navigator === 'undefined') return false;
+/**
+ * Detect ALL iOS devices (iPhone, iPad, iPod)
+ *
+ * CRITICAL: All iOS browsers (Safari, Chrome, Edge, Firefox) use WebKit under the hood.
+ * Apple requires this on iOS. WebKit's WebGPU implementation has critical bugs:
+ * - "device lost (destroyed)" errors on complex render operations
+ * - Memory allocation failures causing tab crashes
+ * - ~180MB per-tab memory limit vs ~500MB+ on desktop/Android
+ *
+ * These issues cause the app to crash at 20-30% loading on iPhones.
+ * The WebGPU ecosystem recommendation is to wait until at least 2026 for Safari to mature.
+ *
+ * Reference: https://github.com/mlc-ai/web-llm/issues/392
+ * Reference: https://github.com/ocornut/imgui/issues/9103
+ */
+function detectIOSDevice(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
   const ua = navigator.userAgent;
+
+  // Check for iOS devices (iPhone, iPad, iPod)
+  // Also check for iPad on iOS 13+ which reports as Mac with touch support
   const isIOS = /iPad|iPhone|iPod/.test(ua);
-  const isWebkit = /WebKit/.test(ua);
-  const isChrome = /CriOS/.test(ua);
-  const isFirefox = /FxiOS/.test(ua);
-  // iOS Safari is WebKit but not Chrome or Firefox
-  return isIOS && isWebkit && !isChrome && !isFirefox;
+  const isIPadOS13Plus = ua.includes('Mac') && 'ontouchend' in document;
+
+  return isIOS || isIPadOS13Plus;
 }
 
 // Check if browser is supported for WebLLM
-function isBrowserSupported(): { supported: boolean; reason?: string } {
+function isBrowserSupported(): { supported: boolean; reason?: string; isIOS?: boolean } {
   if (typeof navigator === 'undefined' || typeof window === 'undefined') {
     return { supported: false, reason: 'Browser environment not detected' };
   }
 
+  const isIOS = detectIOSDevice();
   const isMobile = detectMobile();
   const hasWebGPU = checkWebGPUSupport();
   const ua = navigator.userAgent;
+
+  // BLOCK ALL iOS DEVICES
+  // WebKit's WebGPU implementation has critical bugs causing crashes.
+  // All iOS browsers use WebKit (Apple requirement), so this affects Safari, Chrome, Edge, etc.
+  if (isIOS) {
+    return {
+      supported: false,
+      isIOS: true,
+      reason: 'AI Advisor is not available on iPhone/iPad. Safari\'s WebGPU has known compatibility issues that cause crashes. This feature works great on Android and desktop browsers.'
+    };
+  }
 
   // Desktop with WebGPU - supported
   if (!isMobile && hasWebGPU) {
     return { supported: true };
   }
 
-  // Mobile checks
+  // Mobile checks (Android only at this point since iOS is blocked above)
   if (isMobile) {
-    // iOS Safari 26+ has WebGPU support
-    if (isIOSSafari() && hasWebGPU) {
-      return { supported: true };
-    }
-
     // Android Chrome/Edge with WebGPU
     const isAndroid = /Android/.test(ua);
     const isChrome = /Chrome/.test(ua) && !/Edg/.test(ua);
@@ -102,22 +126,22 @@ function isBrowserSupported(): { supported: boolean; reason?: string } {
       return { supported: true };
     }
 
-    // Mobile without WebGPU or unsupported browser
+    // Mobile without WebGPU
     if (!hasWebGPU) {
       return {
         supported: false,
-        reason: 'WebGPU is not available on this mobile browser. Try Chrome or Edge on Android, or Safari on iOS 26+.'
+        reason: 'WebGPU is not available on this browser. Try Chrome or Edge on Android, or use a desktop browser.'
       };
     }
 
-    // Has WebGPU but unknown mobile browser - might work but warn
+    // Has WebGPU but unknown mobile browser - might work
     return { supported: true };
   }
 
   // Desktop without WebGPU
   return {
     supported: false,
-    reason: 'WebGPU is not supported in this browser. Please use Chrome 113+, Edge 113+, or Safari 26+.'
+    reason: 'WebGPU is not supported in this browser. Please use Chrome 113+, Edge 113+, or Safari 17+ on desktop.'
   };
 }
 
@@ -129,15 +153,18 @@ export function useWebLLM(): UseWebLLMReturn {
   const [isSupported, setIsSupported] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
+  const [isIOSDevice, setIsIOSDevice] = useState(false);
 
   const engineRef = useRef<WebLLMEngine | null>(null);
 
   // Proactive browser support detection on mount
   useEffect(() => {
     const mobile = detectMobile();
+    const ios = detectIOSDevice();
     const { supported, reason } = isBrowserSupported();
 
     setIsMobile(mobile);
+    setIsIOSDevice(ios);
     setIsSupported(supported);
     setIsChecking(false);
 
@@ -268,5 +295,6 @@ export function useWebLLM(): UseWebLLMReturn {
     isSupported,
     isMobile,
     isChecking,
+    isIOSDevice,
   };
 }
