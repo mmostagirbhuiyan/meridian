@@ -1,17 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Flame, TrendingUp, Calendar, DollarSign, Target, Clock, Zap, CheckCircle, ChevronDown, ChevronUp, Settings } from 'lucide-react';
-import { calculateFIRE, FIREInputs, FIREResults } from '../utils/fireCalculator';
+import { calculateFIRE, YearlyProjection } from '../utils/fireCalculator';
 
 interface FIREDashboardProps {
-  portfolioValue: number;
-  annualContribution: number;
-  expectedReturn: number;
+  // The actual year-by-year projections from the calculator
+  yearlyProjections: YearlyProjection[];
 }
 
 const FIREDashboard: React.FC<FIREDashboardProps> = ({
-  portfolioValue,
-  annualContribution,
-  expectedReturn
+  yearlyProjections
 }) => {
   // Essential inputs with smart defaults (stored as strings to allow proper clearing)
   const [annualExpenses, setAnnualExpenses] = useState<string>('50000');
@@ -40,9 +37,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
 
   const fireResults = useMemo(() => {
     return calculateFIRE({
-      currentPortfolioValue: portfolioValue,
-      annualContribution,
-      expectedReturn: expectedReturn / 100,
+      yearlyProjections,
       annualExpenses: annualExpensesNum,
       currentAge: currentAgeNum,
       targetRetirementAge: targetRetirementAgeNum,
@@ -53,9 +48,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
       inflationRate: inflationRateNum / 100
     });
   }, [
-    portfolioValue,
-    annualContribution,
-    expectedReturn,
+    yearlyProjections,
     annualExpensesNum,
     currentAgeNum,
     targetRetirementAgeNum,
@@ -78,6 +71,9 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
     if (years === 1) return '1 year';
     return `${years.toFixed(0)} years`;
   };
+
+  // Get current portfolio value from the results
+  const currentPortfolioValue = fireResults.currentPortfolioValue;
 
   return (
     <div className="glass-panel rounded-xl overflow-hidden">
@@ -256,7 +252,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             />
           </div>
           <div className="flex justify-between text-micro text-[var(--ink-faint)] mt-1">
-            <span>{formatCurrency(portfolioValue)}</span>
+            <span>{formatCurrency(currentPortfolioValue)}</span>
             <span>{formatCurrency(fireResults.fireNumber25x)}</span>
           </div>
         </div>
@@ -273,7 +269,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             />
           </div>
           <div className="flex justify-between text-micro text-[var(--ink-faint)] mt-1">
-            <span>{formatCurrency(portfolioValue)}</span>
+            <span>{formatCurrency(currentPortfolioValue)}</span>
             <span>{formatCurrency(fireResults.fireNumber33x)}</span>
           </div>
         </div>

@@ -113,7 +113,6 @@ const MonteCarloDashboard: React.FC<Props> = ({ open, onClose, data, initialInve
             title="Chance of Negative Return"
             value={`${negativeReturn.toFixed(0)}%`}
             subtitle="Final balance below starting amount"
-            gradient="from-red-500 to-pink-600"
           />
           {exceedTarget !== undefined && (
             <MetricCard
@@ -121,7 +120,6 @@ const MonteCarloDashboard: React.FC<Props> = ({ open, onClose, data, initialInve
               title="Chance of Exceeding Target"
               value={`${exceedTarget.toFixed(0)}%`}
               subtitle="Probability of reaching goal"
-              gradient="from-green-500 to-emerald-600"
             />
           )}
           <MetricCard
@@ -129,7 +127,6 @@ const MonteCarloDashboard: React.FC<Props> = ({ open, onClose, data, initialInve
             title="90th Percentile Outcome"
             value={formatCurrency(p90Outcome)}
             subtitle="Best-case scenario"
-            gradient="from-purple-500 to-blue-600"
           />
         </div>
         <div className="h-[400px]">

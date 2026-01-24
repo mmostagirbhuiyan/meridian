@@ -36,7 +36,7 @@ const CalculatorForm: React.FC<CalculatorFormProps> = ({ onSubmit, initialData }
   }, [initialData]);
 
   const handleChange = (field: string, value: string | number) => {
-    setFormData(prev => ({
+    setFormData((prev: typeof defaultData) => ({
       ...prev,
       [field]: field === 'yieldMode' ? value : (value === '' ? '' : Number(value))
     }));
