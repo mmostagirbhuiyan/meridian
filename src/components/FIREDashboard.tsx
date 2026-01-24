@@ -1,31 +1,59 @@
-import React, { useMemo } from 'react';
-import { Flame, TrendingUp, Calendar, DollarSign, Target, Clock, Zap, CheckCircle } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Flame, TrendingUp, Calendar, DollarSign, Target, Clock, Zap, CheckCircle, ChevronDown, ChevronUp, Settings } from 'lucide-react';
 import { calculateFIRE, FIREInputs, FIREResults } from '../utils/fireCalculator';
 
 interface FIREDashboardProps {
   portfolioValue: number;
   annualContribution: number;
   expectedReturn: number;
-  annualExpenses: number;
-  currentAge: number;
 }
 
 const FIREDashboard: React.FC<FIREDashboardProps> = ({
   portfolioValue,
   annualContribution,
-  expectedReturn,
-  annualExpenses,
-  currentAge
+  expectedReturn
 }) => {
+  // Essential inputs with smart defaults
+  const [annualExpenses, setAnnualExpenses] = useState<number>(50000);
+  const [currentAge, setCurrentAge] = useState<number>(30);
+  const [targetRetirementAge, setTargetRetirementAge] = useState<number>(65);
+
+  // Advanced customization toggle
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+
+  // Advanced parameters with smart defaults
+  const [withdrawalRate4pct, setWithdrawalRate4pct] = useState<number>(4.0);
+  const [withdrawalRate3pct, setWithdrawalRate3pct] = useState<number>(3.0);
+  const [withdrawalRate35pct, setWithdrawalRate35pct] = useState<number>(3.5);
+  const [leanFIREExpenseRatio, setLeanFIREExpenseRatio] = useState<number>(70);
+  const [inflationRate, setInflationRate] = useState<number>(3.0);
   const fireResults = useMemo(() => {
     return calculateFIRE({
       currentPortfolioValue: portfolioValue,
       annualContribution,
       expectedReturn: expectedReturn / 100,
       annualExpenses,
-      currentAge
+      currentAge,
+      targetRetirementAge,
+      withdrawalRate4pct: withdrawalRate4pct / 100,
+      withdrawalRate3pct: withdrawalRate3pct / 100,
+      withdrawalRate35pct: withdrawalRate35pct / 100,
+      leanFIREExpenseRatio: leanFIREExpenseRatio / 100,
+      inflationRate: inflationRate / 100
     });
-  }, [portfolioValue, annualContribution, expectedReturn, annualExpenses, currentAge]);
+  }, [
+    portfolioValue,
+    annualContribution,
+    expectedReturn,
+    annualExpenses,
+    currentAge,
+    targetRetirementAge,
+    withdrawalRate4pct,
+    withdrawalRate3pct,
+    withdrawalRate35pct,
+    leanFIREExpenseRatio,
+    inflationRate
+  ]);
 
   const formatCurrency = (v: number) => {
     if (v >= 1000000) return `$${(v / 1000000).toFixed(1)}M`;
@@ -56,11 +84,158 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
       {/* Content */}
       <div className="p-4 sm:p-6 space-y-6">
 
+      {/* Essential Inputs */}
+      <div className="glass-panel-subtle rounded-xl p-4 space-y-4">
+        <h4 className="text-sm font-medium text-[var(--ink-primary)] mb-3">Your FIRE Parameters</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+              Annual Expenses
+            </label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-tertiary)]">$</span>
+              <input
+                type="number"
+                value={annualExpenses}
+                onChange={(e) => setAnnualExpenses(Number(e.target.value))}
+                className="w-full pl-8 pr-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+                step="1000"
+                min="0"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+              Current Age
+            </label>
+            <input
+              type="number"
+              value={currentAge}
+              onChange={(e) => setCurrentAge(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+              min="18"
+              max="100"
+            />
+          </div>
+          <div>
+            <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+              Target Retirement Age
+            </label>
+            <input
+              type="number"
+              value={targetRetirementAge}
+              onChange={(e) => setTargetRetirementAge(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+              min="30"
+              max="100"
+            />
+          </div>
+        </div>
+
+        {/* Collapsible Advanced Settings */}
+        <div className="pt-2">
+          <button
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className="flex items-center gap-2 text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+          >
+            <Settings className="w-4 h-4" />
+            <span>Customize Assumptions</span>
+            {showAdvanced ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </button>
+
+          {showAdvanced && (
+            <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+                    Standard Withdrawal Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    value={withdrawalRate4pct}
+                    onChange={(e) => setWithdrawalRate4pct(Number(e.target.value))}
+                    className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                  />
+                  <p className="text-micro text-[var(--ink-faint)] mt-1">Traditional: 4%</p>
+                </div>
+                <div>
+                  <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+                    Conservative Withdrawal Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    value={withdrawalRate3pct}
+                    onChange={(e) => setWithdrawalRate3pct(Number(e.target.value))}
+                    className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                  />
+                  <p className="text-micro text-[var(--ink-faint)] mt-1">Conservative: 3%</p>
+                </div>
+                <div>
+                  <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+                    Moderate Withdrawal Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    value={withdrawalRate35pct}
+                    onChange={(e) => setWithdrawalRate35pct(Number(e.target.value))}
+                    className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                  />
+                  <p className="text-micro text-[var(--ink-faint)] mt-1">Moderate: 3.5%</p>
+                </div>
+                <div>
+                  <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+                    Lean FIRE Expense Ratio (%)
+                  </label>
+                  <input
+                    type="number"
+                    value={leanFIREExpenseRatio}
+                    onChange={(e) => setLeanFIREExpenseRatio(Number(e.target.value))}
+                    className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+                    step="5"
+                    min="0"
+                    max="100"
+                  />
+                  <p className="text-micro text-[var(--ink-faint)] mt-1">% of full expenses</p>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-caption text-[var(--ink-tertiary)] mb-2">
+                    Expected Inflation Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    value={inflationRate}
+                    onChange={(e) => setInflationRate(Number(e.target.value))}
+                    className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                  />
+                  <p className="text-micro text-[var(--ink-faint)] mt-1">Historical average: 3%</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Progress Bars */}
       <div className="space-y-4">
         <div>
           <div className="flex justify-between text-caption mb-2">
-            <span className="text-[var(--ink-secondary)]">Progress to FIRE (4% rule)</span>
+            <span className="text-[var(--ink-secondary)]">Progress to FIRE ({withdrawalRate4pct}% rule)</span>
             <span className="text-[var(--ink-primary)] font-medium">{fireResults.progressTo25x.toFixed(1)}%</span>
           </div>
           <div className="h-3 bg-[var(--bg-elevated)] rounded-full overflow-hidden">
@@ -77,7 +252,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
 
         <div>
           <div className="flex justify-between text-caption mb-2">
-            <span className="text-[var(--ink-secondary)]">Progress to FIRE (3% rule - conservative)</span>
+            <span className="text-[var(--ink-secondary)]">Progress to FIRE ({withdrawalRate3pct}% rule - conservative)</span>
             <span className="text-[var(--ink-primary)] font-medium">{fireResults.progressTo33x.toFixed(1)}%</span>
           </div>
           <div className="h-3 bg-[var(--bg-elevated)] rounded-full overflow-hidden">
@@ -136,7 +311,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
           <div className="text-lg font-semibold text-[var(--ink-primary)]">
             {formatYears(fireResults.yearsToLeanFIRE)}
           </div>
-          <div className="text-micro text-[var(--ink-faint)]">70% expenses</div>
+          <div className="text-micro text-[var(--ink-faint)]">{leanFIREExpenseRatio}% expenses</div>
         </div>
       </div>
 
@@ -154,8 +329,8 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             </div>
             <p className="text-caption text-[var(--ink-secondary)] mt-1">
               {fireResults.isCoastFIREReached
-                ? "You've reached Coast FIRE! No more contributions needed to retire at 65."
-                : `Need ${formatCurrency(fireResults.coastFIRENumber)} to coast to retirement at 65.`
+                ? `You've reached Coast FIRE! No more contributions needed to retire at ${targetRetirementAge}.`
+                : `Need ${formatCurrency(fireResults.coastFIRENumber)} to coast to retirement at ${targetRetirementAge}.`
               }
             </p>
           </div>
@@ -197,13 +372,13 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
         <h4 className="text-sm font-medium text-[var(--ink-primary)] mb-3">Retirement Income Comparison</h4>
         <div className="space-y-3">
           {[
-            { rate: '3%', monthly: fireResults.monthlyIncome3pct, label: 'Conservative' },
-            { rate: '3.5%', monthly: fireResults.monthlyIncome35pct, label: 'Moderate' },
-            { rate: '4%', monthly: fireResults.monthlyIncome4pct, label: 'Traditional' },
+            { rate: `${withdrawalRate3pct}%`, monthly: fireResults.monthlyIncome3pct, label: 'Conservative' },
+            { rate: `${withdrawalRate35pct}%`, monthly: fireResults.monthlyIncome35pct, label: 'Moderate' },
+            { rate: `${withdrawalRate4pct}%`, monthly: fireResults.monthlyIncome4pct, label: 'Traditional' },
           ].map(({ rate, monthly, label }) => (
             <div key={rate} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-micro text-[var(--ink-tertiary)] w-8">{rate}</span>
+                <span className="text-micro text-[var(--ink-tertiary)] w-12">{rate}</span>
                 <span className="text-caption text-[var(--ink-secondary)]">{label}</span>
               </div>
               <span className="text-sm font-medium text-[var(--ink-primary)] font-tabular">

@@ -1219,8 +1219,6 @@ function App() {
                             calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
                             hsaFormData.annualGrowthRate
                           }
-                          annualExpenses={50000}
-                          currentAge={30}
                         />
                       </div>
                     </Suspense>

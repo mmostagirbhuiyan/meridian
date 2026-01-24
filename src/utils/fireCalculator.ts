@@ -10,6 +10,14 @@ export interface FIREInputs {
   annualExpenses: number;
   currentAge: number;
   volatility?: number; // for range calculations
+
+  // Optional customizable parameters with smart defaults
+  targetRetirementAge?: number; // default: 65
+  withdrawalRate4pct?: number; // default: 0.04 (4%)
+  withdrawalRate3pct?: number; // default: 0.03 (3%)
+  withdrawalRate35pct?: number; // default: 0.035 (3.5%)
+  leanFIREExpenseRatio?: number; // default: 0.7 (70% of expenses)
+  inflationRate?: number; // default: 0.03 (3%)
 }
 
 export interface FIREResults {
@@ -54,17 +62,23 @@ export function calculateFIRE(inputs: FIREInputs): FIREResults {
     expectedReturn,
     annualExpenses,
     currentAge,
-    volatility = 0.15
+    volatility = 0.15,
+    targetRetirementAge = 65,
+    withdrawalRate4pct = 0.04,
+    withdrawalRate3pct = 0.03,
+    withdrawalRate35pct = 0.035,
+    leanFIREExpenseRatio = 0.7,
+    inflationRate = 0.03
   } = inputs;
 
-  // FIRE numbers based on withdrawal rates
-  const fireNumber25x = annualExpenses * 25; // 4% withdrawal
-  const fireNumber33x = annualExpenses * 33.33; // 3% withdrawal
-  const leanFIRENumber = annualExpenses * 0.7 * 25; // 70% expenses at 4%
+  // FIRE numbers based on withdrawal rates (dynamic calculation)
+  const fireNumber25x = annualExpenses / withdrawalRate4pct; // 4% withdrawal (or custom)
+  const fireNumber33x = annualExpenses / withdrawalRate3pct; // 3% withdrawal (or custom)
+  const leanFIRENumber = (annualExpenses * leanFIREExpenseRatio) / withdrawalRate4pct; // Lean FIRE with custom expense ratio
 
-  // Coast FIRE: How much needed now to hit FIRE at 65 with no more contributions
-  const yearsTo65 = Math.max(0, 65 - currentAge);
-  const coastFIRENumber = fireNumber25x / Math.pow(1 + expectedReturn, yearsTo65);
+  // Coast FIRE: How much needed now to hit FIRE at target retirement age with no more contributions
+  const yearsToRetirement = Math.max(0, targetRetirementAge - currentAge);
+  const coastFIRENumber = fireNumber25x / Math.pow(1 + expectedReturn, yearsToRetirement);
   const isCoastFIREReached = currentPortfolioValue >= coastFIRENumber;
 
   // Calculate years to reach each target
@@ -106,10 +120,10 @@ export function calculateFIRE(inputs: FIREInputs): FIREResults {
   const bestCaseYears = yearsToTargetWithReturn(fireNumber25x, bestCaseReturn);
   const worstCaseYears = yearsToTargetWithReturn(fireNumber25x, worstCaseReturn);
 
-  // Income projections at FIRE (using 25x target)
-  const monthlyIncome4pct = fireNumber25x * 0.04 / 12;
-  const monthlyIncome3pct = fireNumber25x * 0.03 / 12;
-  const monthlyIncome35pct = fireNumber25x * 0.035 / 12;
+  // Income projections at FIRE (using 25x target with dynamic withdrawal rates)
+  const monthlyIncome4pct = fireNumber25x * withdrawalRate4pct / 12;
+  const monthlyIncome3pct = fireNumber25x * withdrawalRate3pct / 12;
+  const monthlyIncome35pct = fireNumber25x * withdrawalRate35pct / 12;
 
   // Progress percentages
   const progressTo25x = Math.min(100, (currentPortfolioValue / fireNumber25x) * 100);
@@ -158,7 +172,7 @@ export function calculateFIRE(inputs: FIREInputs): FIREResults {
 export function calculateSafeWithdrawal(
   portfolioValue: number,
   withdrawalRate: number, // as decimal
-  inflationRate: number = 0.03
+  inflationRate: number = 0.03 // default 3%, but can be customized
 ): { annual: number; monthly: number; inflationAdjusted: number } {
   const annual = portfolioValue * withdrawalRate;
   const monthly = annual / 12;
