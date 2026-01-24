@@ -13,46 +13,57 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
   annualContribution,
   expectedReturn
 }) => {
-  // Essential inputs with smart defaults
-  const [annualExpenses, setAnnualExpenses] = useState<number>(50000);
-  const [currentAge, setCurrentAge] = useState<number>(30);
-  const [targetRetirementAge, setTargetRetirementAge] = useState<number>(65);
+  // Essential inputs with smart defaults (stored as strings to allow proper clearing)
+  const [annualExpenses, setAnnualExpenses] = useState<string>('50000');
+  const [currentAge, setCurrentAge] = useState<string>('30');
+  const [targetRetirementAge, setTargetRetirementAge] = useState<string>('65');
 
   // Advanced customization toggle
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
 
-  // Advanced parameters with smart defaults
-  const [withdrawalRate4pct, setWithdrawalRate4pct] = useState<number>(4.0);
-  const [withdrawalRate3pct, setWithdrawalRate3pct] = useState<number>(3.0);
-  const [withdrawalRate35pct, setWithdrawalRate35pct] = useState<number>(3.5);
-  const [leanFIREExpenseRatio, setLeanFIREExpenseRatio] = useState<number>(70);
-  const [inflationRate, setInflationRate] = useState<number>(3.0);
+  // Advanced parameters with smart defaults (stored as strings to allow proper clearing)
+  const [withdrawalRate4pct, setWithdrawalRate4pct] = useState<string>('4.0');
+  const [withdrawalRate3pct, setWithdrawalRate3pct] = useState<string>('3.0');
+  const [withdrawalRate35pct, setWithdrawalRate35pct] = useState<string>('3.5');
+  const [leanFIREExpenseRatio, setLeanFIREExpenseRatio] = useState<string>('70');
+  const [inflationRate, setInflationRate] = useState<string>('3.0');
+
+  // Convert string inputs to numbers for calculations (with fallbacks for empty strings)
+  const annualExpensesNum = parseFloat(annualExpenses) || 0;
+  const currentAgeNum = parseInt(currentAge) || 0;
+  const targetRetirementAgeNum = parseInt(targetRetirementAge) || 0;
+  const withdrawalRate4pctNum = parseFloat(withdrawalRate4pct) || 0;
+  const withdrawalRate3pctNum = parseFloat(withdrawalRate3pct) || 0;
+  const withdrawalRate35pctNum = parseFloat(withdrawalRate35pct) || 0;
+  const leanFIREExpenseRatioNum = parseFloat(leanFIREExpenseRatio) || 0;
+  const inflationRateNum = parseFloat(inflationRate) || 0;
+
   const fireResults = useMemo(() => {
     return calculateFIRE({
       currentPortfolioValue: portfolioValue,
       annualContribution,
       expectedReturn: expectedReturn / 100,
-      annualExpenses,
-      currentAge,
-      targetRetirementAge,
-      withdrawalRate4pct: withdrawalRate4pct / 100,
-      withdrawalRate3pct: withdrawalRate3pct / 100,
-      withdrawalRate35pct: withdrawalRate35pct / 100,
-      leanFIREExpenseRatio: leanFIREExpenseRatio / 100,
-      inflationRate: inflationRate / 100
+      annualExpenses: annualExpensesNum,
+      currentAge: currentAgeNum,
+      targetRetirementAge: targetRetirementAgeNum,
+      withdrawalRate4pct: withdrawalRate4pctNum / 100,
+      withdrawalRate3pct: withdrawalRate3pctNum / 100,
+      withdrawalRate35pct: withdrawalRate35pctNum / 100,
+      leanFIREExpenseRatio: leanFIREExpenseRatioNum / 100,
+      inflationRate: inflationRateNum / 100
     });
   }, [
     portfolioValue,
     annualContribution,
     expectedReturn,
-    annualExpenses,
-    currentAge,
-    targetRetirementAge,
-    withdrawalRate4pct,
-    withdrawalRate3pct,
-    withdrawalRate35pct,
-    leanFIREExpenseRatio,
-    inflationRate
+    annualExpensesNum,
+    currentAgeNum,
+    targetRetirementAgeNum,
+    withdrawalRate4pctNum,
+    withdrawalRate3pctNum,
+    withdrawalRate35pctNum,
+    leanFIREExpenseRatioNum,
+    inflationRateNum
   ]);
 
   const formatCurrency = (v: number) => {
@@ -97,7 +108,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
               <input
                 type="number"
                 value={annualExpenses}
-                onChange={(e) => setAnnualExpenses(Number(e.target.value))}
+                onChange={(e) => setAnnualExpenses(e.target.value)}
                 className="w-full pl-8 pr-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
                 step="1000"
                 min="0"
@@ -111,7 +122,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             <input
               type="number"
               value={currentAge}
-              onChange={(e) => setCurrentAge(Number(e.target.value))}
+              onChange={(e) => setCurrentAge(e.target.value)}
               className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
               min="18"
               max="100"
@@ -124,7 +135,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
             <input
               type="number"
               value={targetRetirementAge}
-              onChange={(e) => setTargetRetirementAge(Number(e.target.value))}
+              onChange={(e) => setTargetRetirementAge(e.target.value)}
               className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
               min="30"
               max="100"
@@ -157,7 +168,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
                   <input
                     type="number"
                     value={withdrawalRate4pct}
-                    onChange={(e) => setWithdrawalRate4pct(Number(e.target.value))}
+                    onChange={(e) => setWithdrawalRate4pct(e.target.value)}
                     className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
                     step="0.1"
                     min="0"
@@ -172,7 +183,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
                   <input
                     type="number"
                     value={withdrawalRate3pct}
-                    onChange={(e) => setWithdrawalRate3pct(Number(e.target.value))}
+                    onChange={(e) => setWithdrawalRate3pct(e.target.value)}
                     className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
                     step="0.1"
                     min="0"
@@ -187,7 +198,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
                   <input
                     type="number"
                     value={withdrawalRate35pct}
-                    onChange={(e) => setWithdrawalRate35pct(Number(e.target.value))}
+                    onChange={(e) => setWithdrawalRate35pct(e.target.value)}
                     className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
                     step="0.1"
                     min="0"
@@ -202,7 +213,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
                   <input
                     type="number"
                     value={leanFIREExpenseRatio}
-                    onChange={(e) => setLeanFIREExpenseRatio(Number(e.target.value))}
+                    onChange={(e) => setLeanFIREExpenseRatio(e.target.value)}
                     className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
                     step="5"
                     min="0"
@@ -217,7 +228,7 @@ const FIREDashboard: React.FC<FIREDashboardProps> = ({
                   <input
                     type="number"
                     value={inflationRate}
-                    onChange={(e) => setInflationRate(Number(e.target.value))}
+                    onChange={(e) => setInflationRate(e.target.value)}
                     className="w-full px-3 py-2 bg-[var(--bg-base)] border border-[var(--border-default)] rounded-lg text-[var(--ink-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/50 focus:border-[var(--accent-primary)]"
                     step="0.1"
                     min="0"
