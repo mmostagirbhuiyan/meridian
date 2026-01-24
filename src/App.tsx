@@ -1204,21 +1204,10 @@ function App() {
                     }>
                       <div className="max-h-[450px] overflow-auto">
                         <FIREDashboard
-                          portfolioValue={results.initialInvestment}
-                          annualContribution={
-                            calculatorType === 'reit' ? 0 :
-                            calculatorType === 'roth' ? rothFormData.annualContribution :
-                            calculatorType === 'k401' ? (k401FormData.annualSalary * k401FormData.employeeContributionPct / 100) :
-                            calculatorType === 'brokerage' ? brokerageFormData.contributionAmount :
-                            hsaFormData.annualContribution
-                          }
-                          expectedReturn={
-                            calculatorType === 'reit' ? reitFormData.appreciationRate :
-                            calculatorType === 'roth' ? rothFormData.annualGrowthRate :
-                            calculatorType === 'k401' ? k401FormData.annualReturnRate :
-                            calculatorType === 'brokerage' ? brokerageFormData.annualReturnRate :
-                            hsaFormData.annualGrowthRate
-                          }
+                          yearlyProjections={results.detailedAnalysis.map(r => ({
+                            year: r.year,
+                            netEquity: r.netEquity
+                          }))}
                         />
                       </div>
                     </Suspense>
