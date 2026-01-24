@@ -7,11 +7,19 @@
 
 import { runMonteCarlo as runMonteCarloJS, MonteCarloParams, MonteCarloResult } from '../utils/monteCarlo';
 
+// WASM returns snake_case, we map to camelCase
+interface WasmMonteCarloResult {
+  final_values: number[];
+  p10: number[];
+  p50: number[];
+  p90: number[];
+  labels: string[];
+  execution_time_ms: number;
+  iterations: number;
+}
+
 interface WasmModule {
-  run_monte_carlo: (params: unknown, iterations: number) => MonteCarloResult & {
-    execution_time_ms: number;
-    iterations: number;
-  };
+  run_monte_carlo: (params: unknown, iterations: number) => WasmMonteCarloResult;
   benchmark_info: () => string;
 }
 

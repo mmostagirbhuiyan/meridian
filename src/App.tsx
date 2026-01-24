@@ -22,7 +22,6 @@ import {
   BrokerageFormData,
   HSAFormData,
   CalculationResults,
-  AggregateResult,
   FormDataUnion,
 } from './types';
 import ComparisonChart from './components/ComparisonChart';
@@ -56,7 +55,7 @@ import { calculateHSA } from './logic/hsaCalculator';
 import { buildShareLink, buildAggregateShareLink, parseQuery } from './utils/shareLink';
 import { runMonteCarlo } from './utils/monteCarlo';
 import { riskVolatility, RiskLevel } from './utils/riskProfiles';
-import { aggregatePlanResults } from './utils/aggregatePlans';
+import { aggregatePlanResults, AggregateResult } from './utils/aggregatePlans';
 
 const calculatorMeta = {
   reit: {
@@ -597,7 +596,7 @@ function App() {
       if (!jsPDF) {
         throw new Error('jsPDF export not found');
       }
-      const canvas = await html2canvas(reportRef.current, { scale: 2 });
+      const canvas = await html2canvas(reportRef.current, { scale: 2 } as Parameters<typeof html2canvas>[1]);
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
       const pdf = new jsPDF('p', 'pt', 'a4', true);
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -639,7 +638,7 @@ function App() {
       if (!jsPDF) {
         throw new Error('jsPDF export not found');
       }
-      const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 });
+      const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 } as Parameters<typeof html2canvas>[1]);
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
       const pdf = new jsPDF('p', 'pt', 'a4', true);
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -667,17 +666,18 @@ function App() {
   };
 
   const savePlanWithName = (name: string) => {
-    const formData =
-      calculatorType === 'reit'
-        ? reitFormData
-        : calculatorType === 'roth'
-          ? rothFormData
-          : calculatorType === 'k401'
-            ? k401FormData
-            : calculatorType === 'brokerage'
-              ? brokerageFormData
-              : hsaFormData;
-    const newPlan: Plan = { name, calculatorType, formData };
+    let newPlan: Plan;
+    if (calculatorType === 'reit') {
+      newPlan = { name, calculatorType: 'reit', formData: reitFormData };
+    } else if (calculatorType === 'roth') {
+      newPlan = { name, calculatorType: 'roth', formData: rothFormData };
+    } else if (calculatorType === 'k401') {
+      newPlan = { name, calculatorType: 'k401', formData: k401FormData };
+    } else if (calculatorType === 'brokerage') {
+      newPlan = { name, calculatorType: 'brokerage', formData: brokerageFormData };
+    } else {
+      newPlan = { name, calculatorType: 'hsa', formData: hsaFormData };
+    }
     setSavedPlans(prev => [...prev.filter(p => p.name !== name), newPlan]);
     setLastSavedPlan(newPlan);
     setShowSaveNudge(false);
@@ -690,13 +690,22 @@ function App() {
     setAggregateResult(null);
     setAggregatedPlans(null);
     setCalculatorType(plan.calculatorType);
-    const data = plan.formData;
-    if (plan.calculatorType === 'reit') setReitFormData(data);
-    else if (plan.calculatorType === 'roth') setRothFormData(data);
-    else if (plan.calculatorType === 'k401') setK401FormData(data);
-    else if (plan.calculatorType === 'brokerage') setBrokerageFormData(data);
-    else setHsaFormData(data);
-    handleCalculate(data, plan.calculatorType);
+    if (plan.calculatorType === 'reit') {
+      setReitFormData(plan.formData);
+      handleCalculate(plan.formData, plan.calculatorType);
+    } else if (plan.calculatorType === 'roth') {
+      setRothFormData(plan.formData);
+      handleCalculate(plan.formData, plan.calculatorType);
+    } else if (plan.calculatorType === 'k401') {
+      setK401FormData(plan.formData);
+      handleCalculate(plan.formData, plan.calculatorType);
+    } else if (plan.calculatorType === 'brokerage') {
+      setBrokerageFormData(plan.formData);
+      handleCalculate(plan.formData, plan.calculatorType);
+    } else {
+      setHsaFormData(plan.formData);
+      handleCalculate(plan.formData, plan.calculatorType);
+    }
   };
 
   const deletePlan = (name: string) => {
@@ -1539,7 +1548,7 @@ function App() {
       </main>
 
       {/* Hidden Print Reports */}
-      {showReport && (
+      {showReport && results && (
         <div style={{ position: 'absolute', left: '-10000px', top: 0 }} aria-hidden="true">
           <PrintReport ref={reportRef} results={results} tableData={results.detailedAnalysis} />
         </div>
@@ -1578,7 +1587,8 @@ function App() {
           actions={[
             {
               label: 'Compare', onClick: () => {
-                const current: Plan = { name: 'Current Scenario', calculatorType, formData: lastCalculatedData };
+                if (!lastCalculatedData) return;
+                const current: Plan = { name: 'Current Scenario', calculatorType, formData: lastCalculatedData } as Plan;
                 comparePlanResults(current, lastSavedPlan);
                 setShowComparePrompt(false);
               }, primary: true

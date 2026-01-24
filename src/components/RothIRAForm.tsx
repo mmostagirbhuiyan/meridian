@@ -27,7 +27,7 @@ const RothIRAForm: React.FC<RothIRAFormProps> = ({ onSubmit, initialData }) => {
   }, [initialData]);
 
   const handleChange = (field: string, value: string | number) => {
-    setFormData(prev => ({
+    setFormData((prev: typeof defaultData) => ({
       ...prev,
       [field]:
         field === 'riskProfile' || field === 'fundTicker'

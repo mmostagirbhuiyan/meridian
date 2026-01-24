@@ -57,7 +57,7 @@ function detectMobile(): boolean {
 // Check WebGPU support
 function checkWebGPUSupport(): boolean {
   if (typeof navigator === 'undefined') return false;
-  return !!navigator.gpu;
+  return !!(navigator as Navigator & { gpu?: unknown }).gpu;
 }
 
 /**
@@ -218,7 +218,7 @@ export function useWebLLM(): UseWebLLMReturn {
         initProgressCallback,
       });
 
-      engineRef.current = engine as WebLLMEngine;
+      engineRef.current = engine as unknown as WebLLMEngine;
       setIsReady(true);
       setLoadProgress(100);
     } catch (err) {

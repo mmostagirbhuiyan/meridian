@@ -50,7 +50,7 @@ const AnnualGrowthChart: React.FC<Props> = ({ labels, datasets, theme = 'dark' }
               callbacks: {
                 label: (ctx) => {
                   const val = ctx.parsed.y;
-                  return ` $${val.toLocaleString()}`;
+                  return val !== null ? ` $${val.toLocaleString()}` : '';
                 }
               }
             }

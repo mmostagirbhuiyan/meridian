@@ -57,18 +57,15 @@ const getCalculatorDisplayName = (type: CalculatorType): string => {
 function buildFormDataContext(type: CalculatorType, formData: FormDataUnion): string {
   let context = `\nCurrent Calculator Settings (${getCalculatorDisplayName(type)}):\n`;
 
-  if (type === 'reit' && 'propertyPrice' in formData) {
-    context += `- Property Price: ${formatCurrency(formData.propertyPrice)}\n`;
-    context += `- Down Payment: ${formData.downPaymentPct}%\n`;
-    context += `- Interest Rate: ${formData.interestRate}%\n`;
-    context += `- Loan Term: ${formData.loanTermYears} years\n`;
-    context += `- Monthly Rent: ${formatCurrency(formData.monthlyRent)}\n`;
+  if (type === 'reit' && 'initialCash' in formData) {
+    context += `- Initial Cash: ${formatCurrency(formData.initialCash)}\n`;
+    context += `- Down Payment: ${formData.downPayment}%\n`;
+    context += `- Mortgage Rate: ${formData.mortgageRate}%\n`;
     context += `- Expected Appreciation: ${formData.appreciationRate}% annually\n`;
+    context += `- Gross Rental Yield: ${formData.grossRentalYield}%\n`;
     context += `- Projection Years: ${formData.years}\n`;
-    if (formData.refinanceEnabled) {
-      context += `- Refinance Enabled: Yes (at ${formData.refinanceLTV}% LTV)\n`;
-    }
-  } else if (type === 'roth' && 'annualContribution' in formData && !('employerMatchPct' in formData)) {
+    context += `- Refi LTV: ${formData.refiLTV}%\n`;
+  } else if (type === 'roth' && 'annualContribution' in formData && !('employerMatchPct' in formData) && !('annualMedicalExpenses' in formData)) {
     context += `- Initial Balance: ${formatCurrency(formData.initialBalance)}\n`;
     context += `- Annual Contribution: ${formatCurrency(formData.annualContribution)}\n`;
     context += `- Expected Annual Return: ${formData.annualGrowthRate}%\n`;
@@ -78,16 +75,17 @@ function buildFormDataContext(type: CalculatorType, formData: FormDataUnion): st
       context += `- Target Goal: ${formatCurrency(formData.target)}\n`;
     }
   } else if (type === 'k401' && 'employerMatchPct' in formData) {
+    context += `- Initial Balance: ${formatCurrency(formData.initialBalance)}\n`;
     context += `- Annual Salary: ${formatCurrency(formData.annualSalary)}\n`;
     context += `- Employee Contribution: ${formData.employeeContributionPct}%\n`;
-    context += `- Employer Match: ${formData.employerMatchPct}% up to ${formData.employerMatchLimit}%\n`;
+    context += `- Employer Match: ${formData.employerMatchPct}%\n`;
     context += `- Expected Annual Return: ${formData.annualReturnRate}%\n`;
     context += `- Projection Years: ${formData.years}\n`;
     context += `- Risk Profile: ${formData.riskProfile}\n`;
     if (formData.target > 0) {
       context += `- Target Goal: ${formatCurrency(formData.target)}\n`;
     }
-  } else if (type === 'brokerage' && 'taxRate' in formData) {
+  } else if (type === 'brokerage' && 'contributionAmount' in formData) {
     context += `- Initial Investment: ${formatCurrency(formData.initialBalance)}\n`;
     context += `- Contribution: ${formatCurrency(formData.contributionAmount)} ${formData.contributionFrequency}\n`;
     context += `- Expected Annual Return: ${formData.annualReturnRate}%\n`;

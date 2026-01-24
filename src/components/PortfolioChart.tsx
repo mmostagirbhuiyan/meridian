@@ -177,7 +177,7 @@ const PortfolioChart: React.FC<PortfolioChartProps> = ({ data, calculatorType })
     plugins: {
       ...commonOptions.plugins,
       legend: {
-        position: (isMobile ? 'bottom' : 'right') as const,
+        position: isMobile ? 'bottom' as const : 'right' as const,
         labels: {
           color: colors.text,
           font: { family: "'Inter', sans-serif", size: 11 },

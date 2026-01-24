@@ -32,7 +32,7 @@ const BrokerageForm: React.FC<BrokerageFormProps> = ({ onSubmit, initialData }) 
   }, [initialData]);
 
   const handleChange = (field: string, value: string | number | boolean) => {
-    setFormData(prev => ({
+    setFormData((prev: typeof defaultData) => ({
       ...prev,
       [field]:
         field === 'contributionFrequency' || field === 'riskProfile' || field === 'fundTicker'
