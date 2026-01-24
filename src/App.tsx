@@ -1204,7 +1204,7 @@ function App() {
                     }>
                       <div className="max-h-[450px] overflow-auto">
                         <FIREDashboard
-                          portfolioValue={results.portfolioValue || results.netEquity}
+                          portfolioValue={results.initialInvestment}
                           annualContribution={
                             calculatorType === 'reit' ? 0 :
                             calculatorType === 'roth' ? rothFormData.annualContribution :
