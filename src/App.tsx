@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import PrintReport from './components/PrintReport';
 import ThemeToggle from './components/ThemeToggle';
-import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch, ChevronRight, Bot, Loader2 } from 'lucide-react';
+import { Building2, TrendingUp, Share2, Activity, Layers, Download, Bookmark, BarChart3, Shield, Target, Zap, Flame, GitBranch, ChevronRight, Bot, Loader2, Check } from 'lucide-react';
 
 // Lazy load AIAdvisor to prevent WebLLM from being loaded on unsupported browsers
 const AIAdvisor = lazy(() => import('./components/AIAdvisor'));
@@ -1090,10 +1090,21 @@ function App() {
                       setShareCopied(true);
                       setTimeout(() => setShareCopied(false), 2000);
                     }}
-                    className="btn-ghost h-8 px-2"
-                    title="Copy share link"
+                    className={`btn-ghost h-8 px-2 relative overflow-hidden transition-all duration-300 ${
+                      shareCopied
+                        ? 'bg-[var(--success-soft)] border border-[var(--success)]/30 text-[var(--success)] scale-95'
+                        : ''
+                    }`}
+                    title={shareCopied ? "Link copied!" : "Copy share link"}
                   >
-                    <Share2 className="w-3.5 h-3.5" />
+                    {shareCopied ? (
+                      <Check className="w-3.5 h-3.5 animate-[scale-interactive_0.3s_ease-out]" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5" />
+                    )}
+                    {shareCopied && (
+                      <span className="absolute inset-0 rounded-md border-2 border-[var(--success)] opacity-0 animate-[pulse-ring_0.6s_ease-out]"></span>
+                    )}
                   </button>
                   <button onClick={handleSavePlan} className="btn-secondary h-8 px-3 text-xs">
                     <Bookmark className="w-3.5 h-3.5" />
