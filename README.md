@@ -52,7 +52,7 @@ Privacy-first wealth planning platform with on-device AI. Runs entirely in the b
 | Storage      | Yjs + IndexedDB              |
 | Build        | Vite                         |
 | Testing      | Vitest                       |
-| Hosting      | GitHub Pages                 |
+| Hosting      | Cloudflare Pages             |
 
 Everything runs client-side. No backend required.
 
@@ -70,7 +70,6 @@ Development server: `http://localhost:5173`
 ```bash
 npm test        # Run tests
 npm run build   # Production build
-npm run deploy  # Deploy to GitHub Pages
 ```
 
 ## Browser Requirements
