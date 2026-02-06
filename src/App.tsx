@@ -515,31 +515,50 @@ function App() {
     try {
       await new Promise(res => setTimeout(res, 500));
       if (!reportRef.current) return;
-      const [{ default: html2canvas }, jsPDFModule] = await Promise.all([
-        import('html2canvas'),
+      const [{ toJpeg }, jsPDFModule] = await Promise.all([
+        import('html-to-image'),
         import('jspdf')
       ]);
       const jsPDF = jsPDFModule.jsPDF ?? jsPDFModule.default;
       if (!jsPDF) {
         throw new Error('jsPDF export not found');
       }
-      const canvas = await html2canvas(reportRef.current, { scale: 2 } as Parameters<typeof html2canvas>[1]);
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const dataUrl = await toJpeg(reportRef.current, {
+        quality: 0.95,
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+        filter: (node) => {
+          // Filter out external stylesheets that might cause CORS issues
+          if (node.tagName === 'LINK' && (node as HTMLLinkElement).rel === 'stylesheet' && (node as HTMLLinkElement).href.startsWith('http')) {
+            return false;
+          }
+          return true;
+        }
+      });
       const pdf = new jsPDF('p', 'pt', 'a4', true);
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
+
+      // Load image to get dimensions
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve; // Continue even if image load fails slightly
+      });
+
       const imgWidth = pdfWidth;
-      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+      const imgHeight = (img.height * pdfWidth) / img.width;
       let heightLeft = imgHeight;
       let position = 0;
 
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+      pdf.addImage(dataUrl, 'JPEG', 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
 
       while (heightLeft > 0) {
         position -= pageHeight;
         pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        pdf.addImage(dataUrl, 'JPEG', 0, position, imgWidth, imgHeight);
         heightLeft -= pageHeight;
       }
       pdf.save('Financial_Report.pdf');
@@ -556,30 +575,49 @@ function App() {
     try {
       await new Promise(res => setTimeout(res, 500));
       if (!aggregateReportRef.current) return;
-      const [{ default: html2canvas }, jsPDFModule] = await Promise.all([
-        import('html2canvas'),
+      const [{ toJpeg }, jsPDFModule] = await Promise.all([
+        import('html-to-image'),
         import('jspdf')
       ]);
       const jsPDF = jsPDFModule.jsPDF ?? jsPDFModule.default;
       if (!jsPDF) {
         throw new Error('jsPDF export not found');
       }
-      const canvas = await html2canvas(aggregateReportRef.current, { scale: 2 } as Parameters<typeof html2canvas>[1]);
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const dataUrl = await toJpeg(aggregateReportRef.current, {
+        quality: 0.95,
+        pixelRatio: 2,
+        backgroundColor: '#ffffff',
+        filter: (node) => {
+          // Filter out external stylesheets that might cause CORS issues
+          if (node.tagName === 'LINK' && (node as HTMLLinkElement).rel === 'stylesheet' && (node as HTMLLinkElement).href.startsWith('http')) {
+            return false;
+          }
+          return true;
+        }
+      });
       const pdf = new jsPDF('p', 'pt', 'a4', true);
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
+
+      // Load image to get dimensions
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+
       const imgWidth = pdfWidth;
-      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+      const imgHeight = (img.height * pdfWidth) / img.width;
       let heightLeft = imgHeight;
       let position = 0;
 
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+      pdf.addImage(dataUrl, 'JPEG', 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
       while (heightLeft > 0) {
         position -= pageHeight;
         pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+        pdf.addImage(dataUrl, 'JPEG', 0, position, imgWidth, imgHeight);
         heightLeft -= pageHeight;
       }
       pdf.save('Combined_Report.pdf');
