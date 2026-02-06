@@ -35,9 +35,6 @@ ChartJS.defaults.devicePixelRatio = dpr;
 ChartJS.defaults.font.family = "'Space Grotesk', 'Outfit', system-ui, sans-serif";
 ChartJS.defaults.font.weight = 500;
 
-// Disable animations for crisper appearance (optional, can remove if animations preferred)
-// ChartJS.defaults.animation = false;
-
 // Export for explicit import to ensure this file runs
 export const chartConfigured = true;
 export { ChartJS };

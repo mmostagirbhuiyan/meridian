@@ -113,8 +113,7 @@ body {
 }
 
 /* Space Grotesk for headings - techy, fintech-forward */
-h1, h2, h3, h4, h5, h6,
-.font-display {
+h1, h2, h3, h4, h5, h6 {
   font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: -0.02em;
 }
@@ -131,14 +130,6 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* === TYPOGRAPHY SCALE === */
-.text-display {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
 .text-headline {
   font-family: 'Space Grotesk', system-ui, sans-serif;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
@@ -190,13 +181,6 @@ h1, h2, h3, h4, h5, h6,
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   letter-spacing: -0.02em;
-}
-
-/* Monospace for code/technical values */
-.font-mono-data {
-  font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
-  font-size: 0.9em;
-  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 /* === GLASS MORPHISM EFFECTS === */
@@ -262,73 +246,6 @@ h1, h2, h3, h4, h5, h6,
 
 :root.light .glass-panel-subtle {
   background: rgba(255, 255, 255, 0.65);
-}
-
-/* === CARD SYSTEM === */
-.card-base {
-  background: linear-gradient(
-    160deg,
-    rgba(21, 26, 37, 0.75) 0%,
-    rgba(17, 21, 30, 0.88) 100%
-  );
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  border: 1px solid var(--border-subtle);
-  box-shadow:
-    var(--shadow-lg),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  border-radius: var(--radius-xl);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.card-base:hover {
-  border-color: var(--border-emphasis);
-  box-shadow:
-    var(--shadow-xl),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transform: translateY(-3px);
-}
-
-.card-metric {
-  background: rgba(17, 21, 30, 0.55);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.card-metric::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.card-metric:hover::before {
-  opacity: 1;
-}
-
-:root.light .card-base {
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(246, 248, 251, 0.96) 100%
-  );
-  box-shadow:
-    var(--shadow-lg),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-:root.light .card-metric {
-  background: rgba(255, 255, 255, 0.75);
 }
 
 /* === INPUT SYSTEM === */
@@ -411,25 +328,6 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* === BUTTON SYSTEM === */
-.btn-base {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-weight: 500;
-  font-size: 0.875rem;
-  border-radius: var(--radius-md);
-  padding: 0 1.25rem;
-  height: 2.75rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-  border: none;
-}
-
-.btn-base:active {
-  transform: scale(0.97);
-}
-
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -550,33 +448,6 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .btn-ghost:active {
-  transform: scale(0.97);
-}
-
-.btn-reveal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border-radius: var(--radius-md);
-  padding: 0 1.25rem;
-  height: 2.75rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
-  border: none;
-  background: var(--ink-primary);
-  color: var(--bg-base);
-  letter-spacing: 0.05em;
-}
-
-.btn-reveal:hover {
-  letter-spacing: 0.12em;
-  box-shadow: 0 8px 32px rgba(255, 255, 255, 0.1);
-}
-
-.btn-reveal:active {
   transform: scale(0.97);
 }
 
@@ -829,58 +700,6 @@ input[type="number"] {
   animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-slide-in-right {
-  animation: slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-pulse-subtle {
-  animation: pulse-subtle 2s ease-in-out infinite;
-}
-
-.animate-glow {
-  animation: glow 3s ease-in-out infinite;
-}
-
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-
-.animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.05) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite;
-}
-
-.animate-border-glow {
-  animation: border-glow 3s ease-in-out infinite;
-}
-
-.animate-number-pop {
-  animation: number-pop 0.3s ease-out;
-}
-
-.animate-reveal-up {
-  animation: reveal-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Aurora background effect */
-.bg-aurora {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(91, 141, 239, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
-  background-size: 200% 200%;
-  animation: aurora 20s ease infinite;
-}
-
 /* === GRADIENT TEXT EFFECTS === */
 .text-gradient {
   background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 50%, #F0ABFC 100%);
@@ -900,27 +719,6 @@ input[type="number"] {
   animation: text-gradient 6s ease infinite;
 }
 
-.text-gradient-gold {
-  background: linear-gradient(135deg, #F59E0B 0%, #EAB308 50%, #FCD34D 100%);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: text-gradient 6s ease infinite;
-}
-
-/* === MESH GRADIENT BACKGROUND === */
-.bg-mesh {
-  background-color: var(--bg-base);
-  background-image:
-    radial-gradient(at 40% 20%, rgba(91, 141, 239, 0.12) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, rgba(139, 92, 246, 0.08) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, rgba(52, 211, 153, 0.06) 0px, transparent 50%),
-    radial-gradient(at 80% 50%, rgba(236, 72, 153, 0.04) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(91, 141, 239, 0.08) 0px, transparent 50%),
-    radial-gradient(at 80% 100%, rgba(251, 191, 36, 0.05) 0px, transparent 50%);
-}
-
 /* === NOISE OVERLAY === */
 .noise-overlay::before {
   content: '';
@@ -930,59 +728,6 @@ input[type="number"] {
   opacity: 0.02;
   pointer-events: none;
   mix-blend-mode: overlay;
-}
-
-/* === GLASSMORPHISM ENHANCED === */
-.glass-ultra {
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.02) 100%
-  );
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 8px 40px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-}
-
-/* === CARD HOVER EFFECTS === */
-.card-3d {
-  transform-style: preserve-3d;
-  perspective: 1000px;
-}
-
-.card-3d:hover {
-  transform: translateY(-8px) rotateX(2deg);
-}
-
-.card-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-shine::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.03) 50%,
-    transparent 70%
-  );
-  transform: rotate(45deg) translateY(100%);
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
-
-.card-shine:hover::after {
-  transform: rotate(45deg) translateY(-100%);
 }
 
 /* === GRADIENT BORDER CARD === */
@@ -1019,42 +764,6 @@ input[type="number"] {
   animation: card-border-sweep 3s linear infinite;
 }
 
-/* === GLOW EFFECTS === */
-.glow-blue {
-  box-shadow:
-    0 0 20px rgba(91, 141, 239, 0.25),
-    0 0 50px rgba(91, 141, 239, 0.15),
-    0 0 80px rgba(91, 141, 239, 0.08);
-}
-
-.glow-success {
-  box-shadow:
-    0 0 20px rgba(52, 211, 153, 0.25),
-    0 0 50px rgba(52, 211, 153, 0.15),
-    0 0 80px rgba(52, 211, 153, 0.08);
-}
-
-/* === BORDER GRADIENT === */
-.border-gradient {
-  position: relative;
-  background: var(--bg-card);
-  border-radius: var(--radius-xl);
-}
-
-.border-gradient::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(91, 141, 239, 0.4), rgba(139, 92, 246, 0.3), rgba(52, 211, 153, 0.2));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
 /* === PULSE RING EFFECT === */
 .pulse-ring {
   position: relative;
@@ -1069,24 +778,6 @@ input[type="number"] {
   animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* === STAGGER ANIMATIONS === */
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.4s; }
-.stagger-5 { animation-delay: 0.5s; }
-.stagger-6 { animation-delay: 0.6s; }
-
-/* === HOVER LIFT === */
-.hover-lift {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-}
-
 /* === INTERACTIVE SCALE === */
 .scale-interactive {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1098,13 +789,6 @@ input[type="number"] {
 
 .scale-interactive:active {
   transform: scale(0.98);
-}
-
-/* === STAT VALUE ANIMATIONS === */
-.stat-value {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-  transition: color 0.3s ease;
 }
 
 /* === BADGE STYLES === */
@@ -1137,30 +821,6 @@ input[type="number"] {
   background: linear-gradient(135deg, var(--accent-primary-soft), var(--accent-secondary-soft));
   border: 1px solid rgba(91, 141, 239, 0.2);
   color: var(--accent-primary);
-}
-
-.badge-success {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: var(--success-soft);
-  border: 1px solid rgba(52, 211, 153, 0.2);
-  color: var(--success);
-}
-
-/* === ACCENT BAR === */
-.accent-bar {
-  width: 0.25rem;
-  border-radius: 9999px;
-  background: linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary), transparent);
-  transition: height 0.3s ease;
 }
 
 /* === RESPONSIVE TAB SYSTEM === */
@@ -1214,11 +874,6 @@ input[type="number"] {
 
 /* === RESPONSIVE TYPOGRAPHY === */
 @media (max-width: 640px) {
-  .text-display {
-    font-size: 2rem;
-    line-height: 1.15;
-  }
-
   .text-headline {
     font-size: 1.25rem;
     line-height: 1.25;
@@ -1230,13 +885,6 @@ input[type="number"] {
 
   .text-section {
     font-size: 0.9375rem;
-  }
-}
-
-/* === RESPONSIVE CARD LAYOUTS === */
-@media (max-width: 640px) {
-  .card-metric {
-    padding: 1rem;
   }
 }
 
@@ -1266,7 +914,6 @@ input[type="number"] {
 
   .glass-panel,
   .glass-panel-elevated,
-  .card-base,
   [class*="bg-"] {
     background: white !important;
     backdrop-filter: none !important;
