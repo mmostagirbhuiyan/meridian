@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface MetricCardProps {
   icon: React.ElementType;
@@ -27,28 +27,16 @@ const MetricCard: React.FC<MetricCardProps> = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => setIsVisible(true), delay * 100);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
-    }
-
-    return () => observer.disconnect();
+    // Stagger the entrance animation with a simple timeout.
+    // IntersectionObserver was unreliable on mobile (cards stayed invisible).
+    const timer = setTimeout(() => setIsVisible(true), delay * 80);
+    return () => clearTimeout(timer);
   }, [delay]);
 
   return (
     <div
-      ref={cardRef}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`
