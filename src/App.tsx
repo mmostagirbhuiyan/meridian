@@ -784,26 +784,40 @@ function App() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center relative overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[var(--accent-primary)] opacity-[0.03] blur-[120px]"></div>
+        {/* Animated aurora background */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/4 w-[800px] h-[800px] rounded-full blur-[200px] opacity-[0.06]"
+            style={{ background: 'radial-gradient(circle, var(--accent-primary), transparent 70%)', animation: 'orb-drift-1 12s ease-in-out infinite' }} />
+          <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full blur-[180px] opacity-[0.04]"
+            style={{ background: 'radial-gradient(circle, var(--accent-secondary), transparent 70%)', animation: 'orb-drift-2 15s ease-in-out infinite' }} />
+        </div>
 
-        <div className="relative glass-panel-elevated rounded-[28px] p-16 text-center max-w-lg w-full mx-6">
-          {/* Spinner */}
-          <div className="relative w-20 h-20 mx-auto mb-10">
-            <div className="absolute inset-0 rounded-full border-2 border-[var(--border-subtle)]"></div>
-            <div className="absolute inset-0 rounded-full border-t-2 border-[var(--accent-primary)] animate-spin"></div>
-            <div className="absolute inset-3 rounded-full border-r-2 border-[var(--accent-primary)] opacity-60 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+        <div className="relative glass-panel-elevated rounded-[32px] p-16 text-center max-w-lg w-full mx-6">
+          {/* Morphing shape spinner */}
+          <div className="relative w-24 h-24 mx-auto mb-10">
+            <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)] opacity-20"
+              style={{ animation: 'loading-morph 6s ease-in-out infinite, spin-slow 12s linear infinite' }} />
+            <div className="absolute inset-2 bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)] opacity-30"
+              style={{ animation: 'loading-morph 6s ease-in-out infinite reverse, spin-slow 8s linear infinite reverse' }} />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Activity className="w-7 h-7 text-[var(--accent-primary)]" />
+            </div>
           </div>
 
-          <h2 className="text-2xl font-semibold text-[var(--ink-primary)] mb-3 tracking-tight">
+          <h2 className="text-2xl font-bold text-[var(--ink-primary)] mb-3 tracking-tight">
             Computing Projection
           </h2>
           <p className="text-[var(--ink-tertiary)] text-sm mb-8">
             Running {currentYears}-year financial model...
           </p>
 
-          <div className="flex items-center justify-center gap-2">
-            <Activity className="w-4 h-4 text-[var(--accent-primary)]" />
+          <div className="flex items-center justify-center gap-3">
+            <div className="flex gap-1">
+              {[0, 1, 2].map(i => (
+                <div key={i} className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"
+                  style={{ animation: 'pulse-subtle 1.5s ease-in-out infinite', animationDelay: `${i * 0.2}s` }} />
+              ))}
+            </div>
             <span className="text-micro text-[var(--ink-faint)]">Monte Carlo Simulation</span>
           </div>
         </div>
@@ -813,21 +827,23 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-base)] text-[var(--ink-primary)] overflow-x-hidden">
-      {/* Fixed Header - Enhanced Glassmorphism */}
+      {/* Fixed Header */}
       <header className="fixed top-0 left-0 right-0 z-50 h-16 sm:h-[72px]">
-        <div className="absolute inset-0 bg-[var(--bg-base)]/70 backdrop-blur-2xl border-b border-[var(--border-subtle)]">
-          {/* Subtle gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/[0.02] via-transparent to-[var(--accent-primary)]/[0.02]" />
+        <div className="absolute inset-0 bg-[var(--bg-base)]/80 backdrop-blur-3xl border-b border-[var(--border-subtle)]">
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/[0.03] via-transparent to-[var(--accent-secondary)]/[0.02]" />
         </div>
         <div className="relative h-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Logo with hover effect */}
+          {/* Logo */}
           <div className="flex items-center gap-3 group cursor-pointer">
-            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg"
-              style={{ boxShadow: '0 4px 20px rgba(79, 143, 234, 0.15)' }}>
-              <Layers className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--accent-primary)] transition-transform duration-300 group-hover:rotate-12" />
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] flex items-center justify-center transition-all duration-400 group-hover:scale-105"
+              style={{
+                background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                boxShadow: '0 4px 24px rgba(91, 141, 239, 0.25), inset 0 1px 0 rgba(255,255,255,0.2)',
+              }}>
+              <Layers className="w-5 h-5 sm:w-[22px] sm:h-[22px] text-white transition-transform duration-400 group-hover:rotate-12" />
             </div>
             <div className="hidden sm:block">
-              <div className="text-base font-bold text-[var(--ink-primary)] tracking-tight transition-colors group-hover:text-[var(--accent-primary)]">
+              <div className="text-[15px] font-bold text-[var(--ink-primary)] tracking-tight transition-colors group-hover:text-[var(--accent-primary)]">
                 Meridian
               </div>
               <div className="text-[10px] text-[var(--ink-faint)] uppercase tracking-[0.15em] font-medium">
@@ -841,13 +857,16 @@ function App() {
             <ThemeToggle />
             <button
               onClick={() => setShowPlans(true)}
-              className="group relative flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl bg-[var(--bg-elevated)]/80 border border-[var(--border-default)] text-sm font-medium text-[var(--ink-secondary)] transition-all duration-300 hover:border-[var(--accent-primary)]/30 hover:text-[var(--ink-primary)] hover:shadow-lg"
+              className="group relative flex items-center gap-2 h-10 px-4 sm:px-5 rounded-xl bg-[var(--bg-elevated)]/60 backdrop-blur-xl border border-[var(--border-default)] text-sm font-medium text-[var(--ink-secondary)] transition-all duration-300 hover:border-[var(--accent-primary)]/30 hover:text-[var(--ink-primary)] hover:shadow-lg"
             >
               <Bookmark className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
               <span className="hidden sm:inline">Saved Plans</span>
               {savedPlans.length > 0 && (
-                <span className="flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-gradient-to-r from-[var(--accent-primary)] to-[#6366F1] text-white text-[11px] font-bold shadow-lg"
-                  style={{ boxShadow: '0 2px 10px rgba(79, 143, 234, 0.4)' }}>
+                <span className="flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-white text-[11px] font-bold"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                    boxShadow: '0 2px 12px rgba(91, 141, 239, 0.4)',
+                  }}>
                   {savedPlans.length}
                 </span>
               )}
@@ -869,35 +888,39 @@ function App() {
         />
       )}
 
-      {/* Background Effects - Enhanced Mesh Gradient */}
+      {/* Background Effects - Layered Aurora + Grid */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {/* Primary gradient orbs */}
-        <div className="absolute top-0 right-0 w-[1000px] h-[800px] rounded-full blur-[150px] translate-x-1/4 -translate-y-1/4"
+        {/* Primary aurora orb - blue */}
+        <div className="absolute -top-[20%] -right-[10%] w-[900px] h-[900px] rounded-full blur-[180px]"
           style={{
-            background: 'radial-gradient(circle, rgba(79, 143, 234, 0.12) 0%, rgba(99, 102, 241, 0.08) 40%, transparent 70%)',
-            animation: 'float 20s ease-in-out infinite',
+            background: 'radial-gradient(circle, rgba(91, 141, 239, 0.14) 0%, rgba(139, 92, 246, 0.06) 50%, transparent 70%)',
+            animation: 'orb-drift-1 25s ease-in-out infinite',
           }}
         />
-        <div className="absolute bottom-0 left-0 w-[800px] h-[800px] rounded-full blur-[130px] -translate-x-1/4 translate-y-1/4"
+        {/* Secondary orb - violet */}
+        <div className="absolute -bottom-[15%] -left-[10%] w-[800px] h-[800px] rounded-full blur-[160px]"
           style={{
-            background: 'radial-gradient(circle, rgba(52, 199, 123, 0.08) 0%, rgba(79, 143, 234, 0.05) 50%, transparent 70%)',
-            animation: 'float 25s ease-in-out infinite reverse',
+            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.10) 0%, rgba(91, 141, 239, 0.05) 50%, transparent 70%)',
+            animation: 'orb-drift-2 30s ease-in-out infinite',
           }}
         />
-        {/* Accent orbs */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-[180px]"
+        {/* Accent orb - warm teal */}
+        <div className="absolute top-[40%] left-[30%] w-[600px] h-[600px] rounded-full blur-[200px]"
           style={{
-            background: 'radial-gradient(circle, rgba(236, 72, 153, 0.04) 0%, transparent 60%)',
-            animation: 'float 30s ease-in-out infinite',
+            background: 'radial-gradient(circle, rgba(52, 211, 153, 0.06) 0%, transparent 60%)',
+            animation: 'orb-drift-3 35s ease-in-out infinite',
           }}
         />
-        {/* Subtle grid pattern */}
-        <div className="absolute inset-0 opacity-[0.02]"
+        {/* Subtle grid pattern with breathing animation */}
+        <div className="absolute inset-0"
           style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '60px 60px',
+            backgroundImage: `linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)`,
+            backgroundSize: '80px 80px',
+            animation: 'grid-breathe 8s ease-in-out infinite',
           }}
         />
+        {/* Noise texture overlay */}
+        <div className="absolute inset-0 noise-overlay" />
       </div>
 
       {/* Main Content */}
@@ -939,11 +962,12 @@ function App() {
                   </div>
                 </div>
 
-                {/* Calculator Card - Sidebar Version - Compact */}
+                {/* Calculator Card - Sidebar Version */}
                 <div className="relative group">
-                  <div className="relative glass-panel-elevated rounded-xl overflow-hidden border-[var(--border-default)]">
-                    {/* Animated top border */}
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-primary)]/50 to-transparent" />
+                  <div className="relative glass-panel-elevated rounded-2xl overflow-hidden border-[var(--border-default)]">
+                    {/* Animated gradient top border */}
+                    <div className="absolute top-0 left-0 right-0 h-px"
+                      style={{ background: 'linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent)' }} />
 
                     {/* Card Header - Ultra Compact */}
                     <div className="px-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center gap-2 relative overflow-hidden">
@@ -979,8 +1003,9 @@ function App() {
                 {/* Badge with glow */}
                 <div className="flex justify-center mb-6">
                   <div className="relative group">
-                    <div className="absolute inset-0 bg-[var(--accent-primary)]/20 rounded-full blur-xl group-hover:blur-2xl transition-all duration-500 opacity-60" />
-                    <div className="relative badge-accent text-[10px] sm:text-xs px-4 py-2 backdrop-blur-sm border-[var(--accent-primary)]/30">
+                    <div className="absolute inset-0 rounded-full blur-xl transition-all duration-500 opacity-50"
+                      style={{ background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' }} />
+                    <div className="relative badge-accent text-[10px] sm:text-xs px-4 py-2 backdrop-blur-sm">
                       <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       <span className="font-semibold tracking-wide">Institutional-Grade Modeling</span>
                     </div>
@@ -989,13 +1014,12 @@ function App() {
 
                 {/* Title */}
                 <div className="text-center mb-6">
-                  <h1 className="text-2xl sm:text-3xl font-bold mb-2">
-                    <span className="bg-gradient-to-r from-[var(--ink-primary)] via-[var(--accent-primary)] to-[var(--ink-primary)] bg-[length:200%_100%] bg-clip-text text-transparent"
-                      style={{ animation: 'gradient-shift 8s ease infinite' }}>
+                  <h1 className="text-3xl sm:text-4xl font-bold mb-3 tracking-tight">
+                    <span className="text-gradient-blue">
                       {calculatorMeta[calculatorType].title}
                     </span>
                   </h1>
-                  <p className="text-sm text-[var(--ink-secondary)]">{calculatorMeta[calculatorType].description}</p>
+                  <p className="text-sm text-[var(--ink-secondary)] max-w-md mx-auto leading-relaxed">{calculatorMeta[calculatorType].description}</p>
                 </div>
 
                 {/* Calculator Type Selector - Mobile */}
@@ -1032,8 +1056,9 @@ function App() {
 
                 {/* Calculator Card - Mobile */}
                 <div className="relative group mb-8">
-                  <div className="relative glass-panel-elevated rounded-[var(--radius-xl)] overflow-hidden border-[var(--border-default)]">
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-primary)]/50 to-transparent" />
+                  <div className="relative glass-panel-elevated rounded-2xl overflow-hidden border-[var(--border-default)]">
+                    <div className="absolute top-0 left-0 right-0 h-px"
+                      style={{ background: 'linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent)' }} />
 
                     <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center gap-3 relative overflow-hidden">
                       <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/5 to-transparent" />
@@ -1057,22 +1082,28 @@ function App() {
                 </div>
               </div>
 
-              {/* Desktop Hero - Minimal version for right column */}
-              <div className="hidden xl:block mb-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-3 mb-1">
+              {/* Desktop Hero */}
+              <div className="hidden xl:block mb-6">
+                <div className="relative">
+                  {/* Decorative glow behind hero text */}
+                  <div className="absolute -top-8 -left-8 w-[300px] h-[120px] rounded-full blur-[80px] opacity-[0.08]"
+                    style={{ background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))', animation: 'hero-glow 6s ease-in-out infinite' }} />
+                  <div className="relative">
+                    <div className="flex items-center gap-3 mb-3">
                       <div className="relative">
-                        <div className="absolute inset-0 bg-[var(--accent-primary)]/20 rounded-full blur-lg opacity-60" />
+                        <div className="absolute inset-0 rounded-full blur-lg opacity-40"
+                          style={{ background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' }} />
                         <div className="relative badge-accent text-[10px] px-3 py-1.5">
                           <Zap className="w-3 h-3" />
                           <span className="font-semibold">Institutional-Grade</span>
                         </div>
                       </div>
                     </div>
-                    <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-                      {calculatorMeta[calculatorType].title} <span className="text-[var(--ink-tertiary)] font-normal">/ {calculatorMeta[calculatorType].subtitle}</span>
+                    <h1 className="text-3xl font-bold tracking-tight mb-1">
+                      <span className="text-gradient-blue">{calculatorMeta[calculatorType].title}</span>
+                      <span className="text-[var(--ink-tertiary)] font-normal text-xl ml-3">/ {calculatorMeta[calculatorType].subtitle}</span>
                     </h1>
+                    <p className="text-sm text-[var(--ink-tertiary)] max-w-xl">{calculatorMeta[calculatorType].description}</p>
                   </div>
                 </div>
               </div>
@@ -1080,13 +1111,13 @@ function App() {
               {/* Results Section - Now part of the content stream */}
               {results && (
                 <div ref={resultsRef} className="space-y-4">
-              {/* Results Header - Compact */}
+              {/* Results Header */}
               <div className="flex items-center justify-between gap-3 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-1 h-8 rounded-full bg-gradient-to-b from-[var(--accent-primary)] to-transparent"></div>
+                <div className="flex items-center gap-3">
+                  <div className="w-1 h-10 rounded-full" style={{ background: 'linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary), transparent)' }}></div>
                   <div>
-                    <h2 className="text-lg font-semibold text-[var(--ink-primary)]">Results</h2>
-                    <p className="text-[11px] text-[var(--ink-tertiary)]">{currentYears}-year outlook</p>
+                    <h2 className="text-lg font-bold text-[var(--ink-primary)] tracking-tight">Projection Results</h2>
+                    <p className="text-[11px] text-[var(--ink-tertiary)]">{currentYears}-year financial outlook</p>
                   </div>
                 </div>
                 {/* Action Buttons - Compact */}
@@ -1133,11 +1164,11 @@ function App() {
                 <SummaryCards results={results} calculatorType={calculatorType} />
               </div>
 
-              {/* Row 2: Full-width Analysis Hub - All charts & analysis in one tabbed panel */}
-              <div className="glass-panel rounded-xl overflow-hidden">
+              {/* Row 2: Full-width Analysis Hub */}
+              <div className="glass-panel rounded-2xl overflow-hidden">
                 <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="text-sm font-medium text-[var(--ink-primary)]">Analysis Hub</span>
-                  <div className="flex gap-1">
+                  <span className="text-sm font-semibold text-[var(--ink-primary)] tracking-tight">Analysis Hub</span>
+                  <div className="flex gap-1 overflow-x-auto scrollbar-hide">
                     {[
                       { key: 'chart', label: 'Growth', icon: TrendingUp },
                       { key: 'table', label: 'Data', icon: BarChart3 },
@@ -1150,11 +1181,15 @@ function App() {
                       <button
                         key={key}
                         onClick={() => setAnalysisTab(key as typeof analysisTab)}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all ${
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all duration-300 whitespace-nowrap ${
                           analysisTab === key
-                            ? 'bg-[var(--accent-primary)] text-white shadow-md'
+                            ? 'text-white shadow-lg'
                             : 'text-[var(--ink-tertiary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--ink-secondary)]'
                         }`}
+                        style={analysisTab === key ? {
+                          background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                          boxShadow: '0 4px 16px rgba(91, 141, 239, 0.3)',
+                        } : {}}
                       >
                         <Icon className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">{label}</span>
@@ -1361,14 +1396,29 @@ function App() {
 
               {/* Empty state when no results */}
               {!results && (
-                <div className="glass-panel rounded-[var(--radius-xl)] p-12 text-center">
-                  <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-primary)]/5 border border-[var(--accent-primary)]/30 flex items-center justify-center">
-                    <Activity className="w-8 h-8 text-[var(--accent-primary)]" />
+                <div className="relative glass-panel rounded-2xl p-14 text-center overflow-hidden">
+                  {/* Decorative gradient behind icon */}
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full blur-[100px] opacity-[0.06]"
+                    style={{ background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' }} />
+                  <div className="relative">
+                    <div className="w-20 h-20 mx-auto mb-8 rounded-2xl flex items-center justify-center"
+                      style={{
+                        background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                        boxShadow: '0 8px 32px rgba(91, 141, 239, 0.25)',
+                      }}>
+                      <Activity className="w-9 h-9 text-white" />
+                    </div>
+                    <h3 className="text-xl font-bold text-[var(--ink-primary)] mb-3 tracking-tight">Ready to Calculate</h3>
+                    <p className="text-sm text-[var(--ink-tertiary)] max-w-md mx-auto leading-relaxed">
+                      Configure your investment parameters and click "Calculate Projection" to see your personalized financial forecast.
+                    </p>
+                    <div className="flex items-center justify-center gap-2 mt-6">
+                      {[0, 1, 2].map(i => (
+                        <div key={i} className="w-1.5 h-1.5 rounded-full bg-[var(--ink-faint)]"
+                          style={{ animation: 'pulse-subtle 2s ease-in-out infinite', animationDelay: `${i * 0.3}s` }} />
+                      ))}
+                    </div>
                   </div>
-                  <h3 className="text-lg font-semibold text-[var(--ink-primary)] mb-2">Ready to Calculate</h3>
-                  <p className="text-sm text-[var(--ink-tertiary)] max-w-md mx-auto">
-                    Configure your investment parameters and click "Calculate Projection" to see your personalized financial forecast.
-                  </p>
                 </div>
               )}
             </div>
@@ -1499,44 +1549,55 @@ function App() {
         )}
 
         {/* Professional Disclaimer */}
-        <div className="bg-[var(--bg-soft)] border-t border-[var(--border-subtle)] mt-20">
-          <div className="max-w-5xl mx-auto px-6 py-12">
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6 gap-2">
-              <h4 className="text-xs font-bold text-[var(--ink-primary)] uppercase tracking-[0.15em] opacity-80">Important Disclosures</h4>
-              <span className="text-[9px] text-[var(--ink-faint)] uppercase tracking-[0.2em] font-medium hidden md:block">For Educational Purposes Only</span>
-            </div>
-            <div className="text-[11px] leading-relaxed space-y-4 text-[var(--ink-tertiary)]">
-              <p>
-                This model is provided for informational and educational purposes only. It is not intended as investment, tax, or financial advice, nor does it constitute a recommendation to buy or sell any security or make any investment decision. Past performance is not indicative of future results.
-              </p>
-              <p>
-                The projections presented are hypothetical in nature and based on simplified assumptions that may not reflect actual market conditions. Investment returns, property values, and account balances are subject to market volatility and economic factors beyond the scope of this model. Real estate investments involve risks including potential loss of principal, illiquidity, and market fluctuations.
-              </p>
-              <p>
-                Actual results will vary based on market conditions, inflation, tax law changes, contribution limits, withdrawal rules, transaction costs, and numerous other factors not fully captured in this model. Retirement account rules (401k, Roth IRA, HSA) are subject to IRS regulations that may change.
-              </p>
-              <p className="pt-4 border-t border-[var(--border-subtle)] text-[var(--ink-faint)] italic">
-                Before making any investment decisions, consult with qualified financial, tax, and legal advisors. This tool does not constitute an offer or solicitation in any jurisdiction where such activities would be unlawful.
-              </p>
+        <div className="relative mt-20">
+          {/* Gradient separator */}
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-primary)]/20 to-transparent" />
+          <div className="bg-[var(--bg-soft)]">
+            <div className="max-w-5xl mx-auto px-6 py-12">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6 gap-2">
+                <h4 className="text-xs font-bold text-[var(--ink-primary)] uppercase tracking-[0.15em] opacity-80">Important Disclosures</h4>
+                <span className="text-[9px] text-[var(--ink-faint)] uppercase tracking-[0.2em] font-medium hidden md:block">For Educational Purposes Only</span>
+              </div>
+              <div className="text-[11px] leading-relaxed space-y-4 text-[var(--ink-tertiary)]">
+                <p>
+                  This model is provided for informational and educational purposes only. It is not intended as investment, tax, or financial advice, nor does it constitute a recommendation to buy or sell any security or make any investment decision. Past performance is not indicative of future results.
+                </p>
+                <p>
+                  The projections presented are hypothetical in nature and based on simplified assumptions that may not reflect actual market conditions. Investment returns, property values, and account balances are subject to market volatility and economic factors beyond the scope of this model. Real estate investments involve risks including potential loss of principal, illiquidity, and market fluctuations.
+                </p>
+                <p>
+                  Actual results will vary based on market conditions, inflation, tax law changes, contribution limits, withdrawal rules, transaction costs, and numerous other factors not fully captured in this model. Retirement account rules (401k, Roth IRA, HSA) are subject to IRS regulations that may change.
+                </p>
+                <p className="pt-4 border-t border-[var(--border-subtle)] text-[var(--ink-faint)] italic">
+                  Before making any investment decisions, consult with qualified financial, tax, and legal advisors. This tool does not constitute an offer or solicitation in any jurisdiction where such activities would be unlawful.
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <footer className="border-t border-[var(--border-subtle)]">
-          <div className="max-w-6xl mx-auto px-6 py-12">
+        <footer className="relative border-t border-[var(--border-subtle)] overflow-hidden">
+          {/* Subtle aurora in footer */}
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full blur-[120px] opacity-[0.04]"
+            style={{ background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' }} />
+          <div className="relative max-w-6xl mx-auto px-6 py-14">
             <div className="flex flex-col items-center text-center">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/20 flex items-center justify-center">
-                  <Layers className="w-5 h-5 text-[var(--accent-primary)]" />
+                <div className="w-10 h-10 rounded-[14px] flex items-center justify-center"
+                  style={{
+                    background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                    boxShadow: '0 4px 20px rgba(91, 141, 239, 0.2)',
+                  }}>
+                  <Layers className="w-5 h-5 text-white" />
                 </div>
-                <span className="text-lg font-semibold text-[var(--ink-primary)]">Meridian</span>
+                <span className="text-lg font-bold text-[var(--ink-primary)] tracking-tight">Meridian</span>
               </div>
 
               <div className="flex gap-8 text-caption text-[var(--ink-tertiary)] mb-6">
-                <button onClick={() => setShowPrivacyModal(true)} className="hover:text-[var(--ink-primary)] transition-colors">Privacy</button>
+                <button onClick={() => setShowPrivacyModal(true)} className="hover:text-[var(--accent-primary)] transition-colors duration-300">Privacy</button>
                 <span className="text-[var(--border-emphasis)]">|</span>
-                <a href="mailto:mo@mmostagirbhuiyan.com" className="hover:text-[var(--ink-primary)] transition-colors">Contact</a>
+                <a href="mailto:mo@mmostagirbhuiyan.com" className="hover:text-[var(--accent-primary)] transition-colors duration-300">Contact</a>
               </div>
 
               <p className="text-micro text-[var(--ink-faint)]">
