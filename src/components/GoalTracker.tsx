@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Target, Plus, Trash2, CheckCircle, AlertCircle, Clock, TrendingUp, Palmtree, Home, GraduationCap, Shield, Crosshair, Check } from 'lucide-react';
 import { Goal, GoalProgress, calculateGoalProgress, generateMilestones, commonGoals } from '../utils/goalMilestones';
+import UniversityRankings from './UniversityRankings';
 
 interface GoalTrackerProps {
   portfolioValue: number;
@@ -350,6 +351,13 @@ const GoalTracker: React.FC<GoalTrackerProps> = ({
             );
           })}
         </div>
+      )}
+
+      {/* University Rankings - shown when education goals exist */}
+      {goals.some(g => g.category === 'education') && (
+        <UniversityRankings
+          targetAmount={goals.find(g => g.category === 'education')?.targetAmount}
+        />
       )}
       </div>
     </div>
