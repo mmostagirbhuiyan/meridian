@@ -14,7 +14,7 @@ const LayoutHeader: React.FC<LayoutHeaderProps> = ({ savedPlansCount, onShowPlan
       <div className="absolute inset-0 bg-[var(--bg-base)]/80 backdrop-blur-3xl border-b border-[var(--border-subtle)]">
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--accent-primary)]/[0.03] via-transparent to-[var(--accent-secondary)]/[0.02]" />
       </div>
-      <div className="relative h-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div className="relative h-full w-full px-4 sm:px-6 lg:pl-2 lg:pr-6 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-3 group cursor-pointer">
           <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] flex items-center justify-center transition-all duration-400 group-hover:scale-105"
