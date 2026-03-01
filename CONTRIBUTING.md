@@ -42,10 +42,4 @@ Tests run automatically on pull requests via GitHub Actions.
 
 ## ETF Data Updates
 
-The ETF library updates monthly via GitHub Actions. To run manually:
-
-```bash
-node ./scripts/update-etfs.js
-```
-
-This regenerates `src/data/etfLibrary.js`.
+ETF reference data (30-year CAGR and expense ratios) is maintained manually in `src/data/etfLibrary.js`. These values rarely change, so no automation is needed.
